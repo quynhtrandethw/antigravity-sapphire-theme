@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "enabled": true,
+  "targetFps": 120,
+  "pollIntervalMs": 4000,
+  "theme": {
+    "paletteMode": "auto",
+    "customAccent": "#2b7fff"
+  },
+  "wallpaper": {
+    "enabled": true,
+    "asset": "assets/wallpapers/shorekeeper-butterfly.jpg",
+    "customPath": "",
+    "opacity": 0.85,
+    "blurPx": 0,
+    "dimOverlay": 0.08,
+    "fit": "cover"
+  },
+  "ui": {
+    "glassShell": true,
+    "compactPills": true,
+    "glassCards": true,
+    "doubleBubble": true,
+    "mascots": true
+  },
+  "avatars": {
+    "enabled": true,
+    "asset": "assets/avatars/furina-80.webp",
+    "sizePx": 32,
+    "radiusPct": 50,
+    "userDataUri": "",
+    "agentDataUri": ""
+  }
+}

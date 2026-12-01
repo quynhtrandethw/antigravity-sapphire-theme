@@ -1,0 +1,249 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import {
+  REPO_ROOT,
+  loadSafeImageAsDataUri,
+  normalizeConfig,
+  readDefaultConfig,
+  saveUploadedWallpaper,
+} from '../src/config.mjs';
+import { buildClientBundle, buildTeardownScript } from '../src/runtime/bundle.mjs';
+import { installTheme } from '../scripts/install.mjs';
+import { uninstallTheme } from '../scripts/uninstall.mjs';
+import { applyCustomization, parseCustomizeArgs } from '../scripts/customize.mjs';
+
+function loadBrowserModule(relPath, globalKey) {
+  const ctx = {};
+  ctx.globalThis = ctx;
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(REPO_ROOT, relPath), 'utf8'), ctx);
+  return ctx[globalKey];
+}
+
+const { buildSapphireCss, buildCornerSvg, buildOrnamentSvg } = loadBrowserModule('src/runtime/css.js', '__agSapphireCss');
+const paletteMod = loadBrowserModule('src/runtime/palette.js', '__agSapphirePalette');
+
+function walkFiles(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.git' || entry.name === 'node_modules') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+function makeSolidRgba(r, g, b, count = 64) {
+  const out = new Uint8ClampedArray(count * 4);
+  for (let i = 0; i < count; i++) {
+    out[i * 4] = r;
+    out[i * 4 + 1] = g;
+    out[i * 4 + 2] = b;
+    out[i * 4 + 3] = 255;
+  }
+  return out;
+}
+
+test('manifests and default config are valid, default to 120 FPS and auto palette sync', () => {
+  for (const rel of ['package.json', 'plugin.json', 'sidecars/daemon/sidecar.json', 'config/default-theme.json']) {
+    const parsed = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'));
+    assert.ok(parsed && typeof parsed === 'object', `Invalid JSON: ${rel}`);
+  }
+  const cfg = readDefaultConfig();
+  assert.equal(cfg.targetFps, 120);
+  assert.equal(cfg.theme.paletteMode, 'auto');
+  assert.equal(normalizeConfig({ targetFps: 999 }).targetFps, 120);
+  assert.equal(normalizeConfig({ targetFps: 144 }).targetFps, 144);
+  assert.equal(normalizeConfig({ theme: { paletteMode: 'sakura' } }).theme.paletteMode, 'sakura');
+  assert.equal(normalizeConfig({ theme: { customAccent: '#F8A' } }).theme.customAccent, '#ff88aa');
+});
+
+test('adaptive palette engine extracts distinct hues from wallpapers and recolors CSS + SVG ornaments', () => {
+  const pinkPal = paletteMod.extractPaletteFromRgba(makeSolidRgba(240, 82, 156));
+  const greenPal = paletteMod.extractPaletteFromRgba(makeSolidRgba(40, 200, 120));
+  const goldPal = paletteMod.extractPaletteFromRgba(makeSolidRgba(245, 180, 48));
+  const grayPal = paletteMod.extractPaletteFromRgba(makeSolidRgba(128, 128, 128));
+
+  assert.notEqual(pinkPal.primary, greenPal.primary);
+  assert.notEqual(pinkPal.primary, goldPal.primary);
+  assert.equal(grayPal.primary, paletteMod.PRESETS.sapphire.primary);
+
+  const customPal = paletteMod.resolvePalette({ theme: { paletteMode: 'custom', customAccent: '#ff5599' } });
+  const css = buildSapphireCss(readDefaultConfig(), '', customPal);
+  assert.ok(css.includes(`--primary:${customPal.primary}!important`));
+  assert.ok(css.includes(`background:${customPal.bgSticky}!important`));
+  assert.ok(buildCornerSvg(customPal).includes(encodeURIComponent(customPal.glow)));
+  assert.ok(buildOrnamentSvg(customPal).includes(encodeURIComponent(customPal.primary)));
+});
+
+test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filter blur, and opaque sticky Projects', () => {
+  const avatarRes = loadSafeImageAsDataUri('assets/avatars/furina-80.webp');
+  assert.equal(avatarRes.ok, true);
+  const css = buildSapphireCss(readDefaultConfig(), avatarRes.dataUri, paletteMod.PRESETS.sapphire);
+
+  assert.ok(css.length > 2000);
+  assert.equal(css.includes(':has('), false, 'Must not contain :has()');
+  assert.equal(/backdrop-filter:\s*blur/i.test(css), false, 'Must not use backdrop-filter blur');
+  assert.equal(/[^\x00-\x7F]/.test(css), false, 'CSS must stay 100% ASCII');
+  assert.ok(css.includes('background:#040b1d!important'), 'Sticky Projects must stay 100% opaque');
+  assert.ok(css.includes('sidecars-view'), 'Automations styling must exist');
+  assert.ok(css.includes('settings-modal-container'), 'Settings modal styling must exist');
+
+  let depth = 0;
+  for (const ch of css) {
+    if (ch === '{') depth++;
+    else if (ch === '}') depth--;
+    assert.ok(depth >= 0, 'Unbalanced closing brace in CSS');
+  }
+  assert.equal(depth, 0, 'Unbalanced braces in CSS');
+});
+
+test('zero innerHTML / outerHTML / eval writes across source and scripts', () => {
+  const codeFiles = walkFiles(REPO_ROOT).filter((f) => /\.(?:m?js|cjs)$/.test(f) && !f.endsWith('theme.test.mjs'));
+  for (const file of codeFiles) {
+    const src = fs.readFileSync(file, 'utf8');
+    assert.equal(/\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/.test(src), false, `Forbidden DOM HTML sink in ${file}`);
+    assert.equal(/\beval\s*\(/.test(src), false, `Forbidden eval() in ${file}`);
+  }
+});
+
+test('bundled assets pass magic-byte validation, uploads persist safely, and blocked paths are rejected', () => {
+  const wp = loadSafeImageAsDataUri('assets/wallpapers/shorekeeper-butterfly.jpg');
+  assert.equal(wp.ok, true);
+  assert.equal(wp.mime, 'image/jpeg');
+
+  const av = loadSafeImageAsDataUri('assets/avatars/furina-80.webp');
+  assert.equal(av.ok, true);
+  assert.equal(av.mime, 'image/webp');
+
+  const blocked = loadSafeImageAsDataUri(path.join(os.homedir(), '.ssh', 'id_rsa.png'));
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.error, 'blocked-path');
+
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-sapphire-up-'));
+  try {
+    const saved = saveUploadedWallpaper(wp.dataUri, tmpHome);
+    assert.equal(saved.ok, true);
+    assert.ok(fs.existsSync(saved.savedPath));
+    const bad = saveUploadedWallpaper('data:image/png;base64,bm90LWEtcG5n', tmpHome);
+    assert.equal(bad.ok, false);
+    assert.equal(bad.error, 'invalid-magic');
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test('runtime bundle compiles cleanly via vm.Script and mounts/destroys cleanly', () => {
+  const cfg = readDefaultConfig();
+  const wp = loadSafeImageAsDataUri('assets/wallpapers/shorekeeper-butterfly.jpg');
+  const scriptSrc = buildClientBundle({ config: cfg, wallpaperDataUri: wp.dataUri });
+  assert.doesNotThrow(() => new vm.Script(scriptSrc));
+  assert.doesNotThrow(() => new vm.Script(buildTeardownScript()));
+
+  const attrs = new Map();
+  const nodes = new Map();
+  const mkNode = (tag) => ({
+    tagName: tag.toUpperCase(),
+    id: '',
+    className: '',
+    textContent: '',
+    style: {},
+    children: [],
+    _attrs: new Map(),
+    setAttribute(k, v) { this._attrs.set(k, String(v)); if (k === 'id') this.id = String(v); },
+    getAttribute(k) { return this._attrs.get(k) ?? null; },
+    removeAttribute(k) { this._attrs.delete(k); },
+    appendChild(c) { this.children.push(c); c.parentElement = this; if (c.id) nodes.set(c.id, c); return c; },
+    insertBefore(c) { this.children.unshift(c); c.parentElement = this; if (c.id) nodes.set(c.id, c); return c; },
+    querySelector(sel) { return sel === 'img' ? this.children.find((x) => x.tagName === 'IMG') || null : null; },
+    remove() { if (this.id) nodes.delete(this.id); },
+  });
+
+  const head = mkNode('head');
+  const body = mkNode('body');
+  const documentElement = {
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    removeAttribute: (k) => attrs.delete(k),
+  };
+  const doc = {
+    head,
+    body,
+    documentElement,
+    hidden: false,
+    hasFocus: () => true,
+    createElement: (t) => mkNode(t),
+    getElementById: (id) => nodes.get(id) || null,
+    querySelector: () => null,
+    addEventListener: () => {},
+  };
+  const sandbox = {
+    window: null,
+    document: doc,
+    setTimeout,
+    clearTimeout,
+    addEventListener: () => {},
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+
+  vm.runInNewContext(scriptSrc, sandbox);
+  assert.equal(attrs.get('data-ag-sapphire'), 'on');
+  assert.equal(attrs.get('data-ag-sapphire-wp'), 'on');
+  assert.ok(nodes.get('ag-sapphire-theme-css'));
+  assert.ok(nodes.get('ag-sapphire-wallpaper'));
+
+  vm.runInNewContext(buildTeardownScript(), sandbox);
+  assert.equal(attrs.has('data-ag-sapphire'), false);
+  assert.equal(nodes.has('ag-sapphire-theme-css'), false);
+  assert.equal(nodes.has('ag-sapphire-wallpaper'), false);
+});
+
+test('install, customize CLI, and uninstall work end-to-end in isolated temp home directory', async () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-sapphire-test-'));
+  try {
+    const installed = installTheme({ homeDir: tmpHome, startDaemon: false });
+    assert.equal(installed.ok, true);
+    assert.equal(installed.targetFps, 120);
+
+    const parsed = parseCustomizeArgs([
+      '--wallpaper', path.join(REPO_ROOT, 'assets', 'wallpapers', 'shorekeeper-butterfly.jpg'),
+      '--avatar', path.join(REPO_ROOT, 'assets', 'avatars', 'furina-80.webp'),
+      '--fps', '144',
+      '--opacity', '0.9',
+      '--no-live',
+    ]);
+    const cust = await applyCustomization(parsed, { homeDir: tmpHome });
+    assert.equal(cust.ok, true);
+    assert.equal(cust.paletteMode, 'auto');
+    assert.equal(cust.targetFps, 144);
+    assert.equal(cust.customWallpaper, true);
+    assert.equal(cust.customUserAvatar, true);
+    assert.equal(cust.customAgentAvatar, true);
+
+    const reset = await applyCustomization({ reset: true, noLive: true }, { homeDir: tmpHome });
+    assert.equal(reset.ok, true);
+    assert.equal(reset.targetFps, 120);
+
+    const removed = await uninstallTheme({ homeDir: tmpHome, purgeConfig: true, skipLiveTeardown: true });
+    assert.equal(removed.ok, true);
+    assert.equal(removed.removedPluginDir, true);
+    assert.equal(removed.removedConfig, true);
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test('privacy guard: zero personal machine paths or personal emails in repo', () => {
+  const textFiles = walkFiles(REPO_ROOT).filter((f) => /\.(?:m?js|cjs|json|md|svg|txt)$/.test(f) && !f.endsWith('theme.test.mjs'));
+  const forbidden = /(?:C:\\Users\\|C:\/Users\/|\/Users\/[a-z0-9_-]+\/|@[a-z0-9.-]+\.(?:gmail|outlook|yahoo)\.)/i;
+  for (const file of textFiles) {
+    const content = fs.readFileSync(file, 'utf8');
+    const match = content.match(forbidden);
+    assert.equal(match, null, `Sensitive token "${match?.[0]}" found in ${path.relative(REPO_ROOT, file)}`);
+  }
+});

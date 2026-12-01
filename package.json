@@ -1,0 +1,26 @@
+{
+  "name": "antigravity-sapphire-theme",
+  "version": "1.0.0",
+  "description": "Lightweight 120 FPS Sapphire Butterfly Glass UI theme, custom wallpaper, circular avatars, and pixel mascots for Antigravity.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "antigravity",
+    "theme",
+    "glassmorphism",
+    "sapphire",
+    "120fps",
+    "low-ram"
+  ],
+  "scripts": {
+    "start": "node src/daemon.mjs",
+    "install:theme": "node scripts/install.mjs",
+    "customize": "node scripts/customize.mjs",
+    "uninstall:theme": "node scripts/uninstall.mjs",
+    "status": "node scripts/status.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

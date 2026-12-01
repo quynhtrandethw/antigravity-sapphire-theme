@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+.daemon.pid
+.env
+.env.*
+config/local.json

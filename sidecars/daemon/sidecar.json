@@ -1,0 +1,10 @@
+{
+  "command": "node",
+  "args": [
+    "../../src/daemon.mjs"
+  ],
+  "restart_policy": "always",
+  "display_name": "Sapphire Butterfly Theme Daemon",
+  "description": "Zero-dependency 120 FPS live theme injector and settings bridge for Antigravity.",
+  "has_web_ui": false
+}
