@@ -117,7 +117,7 @@
         `${W} [data-testid="sidebar-split"] [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:${p.bgSticky}!important;backdrop-filter:none!important;}`,
         `${W} :is(.agy-shell .surface-opaque,.agy-shell .border-menu-border,.agy-shell [role="menu"],body>.border-menu-border){background:${p.bgModal}f7!important;border-color:${p.glow}57!important;box-shadow:0 8px 20px #000000a6!important;backdrop-filter:none!important;}`,
         `${W} .agy-shell .bg-sidebar :is(a,span,button){text-shadow:0 1px 3px #000000e0;}`,
-        `${W} .agy-shell .bg-sidebar :is([class*="group/headerbtn"],a):hover{background:${p.primary}26!important;}`,
+        `${W} .agy-shell .bg-sidebar :is([class*="group/headerbtn"],a,[data-testid="conversation-row-sidebar"]):hover{background:${p.primary}26!important;}`,
         `${W} .agy-button-custom.border.border-border{background:${p.bgElevated}85!important;border-color:${p.glow}5c!important;box-shadow:0 2px 10px #0000004d!important;}`,
 
         // Automations (/sidecars) & Customizations pages + Search field + Spotlight hero
@@ -130,10 +130,13 @@
         `${W} ${CUST}${NH} :is(.agy-card,.agy-spotlight-card):hover{background:${p.bgElevated}ba!important;border-color:${p.glow}66!important;}`,
         `${W} ${CUST}${NH} .agy-pill.active{background:${p.bgActive}d6!important;border:1px solid ${p.glow}52!important;color:${p.fgMain}!important;}`,
 
-        // Settings modal frosted adaptive glass
+        // Settings modal frosted adaptive glass (Antigravity >= 2.33 - 2.37+)
         `${DLG}.settings-modal-container,${DLG}[data-ag-cs-settings-dlg="1"]{background:${p.bgModal}b8!important;border:1px solid ${p.glow}52!important;box-shadow:0 12px 32px #000000b8,0 0 20px ${p.primary}26!important;backdrop-filter:none!important;}`,
-        `${DLG} :is([data-ag-cs-settings-nav="1"],aside,nav){background:${p.bgSidebar}52!important;border-right:1px solid ${p.glow}29!important;}`,
-        `${DLG} :is([data-ag-cs-nav-active="1"],[aria-current="page"],[data-active="true"]){background:${p.bgActive}b8!important;box-shadow:inset 0 0 0 1px ${p.glow}85!important;}`,
+        `${DLG} .bg-background{background:transparent!important;}`,
+        `${DLG} :is([data-ag-cs-settings-nav="1"],[data-testid="settings-sidebar"],aside,nav){background:${p.bgSidebar}52!important;border-right:1px solid ${p.glow}29!important;}`,
+        `${DLG} [data-testid="settings-sidebar"] .sticky{background:${p.bgSidebar}8c!important;border-bottom:1px solid ${p.glow}1f!important;}`,
+        `${DLG} :is([data-ag-cs-nav-active="1"],[data-testid^="settings-nav-item-"].bg-sidebar-secondary,[aria-current="page"],[data-active="true"]){background:${p.bgActive}b8!important;box-shadow:inset 0 0 0 1px ${p.glow}85!important;}`,
+        `${DLG} [data-testid^="settings-nav-item-"]:not(.bg-sidebar-secondary):hover{background:${p.primary}24!important;}`,
         `${DLG} .agy-card{background:${p.bgCard}9e!important;border-color:${p.glow}33!important;}`,
         `${DLG} :is(.agy-select-trigger,.agy-field,select,textarea,.bg-muted){background:${p.bgDeep}a8!important;border-color:${p.glow}2e!important;}`,
 

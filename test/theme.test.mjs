@@ -92,6 +92,9 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('background:#040b1d!important'), 'Sticky Projects must stay 100% opaque');
   assert.ok(css.includes('sidecars-view'), 'Automations styling must exist');
   assert.ok(css.includes('settings-modal-container'), 'Settings modal styling must exist');
+  assert.ok(css.includes('[data-testid="settings-sidebar"]'), 'Antigravity 2.37+ settings sidebar selector must exist');
+  assert.ok(css.includes('[data-testid^="settings-nav-item-"].bg-sidebar-secondary'), 'Antigravity 2.37+ active nav pill selector must exist');
+  assert.ok(css.includes('div[role="dialog"] .bg-background{background:transparent!important;}'), 'Settings modal inner bg-background must be transparent');
 
   let depth = 0;
   for (const ch of css) {
@@ -201,6 +204,134 @@ test('runtime bundle compiles cleanly via vm.Script and mounts/destroys cleanly'
   assert.equal(attrs.has('data-ag-sapphire'), false);
   assert.equal(nodes.has('ag-sapphire-theme-css'), false);
   assert.equal(nodes.has('ag-sapphire-wallpaper'), false);
+});
+
+test('Antigravity 2.37+ Settings Studio mounts inside exact Appearance p-6 container and reacts to Base UI data-open', async () => {
+  const cfg = readDefaultConfig();
+  const wp = loadSafeImageAsDataUri('assets/wallpapers/shorekeeper-butterfly.jpg');
+  const scriptSrc = buildClientBundle({ config: cfg, wallpaperDataUri: wp.dataUri });
+
+  const makeEl = (tag, cls = '', text = '') => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      nodeType: 1,
+      id: '',
+      className: cls,
+      textContent: text,
+      style: {},
+      children: [],
+      parentElement: null,
+      _attrs: new Map(),
+      _listeners: new Map(),
+      setAttribute(k, v) { this._attrs.set(k, String(v)); if (k === 'id') this.id = String(v); },
+      getAttribute(k) { return this._attrs.get(k) ?? null; },
+      removeAttribute(k) { this._attrs.delete(k); },
+      appendChild(c) { this.children.push(c); c.parentElement = this; return c; },
+      append(...items) { for (const c of items) this.appendChild(c); },
+      insertBefore(c) { this.children.unshift(c); c.parentElement = this; return c; },
+      addEventListener(t, fn) { this._listeners.set(t, fn); },
+      closest(sel) {
+        for (let cur = this; cur; cur = cur.parentElement) {
+          if (sel === 'div.p-6' && cur.tagName === 'DIV' && String(cur.className).split(/\s+/).includes('p-6')) return cur;
+        }
+        return null;
+      },
+      querySelectorAll(sel) {
+        const out = [];
+        const walk = (n) => {
+          for (const c of n.children || []) {
+            if (sel === 'h2, h3' && (c.tagName === 'H2' || c.tagName === 'H3')) out.push(c);
+            else if (sel === 'section, div' && (c.tagName === 'SECTION' || c.tagName === 'DIV')) out.push(c);
+            walk(c);
+          }
+        };
+        walk(this);
+        return out;
+      },
+      querySelector(sel) {
+        if (sel === 'h2, h3') return this.querySelectorAll('h2, h3')[0] || null;
+        return null;
+      },
+      remove() {
+        if (this.parentElement) {
+          this.parentElement.children = this.parentElement.children.filter((c) => c !== this);
+        }
+      },
+    };
+    return el;
+  };
+
+  const dlg = makeEl('div', 'agy-dialog settings-modal-container');
+  dlg.setAttribute('role', 'dialog');
+  const splitRoot = makeEl('div');
+  dlg.appendChild(splitRoot);
+  const accountP6 = makeEl('div', 'p-6 flex flex-col gap-4');
+  accountP6.appendChild(makeEl('h2', '', 'Account'));
+  const appearanceP6 = makeEl('div', 'p-6 flex flex-col gap-4');
+  appearanceP6.appendChild(makeEl('h2', '', 'Appearance'));
+  splitRoot.append(accountP6, appearanceP6);
+
+  const head = makeEl('head');
+  const body = makeEl('body');
+  let moCallback = null;
+  let observedOpts = null;
+  class FakeMO {
+    constructor(cb) { moCallback = cb; }
+    observe(_target, opts) { observedOpts = opts; }
+    disconnect() {}
+  }
+
+  const attrs = new Map();
+  const findById = (root, id) => {
+    if (root.id === id) return root;
+    for (const c of root.children || []) {
+      const hit = findById(c, id);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const doc = {
+    head,
+    body,
+    documentElement: {
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      getAttribute: (k) => attrs.get(k) ?? null,
+      removeAttribute: (k) => attrs.delete(k),
+    },
+    hidden: false,
+    hasFocus: () => true,
+    createElement: (t) => makeEl(t),
+    getElementById: (id) => findById(head, id) || findById(body, id) || findById(dlg, id),
+    querySelector: (sel) => (sel === '[role="dialog"]' ? body._dlg || null : null),
+    addEventListener: () => {},
+  };
+  const sandbox = {
+    window: null,
+    document: doc,
+    MutationObserver: FakeMO,
+    setTimeout,
+    clearTimeout,
+    addEventListener: () => {},
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+
+  vm.runInNewContext(scriptSrc, sandbox);
+  assert.equal(findById(appearanceP6, 'ag-sapphire-settings-card'), null);
+  assert.ok(observedOpts?.attributes === true);
+  assert.ok(observedOpts?.attributeFilter?.includes('data-open'));
+
+  // Simulate Antigravity 2.37+ Base UI flipping data-open on keepMounted Settings dialog
+  body._dlg = dlg;
+  moCallback([{ type: 'attributes', attributeName: 'data-open', target: dlg }]);
+  await new Promise((r) => setTimeout(r, 140));
+
+  assert.equal(findById(accountP6, 'ag-sapphire-settings-card'), null);
+  assert.ok(findById(appearanceP6, 'ag-sapphire-settings-card'), 'Studio card must mount inside exact Appearance p-6');
+  assert.equal(appearanceP6.children.some((c) => c.id === 'ag-sapphire-settings-card'), true);
+
+  vm.runInNewContext(buildTeardownScript(), sandbox);
+  assert.equal(findById(appearanceP6, 'ag-sapphire-settings-card'), null);
 });
 
 test('install, customize CLI, and uninstall work end-to-end in isolated temp home directory', async () => {

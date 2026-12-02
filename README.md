@@ -9,7 +9,8 @@
 Tự động đồng bộ màu sắc toàn giao diện theo hình nền của bạn · Chạy mượt 120/144 FPS · Nhẹ RAM · 0 thư viện ngoài
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.0.0-2b7fff?style=flat-square" alt="Version 1.0.0" />
+  <img src="https://img.shields.io/badge/Version-1.1.0-2b7fff?style=flat-square" alt="Version 1.1.0" />
+  <img src="https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.37%2B-38bdf8?style=flat-square" alt="Antigravity 2.33 - 2.37+" />
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square" alt="Node.js >= 22" />
   <img src="https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/Target%20FPS-60%20%7C%20120%20%7C%20144-818cf8?style=flat-square" alt="120 FPS Ready" />
@@ -40,7 +41,8 @@ Tự động đồng bộ màu sắc toàn giao diện theo hình nền của b�
 ### 1. Yêu cầu hệ thống
 
 - **Node.js `>= 22.0.0`** (kiểm tra bằng `node -v`).
-- **Google Antigravity** chạy kèm cờ `--remote-debugging-port=0` (xem mục [Khắc phục sự cố](#khắc-phục-sự-cố) nếu shortcut chưa bật cờ này).
+- **Google Antigravity `2.33 – 2.37+`** chạy kèm cờ `--remote-debugging-port=0` (xem mục [Khắc phục sự cố](#khắc-phục-sự-cố) nếu shortcut chưa bật cờ này).
+  - Đã cập nhật hỗ trợ cấu trúc **Settings mới trên Antigravity 2.37.0** (`[data-testid="settings-sidebar"]`, Base UI `data-open`, nền kính `.bg-background` trong suốt và thẻ `Sapphire Theme Studio` gắn trực tiếp vào mục `Appearance`).
 
 ### 2. Cài đặt
 

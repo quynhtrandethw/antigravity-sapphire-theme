@@ -234,8 +234,13 @@
       if (destroyed || !doc.querySelector) return;
       const dlg = doc.querySelector('[role="dialog"]');
       if (!dlg || doc.getElementById?.(CARD_ID)) return;
+      const appearanceH2 = Array.from(dlg.querySelectorAll?.('h2, h3') || []).find((h) =>
+        /^appearance$/i.test((h.textContent || '').trim())
+      );
       const hostTarget =
         dlg.querySelector('[data-ag-cs-group="appearance"] .ag-cs-settings-card') ||
+        appearanceH2?.closest?.('div.p-6') ||
+        appearanceH2?.parentElement?.parentElement ||
         Array.from(dlg.querySelectorAll('section, div')).find(
           (el) => el.querySelector?.('h2, h3') && /appearance/i.test(el.querySelector('h2, h3')?.textContent || '')
         );
@@ -479,20 +484,28 @@
         // Coalesced, owner-filtered observer: zero synchronous DOM queries during AI token streaming
         observer = new MO((records) => {
           if (destroyed || mutTimer) return;
-          let addedNonOwnedEl = false;
+          let shouldCheckUi = false;
           for (let i = 0; i < records.length; i++) {
-            const nodes = records[i]?.addedNodes;
+            const rec = records[i];
+            if (rec?.type === 'attributes') {
+              if ((rec.attributeName === 'data-open' || rec.attributeName === 'data-state') && rec.target?.getAttribute?.('role') === 'dialog') {
+                shouldCheckUi = true;
+                break;
+              }
+              continue;
+            }
+            const nodes = rec?.addedNodes;
             if (!nodes || !nodes.length) continue;
             for (let j = 0; j < nodes.length; j++) {
               const n = nodes[j];
               if (n && n.nodeType === 1 && n.getAttribute?.('data-ag-owned') !== '1') {
-                addedNonOwnedEl = true;
+                shouldCheckUi = true;
                 break;
               }
             }
-            if (addedNonOwnedEl) break;
+            if (shouldCheckUi) break;
           }
-          if (!addedNonOwnedEl) return;
+          if (!shouldCheckUi) return;
           mutTimer = setTimeout(() => {
             mutTimer = 0;
             if (destroyed) return;
@@ -502,7 +515,14 @@
             }
           }, 90);
         });
-        try { observer.observe(doc.body, { childList: true, subtree: true }); } catch {}
+        try {
+          observer.observe(doc.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['data-open', 'data-state'],
+          });
+        } catch {}
       }
     }
 
