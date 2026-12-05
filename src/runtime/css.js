@@ -123,8 +123,8 @@
 
         // Lift Antigravity native Winter Noel snow & composer frost overlays + preserve multicolor "A" brand mark & sidebar icons
         `${W} [data-testid="holiday-frost-overlay"]{z-index:2!important;pointer-events:none!important;}`,
-        `${W} [data-testid="holiday-snow-overlay"]{z-index:28!important;pointer-events:none!important;}`,
-        `#ag-sapphire-noel-snow{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:26!important;pointer-events:none!important;contain:strict!important;display:block!important;}`,
+        `${W} [data-testid="holiday-snow-overlay"]{z-index:2!important;pointer-events:none!important;}`,
+        `#ag-sapphire-noel-snow{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:20!important;pointer-events:none!important;contain:strict!important;display:block!important;}`,
         `body[data-has-browser-hole="true"] #ag-sapphire-noel-snow,body[data-has-drawer-browser-hole="true"] #ag-sapphire-noel-snow,html[data-ag-sapphire-hole="1"] #ag-sapphire-noel-snow{display:none!important;}`,
         `${W} [data-testid="app-icon-new-conversation-button"]{opacity:1!important;}`,
         `${W} :is([data-testid="new-conversation-button"],[data-testid="overview-panel-row-review"]) svg{color:#38bdf8!important;}`,

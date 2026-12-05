@@ -97,7 +97,7 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('div[role="dialog"] .bg-background{background:transparent!important;}'), 'Settings modal inner bg-background must be transparent');
   assert.ok(css.includes('[data-testid="legacy-window-controls-reserve"]'), 'Antigravity 2.38+ header reserve transparency must exist');
   assert.ok(css.includes('[data-testid="holiday-frost-overlay"]{z-index:2!important'), 'Holiday frost overlay visibility lift must exist');
-  assert.ok(css.includes('[data-testid="holiday-snow-overlay"]{z-index:28!important'), 'Holiday snow overlay visibility lift must exist');
+  assert.ok(css.includes('[data-testid="holiday-snow-overlay"]{z-index:2!important'), 'Holiday snow overlay must stay at z-index 2 behind composer pets');
   assert.ok(css.includes('#ag-sapphire-noel-snow{position:fixed!important'), 'Full-window Noel snowfall canvas rule must exist');
   assert.ok(css.includes('[data-ag-has-glyph="1"] :is(img[data-testid="model-selector-icon"]'), 'Single model icon rule must suppress duplicate native icon when glyph fallback is mounted');
   assert.equal(css.includes('#050e23f7'), false, 'Opaque overlay menu background must not return');
