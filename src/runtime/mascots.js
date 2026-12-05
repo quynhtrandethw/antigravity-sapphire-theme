@@ -6,12 +6,29 @@
   'use strict';
 
   const HOST_CLS = 'ag-sapphire-mascot-host';
-  const W = 88;
+  const W = 96;
   const H = 68;
 
-  // Compact 1x pixel sprites: Coral Crab (bottom) & Purple Cat (stacked on top)
+  // Compact 1x pixel sprites: Coral Crab (bottom), Purple Cat (middle), fluttering Sapphire Butterfly (right wing)
   const CRAB_COLORS = { '1': '#d97757', '2': '#f0a37e', '3': '#18181b', '4': '#a3482c' };
   const CAT_COLORS = { '1': '#9b72cb', '2': '#c4b5fd', '3': '#18181b', '4': '#6d48a3', '5': '#f5d0fe' };
+  const BUTTERFLY_COLORS = { '1': '#38bdf8', '2': '#a5f3fc', '3': '#818cf8', '4': '#eef6ff' };
+
+  const BUTTERFLY_OPEN = [
+    '.12..21.',
+    '12344321',
+    '13444431',
+    '.124421.',
+    '..1..1..',
+  ];
+
+  const BUTTERFLY_FOLD = [
+    '..1221..',
+    '..3443..',
+    '..1441..',
+    '..1221..',
+    '..3..3..',
+  ];
 
   const CRAB_GRID = [
     '..1111111111..',
@@ -84,12 +101,16 @@
 
       const bobCrab = Math.sin(phase * 3.1) * 1.4;
       const bobCat = Math.sin(phase * 3.1 - 0.65) * 1.8;
+      const flyY = 10 + Math.sin(phase * 4.4) * 3.2;
+      const flyX = 64 + Math.cos(phase * 2.1) * 3.0;
+      const wingsOpen = Math.sin(phase * 14.0) > -0.15;
       const blinkCrab = (phase % 4.6) > 4.46;
       const blinkCat = ((phase + 1.9) % 5.2) > 5.05;
 
-      // Draw stacked pixel companions at crisp 3px blocks (zero subpixel blur)
-      drawGrid(ctx, CRAB_GRID, CRAB_COLORS, 22, 42 + bobCrab, 3, blinkCrab);
-      drawGrid(ctx, CAT_GRID, CAT_COLORS, 22, 20 + bobCat, 3, blinkCat);
+      // Draw pixel companions at crisp integer coordinates (zero subpixel blur)
+      drawGrid(ctx, CRAB_GRID, CRAB_COLORS, 14, 42 + bobCrab, 3, blinkCrab);
+      drawGrid(ctx, CAT_GRID, CAT_COLORS, 14, 20 + bobCat, 3, blinkCat);
+      drawGrid(ctx, wingsOpen ? BUTTERFLY_OPEN : BUTTERFLY_FOLD, BUTTERFLY_COLORS, flyX, flyY, 2, false);
 
       rafId = win.requestAnimationFrame(renderFrame);
     }

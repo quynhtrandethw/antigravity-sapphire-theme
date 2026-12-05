@@ -95,6 +95,9 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-testid="settings-sidebar"]'), 'Antigravity 2.37+ settings sidebar selector must exist');
   assert.ok(css.includes('[data-testid^="settings-nav-item-"].bg-sidebar-secondary'), 'Antigravity 2.37+ active nav pill selector must exist');
   assert.ok(css.includes('div[role="dialog"] .bg-background{background:transparent!important;}'), 'Settings modal inner bg-background must be transparent');
+  assert.ok(css.includes('[data-testid="legacy-window-controls-reserve"]'), 'Antigravity 2.38+ header reserve transparency must exist');
+  assert.ok(css.includes('[data-testid="app-icon-new-conversation-button"] svg'), 'Antigravity logo glow selector must exist');
+  assert.ok(css.includes('[data-ag-has-glyph="1"]>:is(img[data-testid="model-selector-icon"]'), 'Single model icon rule must suppress duplicate native icon');
 
   let depth = 0;
   for (const ch of css) {
@@ -217,7 +220,9 @@ test('Antigravity 2.37+ Settings Studio mounts inside exact Appearance p-6 conta
       nodeType: 1,
       id: '',
       className: cls,
-      textContent: text,
+      _text: text,
+      get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join(' ') : this._text; },
+      set textContent(v) { this.children.length = 0; this._text = String(v); },
       style: {},
       children: [],
       parentElement: null,
@@ -332,6 +337,102 @@ test('Antigravity 2.37+ Settings Studio mounts inside exact Appearance p-6 conta
 
   vm.runInNewContext(buildTeardownScript(), sandbox);
   assert.equal(findById(appearanceP6, 'ag-sapphire-settings-card'), null);
+});
+
+test('Antigravity 2.38+ model icon deduplication injects single multi-color glyphs and tears down cleanly', () => {
+  const cfg = readDefaultConfig();
+  const scriptSrc = buildClientBundle({ config: cfg });
+  const makeNode = (tag, cls = '', text = '', attrsObj = {}) => {
+    const el = {
+      tagName: tag.toUpperCase(),
+      nodeType: 1,
+      id: '',
+      className: cls,
+      _text: text,
+      get textContent() { return this.children.length ? this.children.map((c) => c.textContent).join(' ') : this._text; },
+      set textContent(v) { this.children.length = 0; this._text = String(v); },
+      style: {},
+      children: [],
+      parentElement: null,
+      _attrs: new Map(Object.entries(attrsObj)),
+      setAttribute(k, v) { this._attrs.set(k, String(v)); if (k === 'id') this.id = String(v); },
+      getAttribute(k) { return this._attrs.get(k) ?? null; },
+      removeAttribute(k) { this._attrs.delete(k); },
+      get firstChild() { return this.children[0] || null; },
+      appendChild(c) { this.children.push(c); c.parentElement = this; return c; },
+      removeChild(c) { this.children = this.children.filter((x) => x !== c); c.parentElement = null; return c; },
+      insertBefore(c, ref) {
+        const idx = ref ? this.children.indexOf(ref) : -1;
+        if (idx >= 0) this.children.splice(idx, 0, c);
+        else this.children.unshift(c);
+        c.parentElement = this;
+        return c;
+      },
+      remove() {
+        if (this.parentElement) this.parentElement.removeChild(this);
+      },
+      querySelectorAll(sel) {
+        const out = [];
+        const walk = (n) => {
+          for (const c of n.children || []) {
+            if (sel.includes('[role="menuitem"]') && (c.getAttribute('role') === 'menuitem' || c.tagName === 'BUTTON')) out.push(c);
+            else if (sel === '.ag-sapphire-model-glyph' && String(c.className || '').includes('ag-sapphire-model-glyph')) out.push(c);
+            else if (sel === '[data-ag-has-glyph]' && c.getAttribute('data-ag-has-glyph') !== null) out.push(c);
+            walk(c);
+          }
+        };
+        walk(this);
+        return out;
+      },
+    };
+    return el;
+  };
+
+  const trig = makeNode('button', '', 'Gemini 4 Hydrogen Extra High', { 'data-testid': 'model-selector-trigger' });
+  const panel = makeNode('div', '', '', { 'data-testid': 'model-selector-panel' });
+  const claudeRow = makeNode('div', '', '', { role: 'menuitem' });
+  const claudeLead = makeNode('span', 'flex items-center gap-1.5', 'Claude Sonnet 5.5');
+  claudeRow.appendChild(claudeLead);
+  panel.appendChild(claudeRow);
+
+  const head = makeNode('head');
+  const body = makeNode('body');
+  body.appendChild(trig);
+  body.appendChild(panel);
+  const rootAttrs = new Map();
+  const doc = {
+    head,
+    body,
+    documentElement: {
+      setAttribute: (k, v) => rootAttrs.set(k, String(v)),
+      getAttribute: (k) => rootAttrs.get(k) ?? null,
+      removeAttribute: (k) => rootAttrs.delete(k),
+    },
+    hidden: false,
+    hasFocus: () => true,
+    createElement: (t) => makeNode(t),
+    createElementNS: (_ns, t) => makeNode(t),
+    getElementById: (id) => [...head.children, ...body.children].find((x) => x.id === id) || null,
+    querySelector: (sel) => (sel === '[data-testid="model-selector-trigger"]' ? trig : sel === '[data-testid="model-selector-panel"]' ? panel : null),
+    querySelectorAll: (sel) => body.querySelectorAll(sel),
+    addEventListener: () => {},
+  };
+  const sandbox = { window: null, document: doc, setTimeout, clearTimeout, addEventListener: () => {} };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+
+  vm.runInNewContext(scriptSrc, sandbox);
+  assert.equal(trig.getAttribute('data-ag-has-glyph'), '1');
+  assert.equal(trig.children[0].getAttribute('data-brand'), 'gemini');
+  assert.equal(trig.children[0].children[0].tagName, 'SVG');
+  assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), '1');
+  assert.equal(claudeLead.children[0].getAttribute('data-brand'), 'claude');
+  assert.equal(claudeLead.children[0].getAttribute('data-panel-row'), '1');
+
+  vm.runInNewContext(buildTeardownScript(), sandbox);
+  assert.equal(trig.getAttribute('data-ag-has-glyph'), null);
+  assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), null);
+  assert.equal(body.querySelectorAll('.ag-sapphire-model-glyph').length, 0);
 });
 
 test('install, customize CLI, and uninstall work end-to-end in isolated temp home directory', async () => {

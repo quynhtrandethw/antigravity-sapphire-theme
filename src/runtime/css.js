@@ -102,14 +102,26 @@
 
     if (ui.glassShell !== false) {
       rules.push(
-        // Menubar & titlebar (0 backdrop-filter prevents menu popup clipping & flicker)
-        `${W} .agy-shell>div.shrink-0.bg-sidebar${NH}{position:relative!important;z-index:90!important;background:${p.bgSidebar}3d!important;backdrop-filter:none!important;border-bottom:1px solid ${p.glow}22!important;}`,
-        `${W} .agy-shell [data-testid="title-menu-bar"].bg-sidebar${NH}{background:transparent!important;backdrop-filter:none!important;border:0!important;}`,
+        // Menubar & titlebar (Antigravity 2.33 - 2.38+ flex canvas & legacy controls reserve; 0 backdrop-filter prevents clipping)
+        `${W} .agy-shell>div.shrink-0:is(.bg-sidebar,.flex)${NH}{position:relative!important;z-index:90!important;background:${p.bgSidebar}3d!important;backdrop-filter:none!important;border-bottom:1px solid ${p.glow}26!important;box-shadow:inset 0 1px 0 ${p.sparkle}14!important;}`,
+        `${W} .agy-shell>div.shrink-0:is(.bg-sidebar,.flex)${NH}>:is(div,[data-testid="title-menu-bar"],[data-testid="legacy-window-controls-reserve"]),${W} .agy-shell [data-testid="title-menu-bar"]${NH}{background:transparent!important;backdrop-filter:none!important;border:0!important;}`,
         `${W} .agy-shell [data-testid="title-menu-bar-item"]{color:${p.fgSub}!important;transition:background-color .12s ease,color .12s ease!important;}`,
-        `${W} .agy-shell [data-testid="title-menu-bar-item"]:is(:hover,.bg-secondary,[aria-expanded="true"],[data-state="open"]){background:${p.primary}2e!important;color:${p.fgMain}!important;border-color:${p.glow}52!important;}`,
+        `${W} .agy-shell [data-testid="title-menu-bar-item"]:is(:hover,.bg-secondary,[aria-expanded="true"],[data-state="open"],[data-popup-open]){background:${p.primary}2e!important;color:${p.fgMain}!important;border-color:${p.glow}52!important;}`,
         `${W} .agy-shell [class*="@container/titlebar"]${NH}{background:${p.bgSidebar}3a!important;backdrop-filter:none!important;border-bottom:1px solid ${p.glow}29!important;}`,
         `${W} .agy-shell [class*="@container/titlebar"] :is([data-testid="breadcrumb-segment"],[data-testid="pane-titlebar-toolbar"] :is(button,span)){color:${p.fgMain}!important;text-shadow:0 1px 4px #000000e6!important;}`,
         `${W} .agy-shell [class*="@container/titlebar"] [data-testid="pane-titlebar-toolbar"] button.border{background:${p.bgElevated}7a!important;border-color:${p.glow}52!important;}`,
+
+        // Crisp glowing Antigravity "A" logo & vibrant cute icons across sidebar, Plugins, Overview & pills
+        `${W} [data-testid="app-icon-new-conversation-button"] svg{color:${p.link}!important;filter:drop-shadow(0 0 6px ${p.glow}85)!important;}`,
+        `${W} [data-testid="app-icon-new-conversation-button"]:hover svg{color:${p.sparkle}!important;filter:drop-shadow(0 0 9px ${p.glow}bf)!important;}`,
+        `${W} :is([data-testid="new-conversation-button"],[data-testid="overview-panel-row-review"]) svg{color:#38bdf8!important;}`,
+        `${W} :is([data-testid="automations-button"],[data-testid="overview-panel-row-terminal"]) svg{color:#fbbf24!important;}`,
+        `${W} :is([data-testid="plugins-button"],[data-testid="customizations-button"],[data-testid="overview-panel-row-plugins"]) svg{color:#a78bfa!important;}`,
+        `${W} :is([data-testid="sidebar-add-project-button"],[data-testid="overview-panel-row-files"]) svg{color:#34d399!important;}`,
+        `${W} [data-testid="customize-sidebar-button"] svg{color:#f472b6!important;}`,
+        `${W} [data-testid="settings-button"] svg{color:${p.link}!important;}`,
+        `${W} [data-testid="overview-panel"]{background:${p.bgCard}bf!important;border-color:${p.glow}3d!important;}`,
+        `${W} [data-testid="conversation-view"] [class*="bg-card/"].rounded-full{background:${p.bgElevated}c7!important;border-color:${p.glow}4d!important;color:${p.sparkle}!important;}`,
 
         // Sidebar translucent glass + 100% opaque sticky Projects bar (zero text bleed)
         `${W} :is(aside,[data-testid="sidebar-split"]>div:first-child)${NH}{background:${p.bgSidebar}3b!important;backdrop-filter:none!important;border-right:1px solid ${p.glow}24!important;}`,
@@ -189,10 +201,19 @@
       }
     }
 
+    // Single crisp multi-color model glyphs (suppress duplicate native Antigravity 2.38+ icon <img>/<span data-icon>)
+    rules.push(
+      `${R} [data-ag-has-glyph="1"]>:is(img[data-testid="model-selector-icon"],span[data-icon]:not(.ag-sapphire-model-glyph),svg[data-icon]){display:none!important;}`,
+      `.ag-sapphire-model-glyph{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex-shrink:0;margin-right:3px;filter:drop-shadow(0 0 4px ${p.glow}66);}`,
+      `.ag-sapphire-model-glyph svg{display:block;width:100%;height:100%;}`,
+      `.ag-sapphire-model-glyph[data-panel-row="1"]{width:15px;height:15px;margin-right:4px;opacity:.92;transition:transform .12s ease,opacity .12s ease;}`,
+      `:is([data-testid="model-selector-panel"] [role="menuitem"],[data-testid="model-selector-panel"] [role="option"],[data-testid="model-selector-panel"] button):is([data-selected="true"],[data-ces-model-selected="true"],[aria-checked="true"],:hover) .ag-sapphire-model-glyph{opacity:1;transform:scale(1.07);}`
+    );
+
     // Mascot host & interactive Settings -> Appearance Studio Card
     rules.push(
-      `.ag-sapphire-mascot-host{position:absolute;right:14px;bottom:calc(100% - 4px);width:88px;height:68px;pointer-events:none;z-index:30;contain:strict;}`,
-      `.ag-sapphire-mascot-host canvas{width:88px;height:68px;display:block;image-rendering:pixelated;}`,
+      `.ag-sapphire-mascot-host{position:absolute;right:12px;bottom:calc(100% - 4px);width:96px;height:68px;pointer-events:none;z-index:30;contain:strict;}`,
+      `.ag-sapphire-mascot-host canvas{width:96px;height:68px;display:block;image-rendering:pixelated;}`,
       `#ag-sapphire-settings-card{display:flex;flex-direction:column;gap:10px;padding:12px 14px;margin-top:12px;border-radius:10px;border:1px solid ${p.glow}3d;background:${p.bgCard}9e;color:${p.fgMain};font-size:12px;}`,
       `.ag-sp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}`,
       `.ag-sp-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}`,

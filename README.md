@@ -9,8 +9,8 @@
 Tự động đồng bộ màu sắc toàn giao diện theo hình nền của bạn · Chạy mượt 120/144 FPS · Nhẹ RAM · 0 thư viện ngoài
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.1.0-2b7fff?style=flat-square" alt="Version 1.1.0" />
-  <img src="https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.37%2B-38bdf8?style=flat-square" alt="Antigravity 2.33 - 2.37+" />
+  <img src="https://img.shields.io/badge/Version-1.2.0-2b7fff?style=flat-square" alt="Version 1.2.0" />
+  <img src="https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.38%2B-38bdf8?style=flat-square" alt="Antigravity 2.33 - 2.38+" />
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square" alt="Node.js >= 22" />
   <img src="https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/Target%20FPS-60%20%7C%20120%20%7C%20144-818cf8?style=flat-square" alt="120 FPS Ready" />
@@ -23,13 +23,17 @@ Tự động đồng bộ màu sắc toàn giao diện theo hình nền của b�
 
 ## Điểm nổi bật
 
-- **Đồng bộ màu sắc tự động theo hình nền (`Auto Sync`)**: Chỉ cần chọn bất kỳ ảnh nền nào (`.jpg`, `.png`, `.webp`, `.gif`, `.avif`), bộ phân tích màu tích hợp sẵn sẽ trích xuất tông chủ đạo & tông phụ ngay trong trình duyệt (`< 2ms`), tự động phối lại toàn bộ giao diện (Sidebar, Menubar, khung chat, thẻ hội thoại, `Automations`, `Customizations`, `Settings`, viền avatar và cả họa tiết SVG bướm/sao) với độ tương phản chữ luôn rõ ràng.
+- **Đồng bộ màu sắc tự động theo hình nền (`Auto Sync`)**: Chỉ cần chọn bất kỳ ảnh nền nào (`.jpg`, `.png`, `.webp`, `.gif`, `.avif`), bộ phân tích màu tích hợp sẵn sẽ trích xuất tông chủ đạo & tông phụ ngay trong trình duyệt (`< 2ms`), tự động phối lại toàn bộ giao diện (Header/Menubar, Sidebar, khung chat, thẻ hội thoại, `Automations`, `Plugins`, `Overview`, `Settings`, viền avatar và cả họa tiết SVG bướm/sao) với độ tương phản chữ luôn rõ ràng.
+- **Tương thích hoàn chỉnh Antigravity `2.38.0+`**:
+  - **Header trên cùng (`Antigravity · Workspace · View · Window · - □ ×`) trong suốt liền mạch**: Xử lý triệt để nền đen `[data-testid="legacy-window-controls-reserve"]` và khung `.flex` mới ở bản `2.38.0` giúp hình nền xuyên suốt lên tận mép trên cửa sổ.
+  - **Giữ nguyên logo chữ `"A"` Antigravity phát sáng** ở góc trên Sidebar kết hợp bộ icon đa sắc dễ thương cho `New Conversation`, `Automations`, `Plugins`, `Projects`, `Settings` và các dòng `Overview`.
+  - **Sửa triệt để lỗi trùng icon trong mục chọn Model (`Gemini`, `Claude`, `Orchestrator`)**: Ẩn icon đơn sắc cũ và hiển thị duy nhất **1 bộ icon đa sắc sắc nét** (sao Gemini 4 sắc, tia nắng Claude san hô-vàng ấm, Orchestrator 4 sắc) trên cả thanh trigger lẫn menu danh sách model.
 - **Đổi hình nền & Avatar trong 1 chạm**: Tùy chỉnh trực tiếp ngay trong **Settings -> Appearance -> Sapphire Theme Studio** hoặc bằng 1 dòng lệnh `npm run customize` — hỗ trợ đồng bộ chung 1 avatar cho cả User & AI hoặc đặt riêng từng bên, chỉnh kích thước, bo tròn/vuông mềm và 5 bảng màu có sẵn (`Sapphire`, `Sakura`, `Amber`, `Emerald`, `Violet`) kèm bảng chọn màu tự do.
 - **Mượt 120/144 FPS & tối ưu RAM**:
   - Mặc định chạy ở **120 FPS** (chuyển nhanh `60 / 120 / 144 FPS` ngay trong app).
   - **Không dùng `backdrop-filter: blur`** trên thanh menu/titlebar/sidebar để tránh giật khung hình và lỗi cắt menu trên Electron.
   - **`MutationObserver` có lọc & gom nhịp (`90ms`)** — bỏ qua toàn bộ thay đổi văn bản khi AI đang stream trả lời, loại bỏ hiện tượng khựng lúc chat dài.
-  - **Mascot pixel 1x (`88x68` px)** trên mái khung chat chạy mượt theo FPS đã chọn và tự ngủ về **0 FPS** khi ẩn hoặc mất tiêu điểm cửa sổ.
+  - **Mascot pixel 1x (`96x68` px)** gồm Coral Crab, Purple Cat và Sapphire Butterfly vỗ cánh trên mái khung chat, chạy mượt theo FPS đã chọn và tự ngủ về **0 FPS** khi ẩn hoặc mất tiêu điểm cửa sổ.
 - **Sạch sẽ & An toàn**:
   - **0 `node_modules`**, chạy thuần bằng API chuẩn của Node.js `>= 22`.
   - Chỉ kết nối CDP nội bộ qua `127.0.0.1` (`Page`, `Runtime`, `Target`), kiểm tra magic-bytes mọi ảnh tải lên, không can thiệp cơ sở dữ liệu hội thoại của Antigravity và không lưu cứng bất kỳ đường dẫn máy cá nhân nào.
@@ -41,8 +45,8 @@ Tự động đồng bộ màu sắc toàn giao diện theo hình nền của b�
 ### 1. Yêu cầu hệ thống
 
 - **Node.js `>= 22.0.0`** (kiểm tra bằng `node -v`).
-- **Google Antigravity `2.33 – 2.37+`** chạy kèm cờ `--remote-debugging-port=0` (xem mục [Khắc phục sự cố](#khắc-phục-sự-cố) nếu shortcut chưa bật cờ này).
-  - Đã cập nhật hỗ trợ cấu trúc **Settings mới trên Antigravity 2.37.0** (`[data-testid="settings-sidebar"]`, Base UI `data-open`, nền kính `.bg-background` trong suốt và thẻ `Sapphire Theme Studio` gắn trực tiếp vào mục `Appearance`).
+- **Google Antigravity `2.33 – 2.38+`** chạy kèm cờ `--remote-debugging-port=0` (xem mục [Khắc phục sự cố](#khắc-phục-sự-cố) nếu shortcut chưa bật cờ này).
+  - Đã cập nhật toàn diện cho **Antigravity `2.38.0+`**: thanh header trên cùng (`legacy-window-controls-reserve`) trong suốt đồng bộ hình nền, giữ logo Antigravity `"A"` phát sáng, thay mới bộ icon đa sắc (`Plugins`, sidebar, `Overview`, 1 icon duy nhất không trùng ở `Gemini`/`Claude`/`Orchestrator`), và tương thích cấu trúc **Settings** (`[data-testid="settings-sidebar"]`, Base UI `data-open`).
 
 ### 2. Cài đặt
 
