@@ -116,13 +116,17 @@
         `${W} :is(aside,[data-testid="sidebar-split"]>div:first-child)${NH}{background:${p.bgSidebar}29!important;backdrop-filter:none!important;border-right:1px solid ${p.glow}2e!important;}`,
         `${W} [data-testid="sidebar-split"]>div:first-child .bg-sidebar:not(.surface-opaque):not(.border-menu-border):not([style*="sticky"]):not(.sticky)${NH}{background:transparent!important;backdrop-filter:none!important;border-right:0!important;}`,
         `${W} [data-testid="sidebar-split"] [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:${p.bgSticky}!important;backdrop-filter:none!important;}`,
-        `${W} :is(.agy-overlay,.surface-opaque,.border-menu-border,[role="menu"],[role="listbox"],body>.border-menu-border){background:radial-gradient(120% 70% at 15% 0%,${p.glow}22,#0000 65%),linear-gradient(155deg,${p.bgCard}b8,${p.bgDeep}d4)!important;border-color:${p.glow}6b!important;box-shadow:inset 0 1px 0 ${p.sparkle}40,0 14px 36px #000000b8,0 0 22px ${p.primary}29!important;backdrop-filter:none!important;}`,
+        `${W} :is(.agy-overlay,.surface-opaque,.border-menu-border,[role="menu"],[role="listbox"],body>.border-menu-border){background:radial-gradient(120% 70% at 15% 0%,${p.glow}22,#0000 65%),linear-gradient(155deg,${p.bgCard}8c,${p.bgDeep}a6)!important;border-color:${p.glow}6b!important;box-shadow:inset 0 1px 0 ${p.sparkle}4a,0 14px 36px #000000b8,0 0 24px ${p.primary}29!important;backdrop-filter:none!important;}`,
         `${W} .agy-shell .bg-sidebar :is(a,span,button){text-shadow:0 1px 3px #000000e0;}`,
         `${W} .agy-shell .bg-sidebar :is([class*="group/headerbtn"],a,[data-testid="conversation-row-sidebar"]):hover{background:${p.primary}29!important;}`,
         `${W} .agy-button-custom.border.border-border{background:${p.bgElevated}70!important;border-color:${p.glow}66!important;box-shadow:0 2px 10px #0000004d!important;}`,
 
-        // Keep original Antigravity "A" logo crisp white + festive Winter Noel colorful icons
-        `${W} [data-testid="app-icon-new-conversation-button"],${W} [data-testid="app-icon-new-conversation-button"] svg{color:var(--foreground,#ffffff)!important;filter:none!important;}`,
+        // Lift Antigravity native Winter Noel snow & composer frost overlays + preserve multicolor "A" brand mark & sidebar icons
+        `${W} [data-testid="holiday-frost-overlay"]{z-index:2!important;pointer-events:none!important;}`,
+        `${W} [data-testid="holiday-snow-overlay"]{z-index:28!important;pointer-events:none!important;}`,
+        `#ag-sapphire-noel-snow{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:26!important;pointer-events:none!important;contain:strict!important;display:block!important;}`,
+        `body[data-has-browser-hole="true"] #ag-sapphire-noel-snow,body[data-has-drawer-browser-hole="true"] #ag-sapphire-noel-snow,html[data-ag-sapphire-hole="1"] #ag-sapphire-noel-snow{display:none!important;}`,
+        `${W} [data-testid="app-icon-new-conversation-button"]{opacity:1!important;}`,
         `${W} :is([data-testid="new-conversation-button"],[data-testid="overview-panel-row-review"]) svg{color:#38bdf8!important;}`,
         `${W} :is([data-testid="automations-button"],[data-testid="overview-panel-row-terminal"]) svg{color:#fbbf24!important;}`,
         `${W} :is([data-testid="plugins-button"],[data-testid="customizations-button"],[data-testid="overview-panel-row-plugins"]) svg{color:#a78bfa!important;}`,

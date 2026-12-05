@@ -96,8 +96,10 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-testid^="settings-nav-item-"].bg-sidebar-secondary'), 'Antigravity 2.37+ active nav pill selector must exist');
   assert.ok(css.includes('div[role="dialog"] .bg-background{background:transparent!important;}'), 'Settings modal inner bg-background must be transparent');
   assert.ok(css.includes('[data-testid="legacy-window-controls-reserve"]'), 'Antigravity 2.38+ header reserve transparency must exist');
-  assert.ok(css.includes('[data-testid="app-icon-new-conversation-button"] svg{color:var(--foreground,#ffffff)!important'), 'Original white Antigravity icon color must be preserved');
-  assert.ok(css.includes('[data-ag-has-glyph="1"] :is(img[data-testid="model-selector-icon"]'), 'Single model icon rule must suppress duplicate native icon');
+  assert.ok(css.includes('[data-testid="holiday-frost-overlay"]{z-index:2!important'), 'Holiday frost overlay visibility lift must exist');
+  assert.ok(css.includes('[data-testid="holiday-snow-overlay"]{z-index:28!important'), 'Holiday snow overlay visibility lift must exist');
+  assert.ok(css.includes('#ag-sapphire-noel-snow{position:fixed!important'), 'Full-window Noel snowfall canvas rule must exist');
+  assert.ok(css.includes('[data-ag-has-glyph="1"] :is(img[data-testid="model-selector-icon"]'), 'Single model icon rule must suppress duplicate native icon when glyph fallback is mounted');
   assert.equal(css.includes('#050e23f7'), false, 'Opaque overlay menu background must not return');
 
   let depth = 0;
@@ -372,6 +374,9 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
       remove() {
         if (this.parentElement) this.parentElement.removeChild(this);
       },
+      querySelector(sel) {
+        return this.querySelectorAll(sel)[0] || null;
+      },
       querySelectorAll(sel) {
         const out = [];
         const walk = (n) => {
@@ -379,6 +384,9 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
             if (sel.includes('[role="menuitem"]') && (c.getAttribute('role') === 'menuitem' || c.tagName === 'BUTTON')) out.push(c);
             else if (sel === '.ag-sapphire-model-glyph' && String(c.className || '').includes('ag-sapphire-model-glyph')) out.push(c);
             else if (sel === '[data-ag-has-glyph]' && c.getAttribute('data-ag-has-glyph') !== null) out.push(c);
+            else if (sel.includes('img[data-testid="model-selector-icon"]') && c.tagName === 'IMG' && (c.getAttribute('data-testid') === 'model-selector-icon' || c.getAttribute('data-icon')) && c.getAttribute('src')) out.push(c);
+            else if (sel === 'svg' && c.tagName === 'SVG') out.push(c);
+            else if (sel.includes('svg[data-ag-sapphire-brand="1"]') && c.tagName === 'SVG' && c.getAttribute('data-ag-sapphire-brand') === '1') out.push(c);
             walk(c);
           }
         };
@@ -396,8 +404,20 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   claudeRow.appendChild(claudeLead);
   panel.appendChild(claudeRow);
 
+  const appBtn = makeNode('button', '', '', { 'data-testid': 'app-icon-new-conversation-button' });
+  const appOrigSvg = makeNode('svg', '', '');
+  appBtn.appendChild(appOrigSvg);
+
+  const nativeGemRow = makeNode('div', '', '', { role: 'menuitem' });
+  const nativeGemImg = makeNode('img', '', '', { 'data-testid': 'model-selector-icon', src: 'https://www.gstatic.com/images/branding/productlogos/gemini_2026/v1/192px.svg' });
+  const nativeGemSpan = makeNode('span', 'flex items-center gap-1.5', 'Gemini 4 Neon');
+  nativeGemRow.appendChild(nativeGemImg);
+  nativeGemRow.appendChild(nativeGemSpan);
+  panel.appendChild(nativeGemRow);
+
   const head = makeNode('head');
   const body = makeNode('body');
+  body.appendChild(appBtn);
   body.appendChild(trig);
   body.appendChild(panel);
   const rootAttrs = new Map();
@@ -414,8 +434,19 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
     createElement: (t) => makeNode(t),
     createElementNS: (_ns, t) => makeNode(t),
     getElementById: (id) => [...head.children, ...body.children].find((x) => x.id === id) || null,
-    querySelector: (sel) => (sel === '[data-testid="model-selector-trigger"]' ? trig : sel === '[data-testid="model-selector-panel"]' ? panel : null),
-    querySelectorAll: (sel) => body.querySelectorAll(sel),
+    querySelector: (sel) => (
+      sel === '[data-testid="model-selector-trigger"]' ? trig
+        : sel === '[data-testid="model-selector-panel"]' ? panel
+          : sel === '[data-testid="app-icon-new-conversation-button"]' ? appBtn
+            : null
+    ),
+    querySelectorAll: (sel) => {
+      if (sel.includes('data-ag-sapphire-brand')) {
+        const matchAttr = sel.includes('orig') ? 'data-ag-sapphire-brand-orig' : 'data-ag-sapphire-brand';
+        return appBtn.children.filter((c) => c.getAttribute(matchAttr) === '1');
+      }
+      return body.querySelectorAll(sel);
+    },
     addEventListener: () => {},
   };
   const sandbox = { window: null, document: doc, setTimeout, clearTimeout, addEventListener: () => {} };
@@ -427,17 +458,24 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(trig.children[0].getAttribute('data-brand'), 'gemini');
   const gemSvg = trig.children[0].children[0];
   assert.equal(gemSvg.tagName, 'SVG');
-  assert.equal(gemSvg.children[0].getAttribute('style').includes('clip-path:path('), true, 'Gemini glyph must use single-clip smooth blur mesh without duplicate outer path');
+  assert.equal(gemSvg.children[0].getAttribute('style').includes('clip-path:path('), true, 'Fallback Gemini glyph must use sharp single-clip mesh without 3-dot blur');
+  assert.equal(nativeGemRow.getAttribute('data-ag-has-glyph'), null, 'Rows with native 192px img must keep crisp official Gemini icon and never get replaced');
   assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), '1');
   assert.equal(claudeRow.getAttribute('data-ag-has-glyph'), '1');
   assert.equal(claudeLead.children[0].getAttribute('data-brand'), 'claude');
   assert.equal(claudeLead.children[0].children[0].children.length, 1, 'Claude glyph must use a single sharp path (zero overlap)');
   assert.equal(claudeLead.children[0].getAttribute('data-panel-row'), '1');
+  assert.ok(appBtn.children.find((c) => c.getAttribute('data-ag-sapphire-brand') === '1'), 'Custom 4-color Google Antigravity A mark must mount');
+  assert.equal(appOrigSvg.getAttribute('data-ag-sapphire-brand-orig'), '1');
+  assert.ok(doc.getElementById('ag-sapphire-noel-snow'), 'Global Noel snowfall canvas must mount on document.body');
 
   vm.runInNewContext(buildTeardownScript(), sandbox);
   assert.equal(trig.getAttribute('data-ag-has-glyph'), null);
   assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), null);
   assert.equal(body.querySelectorAll('.ag-sapphire-model-glyph').length, 0);
+  assert.equal(appOrigSvg.getAttribute('data-ag-sapphire-brand-orig'), null, 'Original Antigravity A SVG must restore on teardown');
+  assert.equal(appBtn.children.filter((c) => c.getAttribute('data-ag-sapphire-brand') === '1').length, 0);
+  assert.equal(doc.getElementById('ag-sapphire-noel-snow'), null, 'Global Noel snowfall canvas must be removed on teardown');
 });
 
 test('install, customize CLI, and uninstall work end-to-end in isolated temp home directory', async () => {

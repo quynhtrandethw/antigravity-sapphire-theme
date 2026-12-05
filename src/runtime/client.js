@@ -11,6 +11,10 @@
   const GLYPH_CLS = 'ag-sapphire-model-glyph';
   const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole'];
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const ANTIGRAVITY_A_PATH =
+    'M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125' +
+    'C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062' +
+    'C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z';
   const BRAND_PATHS = {
     gemini: 'M24 12.024c-6.437.388-11.59 5.539-11.977 11.976h-.047C11.588 17.563 6.436 12.412 0 12.024v-.047C6.437 11.588 11.588 6.437 11.976 0h.047c.388 6.437 5.54 11.588 11.977 11.977z',
     claude: 'm4.714 15.956l4.718-2.648l.079-.23l-.08-.128h-.23l-.79-.048l-2.695-.073l-2.337-.097l-2.265-.122l-.57-.121l-.535-.704l.055-.353l.48-.321l.685.06l1.518.104l2.277.157l1.651.098l2.447.255h.389l.054-.158l-.133-.097l-.103-.098l-2.356-1.596l-2.55-1.688l-1.336-.972l-.722-.491L2 6.223l-.158-1.008l.656-.722l.88.06l.224.061l.893.686l1.906 1.476l2.49 1.833l.364.304l.146-.104l.018-.072l-.164-.274l-1.354-2.446l-1.445-2.49l-.644-1.032l-.17-.619a3 3 0 0 1-.103-.729L6.287.133L6.7 0l.995.134l.42.364l.619 1.415L9.735 4.14l1.555 3.03l.455.898l.243.832l.09.255h.159V9.01l.127-1.706l.237-2.095l.23-2.695l.08-.76l.376-.91l.747-.492l.583.28l.48.685l-.067.444l-.286 1.851l-.558 2.903l-.365 1.942h.213l.243-.242l.983-1.306l1.652-2.064l.728-.82l.85-.904l.547-.431h1.032l.759 1.129l-.34 1.166l-1.063 1.347l-.88 1.142l-1.263 1.7l-.79 1.36l.074.11l.188-.02l2.853-.606l1.542-.28l1.84-.315l.832.388l.09.395l-.327.807l-1.967.486l-2.307.462l-3.436.813l-.043.03l.049.061l1.548.146l.662.036h1.62l3.018.225l.79.522l.473.638l-.08.485l-1.213.62l-1.64-.389l-3.825-.91l-1.31-.329h-.183v.11l1.093 1.068l2.003 1.81l2.508 2.33l.127.578l-.321.455l-.34-.049l-2.204-1.657l-.85-.747l-1.925-1.62h-.127v.17l.443.649l2.343 3.521l.122 1.08l-.17.353l-.607.213l-.668-.122l-1.372-1.924l-1.415-2.168l-1.141-1.943l-.14.08l-.674 7.254l-.316.37l-.728.28l-.607-.461l-.322-.747l.322-1.476l.388-1.924l.316-1.53l.285-1.9l.17-.632l-.012-.042l-.14.018l-1.432 1.967l-2.18 2.945l-1.724 1.845l-.413.164l-.716-.37l.066-.662l.401-.589l2.386-3.036l1.439-1.882l.929-1.086l-.006-.158h-.055L4.138 18.56l-1.13.146l-.485-.456l.06-.746l.231-.243l1.907-1.312Z',
@@ -209,17 +213,18 @@
       if (brand === 'gemini' || brand === 'antigravity') {
         const clipG = createSvgEl('g', { style: `clip-path:path('${BRAND_PATHS.gemini}')` });
         clipG.appendChild(createSvgEl('rect', { width: '24', height: '24', fill: brand === 'antigravity' ? '#669DF6' : '#4285F4' }));
-        const blurG = createSvgEl('g', { style: 'filter:blur(2.4px)' });
+        const blurG = createSvgEl('g', { style: 'filter:blur(0.45px)' });
         const lobes = [
-          ['9.2', '3.8', '8.4', '7.0', '#EA4335'],
-          ['3.8', '12.6', '7.6', '6.6', '#FBBC04'],
-          ['11.2', '20.6', '8.4', '6.8', '#34A853'],
-          ['18.8', '11.4', '8.0', '7.2', '#38BDF8'],
+          ['8.6', '4.2', '9.0', '6.8', '#EA4335'],
+          ['3.8', '11.8', '7.8', '7.8', '#FBBC04'],
+          ['11.4', '18.6', '8.8', '6.6', '#34A853'],
+          ['18.6', '11.4', '8.4', '8.4', '#38BDF8'],
         ];
         for (const [cx, cy, rx, ry, fill] of lobes) {
           blurG.appendChild(createSvgEl('ellipse', { cx, cy, rx, ry, fill }));
         }
         clipG.appendChild(blurG);
+        clipG.appendChild(createSvgEl('circle', { cx: '12', cy: '12', r: '2.2', fill: '#FFFFFF', opacity: '0.36' }));
         svg.appendChild(clipG);
         return svg;
       }
@@ -268,6 +273,73 @@
       }
     }
 
+    function clearBrandMark() {
+      for (const s of doc.querySelectorAll?.('svg[data-ag-sapphire-brand="1"]') || []) s.remove?.();
+      for (const s of doc.querySelectorAll?.('svg[data-ag-sapphire-brand-orig="1"]') || []) {
+        s.removeAttribute?.('data-ag-sapphire-brand-orig');
+        s.style?.removeProperty?.('display');
+      }
+    }
+
+    function syncBrandMark() {
+      if (destroyed || !cfg.enabled) {
+        clearBrandMark();
+        return;
+      }
+      const btn = doc.querySelector?.('[data-testid="app-icon-new-conversation-button"]');
+      if (!btn || btn.querySelector?.('svg[data-ag-sapphire-brand="1"]')) return;
+      for (const s of btn.querySelectorAll?.('svg') || []) {
+        if (s.getAttribute?.('data-ag-sapphire-brand') === '1') return;
+        s.setAttribute?.('data-ag-sapphire-brand-orig', '1');
+        s.style?.setProperty?.('display', 'none', 'important');
+      }
+      const svg = createSvgEl('svg', {
+        viewBox: '0 0 180 180',
+        fill: 'none',
+        width: 22,
+        height: 22,
+        'aria-hidden': 'true',
+        'data-ag-owned': '1',
+        'data-ag-sapphire-brand': '1',
+      });
+      if (svg.style) svg.style.cssText = 'filter:drop-shadow(0 0 6px rgba(66,133,244,0.42));display:block;flex-shrink:0';
+      const defs = createSvgEl('defs');
+      const clip = createSvgEl('clipPath', { id: 'ag-sapphire-a-clip' });
+      clip.appendChild(createSvgEl('path', { d: ANTIGRAVITY_A_PATH }));
+      defs.appendChild(clip);
+      const specs = [
+        ['linearGradient', { id: 'ag-sapphire-a-lg', x1: '14%', y1: '88%', x2: '86%', y2: '12%' }, [['0%', '#FBBC04'], ['36%', '#EA4335'], ['68%', '#4285F4'], ['100%', '#38BDF8']]],
+        ['radialGradient', { id: 'ag-sapphire-a-rg', cx: '84%', cy: '86%', r: '56%' }, [['0%', '#34A853', '.98'], ['60%', '#34A853', '.42'], ['100%', '#34A853', '0']]],
+        ['linearGradient', { id: 'ag-sapphire-a-sh', x1: '50%', y1: '0%', x2: '50%', y2: '100%' }, [['0%', '#FFFFFF', '.26'], ['48%', '#FFFFFF', '0']]],
+      ];
+      for (const [tag, attrs, stops] of specs) {
+        const gEl = createSvgEl(tag, attrs);
+        for (const [offset, color, op] of stops) {
+          gEl.appendChild(createSvgEl('stop', op ? { offset, 'stop-color': color, 'stop-opacity': op } : { offset, 'stop-color': color }));
+        }
+        defs.appendChild(gEl);
+      }
+      svg.appendChild(defs);
+      const grp = createSvgEl('g', { 'clip-path': 'url(#ag-sapphire-a-clip)' });
+      for (const fill of ['url(#ag-sapphire-a-lg)', 'url(#ag-sapphire-a-rg)', 'url(#ag-sapphire-a-sh)']) {
+        grp.appendChild(createSvgEl('rect', { width: 180, height: 180, fill }));
+      }
+      svg.appendChild(grp);
+      btn.appendChild?.(svg);
+    }
+
+    function hasNativeIconImg(host) {
+      const im = host?.querySelector?.('img[data-testid="model-selector-icon"][src], img[data-icon][src]');
+      return Boolean(im && /^(?:https?:|data:|file:|blob:|\/)/i.test(String(im.getAttribute?.('src') || '')));
+    }
+
+    function clearGlyphsFrom(rootEl) {
+      if (!rootEl) return;
+      rootEl.removeAttribute?.('data-ag-has-glyph');
+      for (const n of rootEl.querySelectorAll?.(`.${GLYPH_CLS}`) || []) n.remove?.();
+      for (const n of rootEl.querySelectorAll?.('[data-ag-has-glyph]') || []) n.removeAttribute?.('data-ag-has-glyph');
+    }
+
     function clearModelIcons() {
       for (const node of doc.querySelectorAll?.(`.${GLYPH_CLS}`) || []) node.remove?.();
       for (const host of doc.querySelectorAll?.('[data-ag-has-glyph]') || []) host.removeAttribute?.('data-ag-has-glyph');
@@ -280,13 +352,18 @@
       }
       const trig = doc.querySelector?.('[data-testid="model-selector-trigger"]');
       if (trig) {
-        applyModelGlyph(trig, detectModelBrand(readCleanLabel(trig)), false);
+        if (hasNativeIconImg(trig)) clearGlyphsFrom(trig);
+        else applyModelGlyph(trig, detectModelBrand(readCleanLabel(trig)), false);
       }
       const panel = doc.querySelector?.('[data-testid="model-selector-panel"]');
       if (!panel) return;
       for (const row of panel.querySelectorAll?.('[role="menuitem"], [role="option"], button') || []) {
         const lbl = readCleanLabel(row);
         if (!MODEL_ROW_RE.test(lbl)) continue;
+        if (hasNativeIconImg(row)) {
+          clearGlyphsFrom(row);
+          continue;
+        }
         let lead = null;
         for (const ch of row.children || []) {
           if (!String(ch.className || '').includes(GLYPH_CLS) && /\bflex\b|\bitems-center\b/.test(String(ch.className || ''))) {
@@ -583,6 +660,7 @@
       syncWallpaperDom();
       syncStyleDom();
       syncMascots();
+      syncBrandMark();
       syncModelIcons();
       if (typeof refreshCardUi === 'function') refreshCardUi();
     }
@@ -640,6 +718,7 @@
             mutTimer = 0;
             if (destroyed) return;
             syncMascots();
+            syncBrandMark();
             syncModelIcons();
             if (doc.querySelector?.('[role="dialog"]') && !doc.getElementById?.(CARD_ID)) {
               mountSettingsCard();
@@ -679,6 +758,7 @@
       try { holeObserver?.disconnect?.(); } catch {}
       holeObserver = null;
       mascots?.destroy?.();
+      clearBrandMark();
       clearModelIcons();
       try { doc.getElementById?.(STYLE_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(WP_ID)?.remove?.(); } catch {}

@@ -9,7 +9,7 @@
 Tự động đồng bộ màu sắc toàn giao diện theo hình nền của bạn · Chạy mượt 120/144 FPS · Nhẹ RAM · 0 thư viện ngoài
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.3.0-2b7fff?style=flat-square" alt="Version 1.3.0" />
+  <img src="https://img.shields.io/badge/Version-1.4.0-2b7fff?style=flat-square" alt="Version 1.4.0" />
   <img src="https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.38%2B-38bdf8?style=flat-square" alt="Antigravity 2.33 - 2.38+" />
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square" alt="Node.js >= 22" />
   <img src="https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square" alt="Zero Dependencies" />
@@ -26,9 +26,9 @@ Tự động đồng bộ màu sắc toàn giao diện theo hình nền của b�
 - **Đồng bộ màu sắc tự động theo hình nền (`Auto Sync`)**: Chỉ cần chọn bất kỳ ảnh nền nào (`.jpg`, `.png`, `.webp`, `.gif`, `.avif`), bộ phân tích màu tích hợp sẵn sẽ trích xuất tông chủ đạo & tông phụ ngay trong trình duyệt (`< 2ms`), tự động phối lại toàn bộ giao diện (Header/Menubar, Sidebar, khung chat, thẻ hội thoại, `Automations`, `Plugins`, `Overview`, `Settings`, viền avatar và cả họa tiết SVG bướm/sao) với độ tương phản chữ luôn rõ ràng.
 - **Tương thích hoàn chỉnh Antigravity `2.38.0+` — Phong cách Mùa Đông Noel Galactic Glass**:
   - **Hiệu ứng kính Galactic Crystal trong suốt sâu**: Menu chọn model (`.agy-overlay`), `Overview`, `Settings`, `Automations`, `Plugins`, thẻ chat và thanh header (`legacy-window-controls-reserve`) đều sử dụng nền kính bán trong suốt đa lớp giúp hình nền xuyên thấu mượt mà.
-  - **Giữ nguyên 100% màu logo Antigravity `"A"` gốc** ở góc trên Sidebar, kết hợp bộ icon sidebar/nav đa sắc sắc nét (`New Conversation`, `Automations`, `Plugins`, `Projects`, `Settings`, `View Usage`, `Overview`).
-  - **Sửa triệt để lỗi đè/lệch ngôi sao Gemini & Claude**: Dùng duy nhất **1 icon vector sắc nét không viền thừa** cho từng model (Gemini 4 sắc chuyển mượt không đè viền xanh, Claude 1 lớp san hô sáng không chồng cánh, Orchestrator 4 sắc) và ẩn triệt để `<img>` gốc bên dưới `[data-ag-has-glyph="1"]`.
-  - **Chi tiết Noel mùa đông**: Hoa văn góc bông tuyết pha lê, dải cực quang + sao vàng Giáng Sinh trên khung tin nhắn và đội **mũ Noel + tuyết rơi pixel 120 FPS** cho linh vật trên thanh gõ.
+  - **Logo Antigravity `"A"` chuẩn 4 sắc Google** ở góc trên Sidebar (`#FBBC04` vàng · `#EA4335` đỏ · `#4285F4` xanh lam · `#34A853` xanh ngọc trên đúng hình khối `"A"` của Antigravity `2.38`), kết hợp bộ icon sidebar/nav đa sắc sắc nét (`New Conversation`, `Automations`, `Plugins`, `Projects`, `Settings`, `View Usage`, `Overview`).
+  - **Icon ngôi sao Gemini / Claude sắc nét — 0 mờ nhòe "3 chấm"**: Tự động giữ nguyên `<img data-testid="model-selector-icon">` gốc chuẩn nét của Google/Claude khi Antigravity đã render sẵn (không che hoặc đè thành đốm mờ), và hiển thị glyph vector sắc nét cho `Orchestrator` và các host cũ.
+  - **Thời tiết Noel mùa đông toàn cửa sổ (`120 FPS`)**: Nâng thứ tự hiển thị lớp băng tuyết gốc của Antigravity (`holiday-frost-overlay`, `holiday-snow-overlay`), đồng thời bổ sung canvas tuyết pha lê + sao vàng Giáng Sinh rơi mượt toàn màn hình (`#ag-sapphire-noel-snow`), tự đồng bộ nút `Hide snow` / `Show snow` và tự ngủ về **0 FPS** khi ẩn hoặc mất focus; cùng hoa văn pha lê và **Crab/Cat mũ Noel + Butterfly** trên thanh gõ.
 - **Đổi hình nền & Avatar trong 1 chạm**: Tùy chỉnh trực tiếp ngay trong **Settings -> Appearance -> Sapphire Theme Studio** hoặc bằng 1 dòng lệnh `npm run customize` — hỗ trợ đồng bộ chung 1 avatar cho cả User & AI hoặc đặt riêng từng bên, chỉnh kích thước, bo tròn/vuông mềm và 5 bảng màu có sẵn (`Sapphire`, `Sakura`, `Amber`, `Emerald`, `Violet`) kèm bảng chọn màu tự do.
 - **Mượt 120/144 FPS & tối ưu RAM**:
   - Mặc định chạy ở **120 FPS** (chuyển nhanh `60 / 120 / 144 FPS` ngay trong app).
