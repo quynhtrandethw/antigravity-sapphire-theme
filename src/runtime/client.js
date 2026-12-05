@@ -9,7 +9,11 @@
   const WP_ID = 'ag-sapphire-wallpaper';
   const CARD_ID = 'ag-sapphire-settings-card';
   const GLYPH_CLS = 'ag-sapphire-model-glyph';
-  const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole'];
+  const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole', 'data-ag-sapphire-sb-collapsed'];
+  const SB_COLLAPSED_ATTR = 'data-ag-sapphire-sb-collapsed';
+  const SB_TOGGLE_SEL = '[data-testid="sidebar-toggle"][aria-label*="Sidebar"]';
+  const APP_BTN_SEL = '[data-testid="app-icon-new-conversation-button"]';
+  const TAP_EASING = 'cubic-bezier(.22,1,.36,1)';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const ANTIGRAVITY_A_PATH =
     'M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125' +
@@ -662,7 +666,98 @@
       syncMascots();
       syncBrandMark();
       syncModelIcons();
+      syncSidebarCollapseState();
       if (typeof refreshCardUi === 'function') refreshCardUi();
+    }
+
+    let sbObserver = null;
+    let sbToggleTarget = null;
+
+    function animateTap(el, fromTf, toTf, duration = 180) {
+      if (!el || typeof el.animate !== 'function') return;
+      if (win?.matchMedia?.('(prefers-reduced-motion:reduce)')?.matches) return;
+      try {
+        el.animate(
+          [{ transform: fromTf }, { transform: toTf, offset: 0.56 }, { transform: 'scale(1)' }],
+          { duration, easing: TAP_EASING }
+        );
+      } catch {}
+    }
+
+    function clearSidebarCollapseState() {
+      try { doc.documentElement?.removeAttribute?.(SB_COLLAPSED_ATTR); } catch {}
+      try {
+        const ab = doc.querySelector?.(APP_BTN_SEL);
+        if (ab && ab._agSapphireOrigLabel) {
+          ab.setAttribute?.('aria-label', ab._agSapphireOrigLabel);
+          delete ab._agSapphireOrigLabel;
+        }
+      } catch {}
+      try { sbObserver?.disconnect?.(); } catch {}
+      sbObserver = null;
+      sbToggleTarget = null;
+    }
+
+    function syncSidebarCollapseState() {
+      if (destroyed || !cfg.enabled) {
+        clearSidebarCollapseState();
+        return;
+      }
+      const rt = doc.documentElement;
+      const tg = doc.querySelector?.(SB_TOGGLE_SEL);
+      const ab = doc.querySelector?.(APP_BTN_SEL);
+      const collapsed = Boolean(tg && tg.getAttribute?.('aria-expanded') === 'false');
+      if (rt) {
+        if (collapsed) rt.setAttribute?.(SB_COLLAPSED_ATTR, '1');
+        else rt.removeAttribute?.(SB_COLLAPSED_ATTR);
+      }
+      if (ab) {
+        if (collapsed) {
+          if (!ab._agSapphireOrigLabel) ab._agSapphireOrigLabel = ab.getAttribute?.('aria-label') || 'New Conversation';
+          ab.setAttribute?.('aria-label', 'Open Sidebar');
+        } else if (ab._agSapphireOrigLabel) {
+          ab.setAttribute?.('aria-label', ab._agSapphireOrigLabel);
+          delete ab._agSapphireOrigLabel;
+        }
+      }
+      const MO = win.MutationObserver || (typeof MutationObserver === 'function' ? MutationObserver : null);
+      if (MO && tg && tg !== sbToggleTarget) {
+        try { sbObserver?.disconnect?.(); } catch {}
+        sbToggleTarget = tg;
+        sbObserver = new MO(() => syncSidebarCollapseState());
+        try { sbObserver.observe(tg, { attributes: true, attributeFilter: ['aria-expanded'] }); } catch {}
+      }
+    }
+
+    function handleWindowClick(ev) {
+      if (destroyed || !cfg.enabled) return;
+      const t = ev?.target;
+      const ab = t?.closest?.(APP_BTN_SEL);
+      if (ab) {
+        const isCollapsed = doc.documentElement?.getAttribute?.(SB_COLLAPSED_ATTR) === '1';
+        if (isCollapsed) {
+          ev.preventDefault?.();
+          ev.stopPropagation?.();
+          ev.stopImmediatePropagation?.();
+          animateTap(ab.querySelector?.('svg[data-ag-sapphire-brand="1"]') || ab, 'scale(.78) rotate(-16deg)', 'scale(1.16) rotate(7deg)', 260);
+          doc.querySelector?.(SB_TOGGLE_SEL)?.click?.();
+          win.requestAnimationFrame?.(() => syncSidebarCollapseState());
+          return;
+        }
+        animateTap(ab.querySelector?.('svg[data-ag-sapphire-brand="1"]') || ab, 'scale(.8) rotate(-14deg)', 'scale(1.14) rotate(6deg)', 250);
+        return;
+      }
+      const tb = t?.closest?.(SB_TOGGLE_SEL);
+      if (tb) {
+        animateTap(tb, 'scale(.86) rotate(-8deg)', 'scale(1.1) rotate(3deg)', 250);
+        win.requestAnimationFrame?.(() => syncSidebarCollapseState());
+        return;
+      }
+      const bt = t?.closest?.('[data-testid="conversation-row-sidebar"], button:not([data-sash-handle])');
+      if (bt) {
+        const isBtn = bt.tagName === 'BUTTON';
+        animateTap(bt, isBtn ? 'scale(.93)' : 'scale(.985)', isBtn ? 'scale(1.03)' : 'scale(1.012)', 180);
+      }
     }
 
     function bindObservers() {
@@ -672,10 +767,13 @@
         const sig = { signal: ac.signal };
         win.addEventListener?.('focus', () => { syncTitleBar(); mascots?.syncVisibility?.(); }, sig);
         win.addEventListener?.('blur', () => { mascots?.syncVisibility?.(); }, sig);
+        win.addEventListener?.('click', handleWindowClick, { capture: true, signal: ac.signal });
         doc.addEventListener?.('visibilitychange', () => {
           if (!doc.hidden) syncTitleBar();
           mascots?.syncVisibility?.();
         }, sig);
+      } else {
+        win.addEventListener?.('click', handleWindowClick, true);
       }
 
       const MO = win.MutationObserver || (typeof MutationObserver === 'function' ? MutationObserver : null);
@@ -752,6 +850,7 @@
       refreshCardUi = null;
       if (mutTimer) { clearTimeout(mutTimer); mutTimer = 0; }
       try { ac?.abort?.(); } catch {}
+      try { win.removeEventListener?.('click', handleWindowClick, true); } catch {}
       ac = null;
       try { observer?.disconnect?.(); } catch {}
       observer = null;
@@ -760,6 +859,7 @@
       mascots?.destroy?.();
       clearBrandMark();
       clearModelIcons();
+      clearSidebarCollapseState();
       try { doc.getElementById?.(STYLE_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(WP_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(CARD_ID)?.remove?.(); } catch {}

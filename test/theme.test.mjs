@@ -101,6 +101,10 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-testid="holiday-snow-overlay"]{z-index:2!important'), 'Holiday snow overlay must stay at z-index 2 behind composer pets');
   assert.ok(css.includes('#ag-sapphire-noel-snow{position:fixed!important'), 'Full-window Noel snowfall canvas rule must exist');
   assert.ok(css.includes('[data-ag-has-glyph="1"] :is(img[data-testid="model-selector-icon"]'), 'Single model icon rule must suppress duplicate native icon when glyph fallback is mounted');
+  assert.ok(css.includes('[data-testid="sidebar-split"]>div:nth-child(2):not([data-sash-handle]){opacity:0!important'), 'Borderless sidebar divider suppression rule must exist');
+  assert.ok(css.includes('border-bottom:0!important;box-shadow:none!important'), 'Header must omit border seams');
+  assert.ok(css.includes('html[data-ag-sapphire-sb-collapsed="1"] .agy-layout-vars{--static-cluster-width:46px!important;}'), 'Collapsed sidebar titlebar layout adjustment must exist');
+  assert.ok(css.includes(':active{transform:scale(.92)!important'), 'Low-RAM GPU tactile press transition must exist');
   assert.equal(css.includes('#050e23f7'), false, 'Opaque overlay menu background must not return');
 
   let depth = 0;
@@ -405,9 +409,15 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   claudeRow.appendChild(claudeLead);
   panel.appendChild(claudeRow);
 
-  const appBtn = makeNode('button', '', '', { 'data-testid': 'app-icon-new-conversation-button' });
+  const appBtn = makeNode('button', '', '', { 'data-testid': 'app-icon-new-conversation-button', 'aria-label': 'New Conversation' });
   const appOrigSvg = makeNode('svg', '', '');
   appBtn.appendChild(appOrigSvg);
+  const toggleClicks = [];
+  const sbToggleBtn = makeNode('button', '', '', { 'data-testid': 'sidebar-toggle', 'aria-label': 'Toggle Sidebar', 'aria-expanded': 'true' });
+  sbToggleBtn.click = () => {
+    toggleClicks.push('toggle');
+    sbToggleBtn.setAttribute('aria-expanded', sbToggleBtn.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+  };
 
   const nativeGemRow = makeNode('div', '', '', { role: 'menuitem' });
   const nativeGemImg = makeNode('img', '', '', { 'data-testid': 'model-selector-icon', src: 'https://www.gstatic.com/images/branding/productlogos/gemini_2026/v1/192px.svg' });
@@ -419,6 +429,7 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   const head = makeNode('head');
   const body = makeNode('body');
   body.appendChild(appBtn);
+  body.appendChild(sbToggleBtn);
   body.appendChild(trig);
   body.appendChild(panel);
   const rootAttrs = new Map();
@@ -439,7 +450,8 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
       sel === '[data-testid="model-selector-trigger"]' ? trig
         : sel === '[data-testid="model-selector-panel"]' ? panel
           : sel === '[data-testid="app-icon-new-conversation-button"]' ? appBtn
-            : null
+            : sel === '[data-testid="sidebar-toggle"][aria-label*="Sidebar"]' ? sbToggleBtn
+              : null
     ),
     querySelectorAll: (sel) => {
       if (sel.includes('data-ag-sapphire-brand')) {
@@ -450,7 +462,17 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
     },
     addEventListener: () => {},
   };
-  const sandbox = { window: null, document: doc, setTimeout, clearTimeout, addEventListener: () => {} };
+  const winListeners = [];
+  const sandbox = {
+    window: null,
+    document: doc,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    requestAnimationFrame: (fn) => fn(),
+    addEventListener: (ev, fn) => { winListeners.push([ev, fn]); },
+    removeEventListener: () => {},
+  };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
@@ -470,6 +492,29 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(appOrigSvg.getAttribute('data-ag-sapphire-brand-orig'), '1');
   assert.ok(doc.getElementById('ag-sapphire-noel-snow'), 'Global Noel snowfall canvas must mount on document.body');
 
+  // Verify sidebar collapse -> logo-only -> click Antigravity "A" logo to reopen roundtrip
+  const clickHandlers = winListeners.filter(([ev]) => ev === 'click').map(([, fn]) => fn);
+  assert.ok(clickHandlers.length >= 2, 'Capture click handler must bind to window alongside mascot click listener');
+  sbToggleBtn.setAttribute('aria-expanded', 'false');
+  sandbox.__agSapphireTheme.syncAll();
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-sb-collapsed'), '1');
+  assert.equal(appBtn.getAttribute('aria-label'), 'Open Sidebar');
+  let prevented = false;
+  const fakeClickEv = {
+    target: { closest: (s) => (s.includes('app-icon-new-conversation-button') ? appBtn : null) },
+    preventDefault: () => { prevented = true; },
+    stopPropagation: () => {},
+    stopImmediatePropagation: () => {},
+  };
+  for (const h of clickHandlers) h(fakeClickEv);
+  assert.equal(prevented, true, 'Clicking Antigravity A logo while collapsed must prevent new conversation navigation');
+  assert.equal(toggleClicks.length, 1, 'Clicking Antigravity A logo while collapsed must click sidebar-toggle to reopen');
+  assert.equal(sbToggleBtn.getAttribute('aria-expanded'), 'true');
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-sb-collapsed'), null);
+  assert.equal(appBtn.getAttribute('aria-label'), 'New Conversation');
+
+  sbToggleBtn.setAttribute('aria-expanded', 'false');
+  sandbox.__agSapphireTheme.syncAll();
   vm.runInNewContext(buildTeardownScript(), sandbox);
   assert.equal(trig.getAttribute('data-ag-has-glyph'), null);
   assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), null);
@@ -477,6 +522,8 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(appOrigSvg.getAttribute('data-ag-sapphire-brand-orig'), null, 'Original Antigravity A SVG must restore on teardown');
   assert.equal(appBtn.children.filter((c) => c.getAttribute('data-ag-sapphire-brand') === '1').length, 0);
   assert.equal(doc.getElementById('ag-sapphire-noel-snow'), null, 'Global Noel snowfall canvas must be removed on teardown');
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-sb-collapsed'), null, 'Collapsed sidebar attr must clear on teardown');
+  assert.equal(appBtn.getAttribute('aria-label'), 'New Conversation', 'Original Antigravity button label must restore on teardown');
 });
 
 test('install, customize CLI, and uninstall work end-to-end in isolated temp home directory', async () => {
