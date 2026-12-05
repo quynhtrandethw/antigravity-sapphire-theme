@@ -9,7 +9,7 @@
 Tự động đồng bộ màu sắc toàn giao diện theo hình nền của bạn · Chạy mượt 120/144 FPS · Nhẹ RAM · 0 thư viện ngoài
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.4.1-2b7fff?style=flat-square" alt="Version 1.4.1" />
+  <img src="https://img.shields.io/badge/Version-1.4.2-2b7fff?style=flat-square" alt="Version 1.4.2" />
   <img src="https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.38%2B-38bdf8?style=flat-square" alt="Antigravity 2.33 - 2.38+" />
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square" alt="Node.js >= 22" />
   <img src="https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square" alt="Zero Dependencies" />

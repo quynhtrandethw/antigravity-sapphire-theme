@@ -112,10 +112,10 @@
         `${W} .agy-shell [class*="@container/titlebar"] :is([data-testid="breadcrumb-segment"],[data-testid="pane-titlebar-toolbar"] :is(button,span)){color:${p.fgMain}!important;text-shadow:0 1px 4px #000000e6!important;}`,
         `${W} .agy-shell [class*="@container/titlebar"] [data-testid="pane-titlebar-toolbar"] button.border{background:${p.bgElevated}69!important;border-color:${p.glow}59!important;}`,
 
-        // Sidebar galactic crystal translucency + 100% opaque sticky Projects bar (zero text bleed)
+        // Sidebar galactic crystal translucency + crystal glass sticky Projects bar
         `${W} :is(aside,[data-testid="sidebar-split"]>div:first-child)${NH}{background:${p.bgSidebar}29!important;backdrop-filter:none!important;border-right:1px solid ${p.glow}2e!important;}`,
         `${W} [data-testid="sidebar-split"]>div:first-child .bg-sidebar:not(.surface-opaque):not(.border-menu-border):not([style*="sticky"]):not(.sticky)${NH}{background:transparent!important;backdrop-filter:none!important;border-right:0!important;}`,
-        `${W} [data-testid="sidebar-split"] [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:${p.bgSticky}!important;backdrop-filter:none!important;}`,
+        `${W} [data-testid="sidebar-split"] [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:linear-gradient(90deg,${p.bgElevated}6b,${p.bgCard}52)!important;border-block:1px solid ${p.glow}2e!important;box-shadow:inset 0 1px 0 ${p.sparkle}1c!important;backdrop-filter:none!important;}`,
         `${W} :is(.agy-overlay,.surface-opaque,.border-menu-border,[role="menu"],[role="listbox"],body>.border-menu-border){background:radial-gradient(120% 70% at 15% 0%,${p.glow}22,#0000 65%),linear-gradient(155deg,${p.bgCard}8c,${p.bgDeep}a6)!important;border-color:${p.glow}6b!important;box-shadow:inset 0 1px 0 ${p.sparkle}4a,0 14px 36px #000000b8,0 0 24px ${p.primary}29!important;backdrop-filter:none!important;}`,
         `${W} .agy-shell .bg-sidebar :is(a,span,button){text-shadow:0 1px 3px #000000e0;}`,
         `${W} .agy-shell .bg-sidebar :is([class*="group/headerbtn"],a,[data-testid="conversation-row-sidebar"]):hover{background:${p.primary}29!important;}`,

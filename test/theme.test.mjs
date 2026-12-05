@@ -75,12 +75,12 @@ test('adaptive palette engine extracts distinct hues from wallpapers and recolor
   const customPal = paletteMod.resolvePalette({ theme: { paletteMode: 'custom', customAccent: '#ff5599' } });
   const css = buildSapphireCss(readDefaultConfig(), '', customPal);
   assert.ok(css.includes(`--primary:${customPal.primary}!important`));
-  assert.ok(css.includes(`background:${customPal.bgSticky}!important`));
+  assert.ok(css.includes(`background:linear-gradient(90deg,${customPal.bgElevated}6b,${customPal.bgCard}52)!important`));
   assert.ok(buildCornerSvg(customPal).includes(encodeURIComponent(customPal.glow)));
   assert.ok(buildOrnamentSvg(customPal).includes(encodeURIComponent(customPal.primary)));
 });
 
-test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filter blur, and opaque sticky Projects', () => {
+test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filter blur, and crystal sticky Projects', () => {
   const avatarRes = loadSafeImageAsDataUri('assets/avatars/furina-80.webp');
   assert.equal(avatarRes.ok, true);
   const css = buildSapphireCss(readDefaultConfig(), avatarRes.dataUri, paletteMod.PRESETS.sapphire);
@@ -89,7 +89,8 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.equal(css.includes(':has('), false, 'Must not contain :has()');
   assert.equal(/backdrop-filter:\s*blur/i.test(css), false, 'Must not use backdrop-filter blur');
   assert.equal(/[^\x00-\x7F]/.test(css), false, 'CSS must stay 100% ASCII');
-  assert.ok(css.includes('background:#040b1d!important'), 'Sticky Projects must stay 100% opaque');
+  assert.ok(css.includes(':is([style*="sticky"],.sticky).bg-sidebar'), 'Sticky Projects crystal glass rule must exist');
+  assert.equal(css.includes('#040b1d!important'), false, 'Opaque black sticky Projects background must not remain');
   assert.ok(css.includes('sidecars-view'), 'Automations styling must exist');
   assert.ok(css.includes('settings-modal-container'), 'Settings modal styling must exist');
   assert.ok(css.includes('[data-testid="settings-sidebar"]'), 'Antigravity 2.37+ settings sidebar selector must exist');
