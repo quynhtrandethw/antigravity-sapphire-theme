@@ -9,10 +9,18 @@
   const W = 96;
   const H = 68;
 
-  // Compact 1x pixel sprites: Coral Crab (bottom), Purple Cat (middle), fluttering Sapphire Butterfly (right wing)
+  // Compact 1x pixel sprites: Coral Crab + Winter Santa Hats, Purple Cat, Sapphire Butterfly & drifting snow
   const CRAB_COLORS = { '1': '#d97757', '2': '#f0a37e', '3': '#18181b', '4': '#a3482c' };
   const CAT_COLORS = { '1': '#9b72cb', '2': '#c4b5fd', '3': '#18181b', '4': '#6d48a3', '5': '#f5d0fe' };
+  const SANTA_COLORS = { '1': '#ef4444', '2': '#ffffff', '3': '#fca5a5' };
   const BUTTERFLY_COLORS = { '1': '#38bdf8', '2': '#a5f3fc', '3': '#818cf8', '4': '#eef6ff' };
+
+  const SANTA_HAT_GRID = [
+    '....22..',
+    '...111..',
+    '..11131.',
+    '.222222.',
+  ];
 
   const BUTTERFLY_OPEN = [
     '.12..21.',
@@ -107,10 +115,17 @@
       const blinkCrab = (phase % 4.6) > 4.46;
       const blinkCat = ((phase + 1.9) % 5.2) > 5.05;
 
-      // Draw pixel companions at crisp integer coordinates (zero subpixel blur)
-      drawGrid(ctx, CRAB_GRID, CRAB_COLORS, 14, 42 + bobCrab, 3, blinkCrab);
-      drawGrid(ctx, CAT_GRID, CAT_COLORS, 14, 20 + bobCat, 3, blinkCat);
+      // Draw Winter Noel pixel companions & gentle drifting snow flakes at integer coordinates
+      drawGrid(ctx, CRAB_GRID, CRAB_COLORS, 14, 44 + bobCrab, 3, blinkCrab);
+      drawGrid(ctx, CAT_GRID, CAT_COLORS, 14, 22 + bobCat, 3, blinkCat);
+      drawGrid(ctx, SANTA_HAT_GRID, SANTA_COLORS, 23, 10 + bobCat, 3, false);
       drawGrid(ctx, wingsOpen ? BUTTERFLY_OPEN : BUTTERFLY_FOLD, BUTTERFLY_COLORS, flyX, flyY, 2, false);
+      for (let i = 0; i < 6; i++) {
+        const sx = (10 + i * 16 + Math.sin(phase * 1.4 + i) * 3) % W;
+        const sy = ((phase * (14 + (i % 3) * 4) + i * 11) % H);
+        ctx.fillStyle = i % 2 === 0 ? '#e0f2fe' : '#a5f3fc';
+        ctx.fillRect(Math.round(sx), Math.round(sy), 2, 2);
+      }
 
       rafId = win.requestAnimationFrame(renderFrame);
     }

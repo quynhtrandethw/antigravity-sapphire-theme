@@ -207,34 +207,32 @@
     function buildBrandSvg(brand, size = 16) {
       const svg = createSvgEl('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' });
       if (brand === 'gemini' || brand === 'antigravity') {
-        svg.appendChild(createSvgEl('path', { d: BRAND_PATHS.gemini, fill: brand === 'antigravity' ? '#669DF6' : '#4285F4' }));
         const clipG = createSvgEl('g', { style: `clip-path:path('${BRAND_PATHS.gemini}')` });
-        const lobes = brand === 'antigravity'
-          ? [['9.2', '4.4', '7.2', '6.2', '#EA4335'], ['4.6', '13.4', '6.4', '5.8', '#FBBC04'], ['10.4', '20.2', '6.8', '5.8', '#34A853'], ['18.2', '10.8', '7', '6.6', '#38BDF8']]
-          : [['9.2', '4.4', '7.2', '6.2', '#EA4335'], ['4.6', '13.4', '6.4', '5.8', '#FBBC04'], ['10.4', '20.2', '6.8', '5.8', '#34A853'], ['18.2', '10.8', '7', '6.6', '#67E8F9']];
+        clipG.appendChild(createSvgEl('rect', { width: '24', height: '24', fill: brand === 'antigravity' ? '#669DF6' : '#4285F4' }));
+        const blurG = createSvgEl('g', { style: 'filter:blur(2.4px)' });
+        const lobes = [
+          ['9.2', '3.8', '8.4', '7.0', '#EA4335'],
+          ['3.8', '12.6', '7.6', '6.6', '#FBBC04'],
+          ['11.2', '20.6', '8.4', '6.8', '#34A853'],
+          ['18.8', '11.4', '8.0', '7.2', '#38BDF8'],
+        ];
         for (const [cx, cy, rx, ry, fill] of lobes) {
-          clipG.appendChild(createSvgEl('ellipse', { cx, cy, rx, ry, fill }));
+          blurG.appendChild(createSvgEl('ellipse', { cx, cy, rx, ry, fill }));
         }
+        clipG.appendChild(blurG);
         svg.appendChild(clipG);
-        if (brand === 'antigravity') {
-          svg.appendChild(createSvgEl('circle', { cx: '12', cy: '12', r: '2.1', fill: '#FFFFFF' }));
-        }
         return svg;
       }
       if (brand === 'claude') {
-        svg.appendChild(createSvgEl('path', { d: BRAND_PATHS.claude, fill: '#FF6F47', 'fill-rule': 'evenodd' }));
-        svg.appendChild(createSvgEl('path', { d: BRAND_PATHS.claude, fill: '#FFD166', 'fill-opacity': '0.72', transform: 'translate(3 3) scale(.75)', 'fill-rule': 'evenodd' }));
-        svg.appendChild(createSvgEl('circle', { cx: '12', cy: '12', r: '2.1', fill: '#FFF7D6' }));
+        svg.appendChild(createSvgEl('path', { d: BRAND_PATHS.claude, fill: '#FF7F54', 'fill-rule': 'evenodd' }));
         return svg;
       }
       if (brand === 'openai') {
         svg.appendChild(createSvgEl('path', { d: BRAND_PATHS.openai, fill: '#10B981', 'fill-rule': 'evenodd' }));
-        svg.appendChild(createSvgEl('circle', { cx: '12', cy: '12', r: '2.3', fill: '#A7F3D0', 'fill-opacity': '0.9' }));
         return svg;
       }
       if (brand === 'deepseek') {
         svg.appendChild(createSvgEl('path', { d: BRAND_PATHS.deepseek, fill: '#38BDF8', 'fill-rule': 'evenodd' }));
-        svg.appendChild(createSvgEl('circle', { cx: '12.5', cy: '11.6', r: '1.2', fill: '#E0F2FE' }));
         return svg;
       }
       if (brand === 'zcode') {
@@ -297,6 +295,7 @@
           }
         }
         applyModelGlyph(lead || row, detectModelBrand(lbl), true);
+        if (lead && row.getAttribute?.('data-ag-has-glyph') !== '1') row.setAttribute?.('data-ag-has-glyph', '1');
       }
     }
 

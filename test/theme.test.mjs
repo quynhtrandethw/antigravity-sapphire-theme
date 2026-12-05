@@ -96,8 +96,9 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-testid^="settings-nav-item-"].bg-sidebar-secondary'), 'Antigravity 2.37+ active nav pill selector must exist');
   assert.ok(css.includes('div[role="dialog"] .bg-background{background:transparent!important;}'), 'Settings modal inner bg-background must be transparent');
   assert.ok(css.includes('[data-testid="legacy-window-controls-reserve"]'), 'Antigravity 2.38+ header reserve transparency must exist');
-  assert.ok(css.includes('[data-testid="app-icon-new-conversation-button"] svg'), 'Antigravity logo glow selector must exist');
-  assert.ok(css.includes('[data-ag-has-glyph="1"]>:is(img[data-testid="model-selector-icon"]'), 'Single model icon rule must suppress duplicate native icon');
+  assert.ok(css.includes('[data-testid="app-icon-new-conversation-button"] svg{color:var(--foreground,#ffffff)!important'), 'Original white Antigravity icon color must be preserved');
+  assert.ok(css.includes('[data-ag-has-glyph="1"] :is(img[data-testid="model-selector-icon"]'), 'Single model icon rule must suppress duplicate native icon');
+  assert.equal(css.includes('#050e23f7'), false, 'Opaque overlay menu background must not return');
 
   let depth = 0;
   for (const ch of css) {
@@ -424,9 +425,13 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   vm.runInNewContext(scriptSrc, sandbox);
   assert.equal(trig.getAttribute('data-ag-has-glyph'), '1');
   assert.equal(trig.children[0].getAttribute('data-brand'), 'gemini');
-  assert.equal(trig.children[0].children[0].tagName, 'SVG');
+  const gemSvg = trig.children[0].children[0];
+  assert.equal(gemSvg.tagName, 'SVG');
+  assert.equal(gemSvg.children[0].getAttribute('style').includes('clip-path:path('), true, 'Gemini glyph must use single-clip smooth blur mesh without duplicate outer path');
   assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), '1');
+  assert.equal(claudeRow.getAttribute('data-ag-has-glyph'), '1');
   assert.equal(claudeLead.children[0].getAttribute('data-brand'), 'claude');
+  assert.equal(claudeLead.children[0].children[0].children.length, 1, 'Claude glyph must use a single sharp path (zero overlap)');
   assert.equal(claudeLead.children[0].getAttribute('data-panel-row'), '1');
 
   vm.runInNewContext(buildTeardownScript(), sandbox);
