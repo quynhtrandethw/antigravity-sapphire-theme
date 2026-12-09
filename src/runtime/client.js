@@ -12,7 +12,7 @@
   const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole', 'data-ag-sapphire-sb-collapsed'];
   const SB_COLLAPSED_ATTR = 'data-ag-sapphire-sb-collapsed';
   const SB_TOGGLE_SEL = '[data-testid="sidebar-toggle"][aria-label*="Sidebar"]';
-  const APP_BTN_SEL = '[data-testid="app-icon-new-conversation-button"]';
+  const APP_BTN_SEL = '[data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]';
   const TAP_EASING = 'cubic-bezier(.22,1,.36,1)';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const ANTIGRAVITY_A_PATH =
@@ -290,12 +290,13 @@
         clearBrandMark();
         return;
       }
-      const btn = doc.querySelector?.('[data-testid="app-icon-new-conversation-button"]');
+      const btn = doc.querySelector?.(APP_BTN_SEL);
       if (!btn || btn.querySelector?.('svg[data-ag-sapphire-brand="1"]')) return;
-      for (const s of btn.querySelectorAll?.('svg') || []) {
-        if (s.getAttribute?.('data-ag-sapphire-brand') === '1') return;
-        s.setAttribute?.('data-ag-sapphire-brand-orig', '1');
-        s.style?.setProperty?.('display', 'none', 'important');
+      const origSvg = btn.querySelector?.('svg');
+      if (origSvg) {
+        if (origSvg.getAttribute?.('data-ag-sapphire-brand') === '1') return;
+        origSvg.setAttribute?.('data-ag-sapphire-brand-orig', '1');
+        origSvg.style?.setProperty?.('display', 'none', 'important');
       }
       const svg = createSvgEl('svg', {
         viewBox: '0 0 180 180',
@@ -329,7 +330,8 @@
         grp.appendChild(createSvgEl('rect', { width: 180, height: 180, fill }));
       }
       svg.appendChild(grp);
-      btn.appendChild?.(svg);
+      if (origSvg && btn.insertBefore) btn.insertBefore(svg, origSvg);
+      else btn.appendChild?.(svg);
     }
 
     function hasNativeIconImg(host) {
@@ -713,7 +715,7 @@
       }
       if (ab) {
         if (collapsed) {
-          if (!ab._agSapphireOrigLabel) ab._agSapphireOrigLabel = ab.getAttribute?.('aria-label') || 'New Conversation';
+          if (!ab._agSapphireOrigLabel) ab._agSapphireOrigLabel = ab.getAttribute?.('aria-label') || 'Application Menu';
           ab.setAttribute?.('aria-label', 'Open Sidebar');
         } else if (ab._agSapphireOrigLabel) {
           ab.setAttribute?.('aria-label', ab._agSapphireOrigLabel);
