@@ -143,10 +143,10 @@
 
     function renderFrame(now) {
       rafId = 0;
-      const hole = Boolean(
-        doc?.body?.getAttribute?.('data-has-browser-hole') === 'true' ||
-        doc?.body?.getAttribute?.('data-has-drawer-browser-hole') === 'true'
-      );
+      const drawerHole = doc?.body?.getAttribute?.('data-has-drawer-browser-hole') === 'true';
+      const browserHole = doc?.body?.getAttribute?.('data-has-browser-hole') === 'true';
+      const clipMode = doc?.documentElement?.getAttribute?.('data-ag-sapphire-clip') === '1';
+      const hole = drawerHole || (browserHole && !clipMode) || doc?.documentElement?.getAttribute?.('data-ag-sapphire-hole') === '1';
       const mascotActive = Boolean(ctx && host && host.isConnected);
       const snowActive = Boolean(snowCtx && snowCv && snowCv.isConnected && !snowPausedByUser && !hole);
       if (destroyed || paused || (!mascotActive && !snowActive)) return;

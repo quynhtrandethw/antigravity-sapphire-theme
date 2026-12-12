@@ -90,7 +90,7 @@
       `#ag-sapphire-wallpaper{position:fixed;inset:0;z-index:-1;background:${p.bgDeep};pointer-events:none;overflow:hidden;contain:strict;}`,
       `#ag-sapphire-wallpaper img{position:absolute;inset:-${wpPad}px;width:calc(100% + ${wpPad * 2}px);height:calc(100% + ${wpPad * 2}px);object-fit:${wpFit};object-position:center;opacity:${wpOpacity};filter:${wpBlur > 0 ? `blur(${wpBlur}px)` : 'none'};transform:translateZ(0);display:block;pointer-events:none;user-select:none;}`,
       `#ag-sapphire-wallpaper .ag-sapphire-wp-dim{position:absolute;inset:0;background:${p.bgDeep};opacity:${wpDim};pointer-events:none;}`,
-      `body[data-has-browser-hole="true"] #ag-sapphire-wallpaper,body[data-has-drawer-browser-hole="true"] #ag-sapphire-wallpaper,html[data-ag-sapphire-hole="1"] #ag-sapphire-wallpaper{display:none!important;}`,
+      `html:not([data-ag-sapphire-clip="1"]) body[data-has-browser-hole="true"] #ag-sapphire-wallpaper,body[data-has-drawer-browser-hole="true"] #ag-sapphire-wallpaper,html[data-ag-sapphire-hole="1"] #ag-sapphire-wallpaper{display:none!important;}`,
 
       // Global adaptive palette design tokens synced with active wallpaper or preset
       `${R},${R}>body{--background:${p.bgDeep}!important;--content:${p.bgDeep}!important;--shell:${p.bgDeep}!important;--sidebar:${p.bgSidebar}!important;--card:${p.bgCard}b0!important;--card-border:${p.glow}36!important;--border:${p.glow}26!important;--secondary:${p.bgElevated}c7!important;--muted:${p.bgCard}a8!important;--foreground:${p.fgMain}!important;--secondary-foreground:${p.fgSub}!important;--muted-foreground:${p.fgMuted}!important;--placeholder:${p.fgPlaceholder}!important;--primary:${p.primary}!important;--primary-foreground:#f8fcff!important;--link:${p.link}!important;--focus-ring-color:${p.glow}7a!important;--bg-selection:${p.primary}3d!important;}`,
@@ -116,7 +116,7 @@
         `${W} :is(aside,[data-testid="sidebar-split"]>div:first-child)${NH}{background:${p.bgSidebar}29!important;backdrop-filter:none!important;border-right:0!important;box-shadow:none!important;}`,
         `${W} [data-testid="sidebar-split"]>div:nth-child(2):not([data-sash-handle]){opacity:0!important;width:0!important;min-width:0!important;border:0!important;background:transparent!important;pointer-events:none!important;}`,
         `${W} [data-testid="sidebar-split"]>div:first-child .bg-sidebar:not(.surface-opaque):not(.border-menu-border):not([style*="sticky"]):not(.sticky)${NH}{background:transparent!important;backdrop-filter:none!important;border-right:0!important;box-shadow:none!important;}`,
-        `${W} [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:linear-gradient(90deg,${p.bgElevated}f2,${p.bgCard}e8)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;}`,
+        `${W} [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:linear-gradient(125deg,${p.bgElevated}a8,${p.primary}66)!important;border:1px solid ${p.glow}7a!important;border-radius:9px!important;box-shadow:inset 0 1px 0 ${p.sparkle}6b,0 4px 14px #00000040!important;backdrop-filter:none!important;}`,
         `${W} :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]){transition:transform .24s cubic-bezier(.22,1,.36,1),filter .22s ease!important;}`,
         `${W} :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]):hover{transform:scale(1.1)!important;filter:brightness(1.12)!important;}`,
         `html[data-ag-sapphire-sb-collapsed="1"] :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]) svg:not([data-ag-sapphire-brand="1"]){display:none!important;}`,
@@ -129,13 +129,17 @@
         `${W} :is(.agy-overlay,.surface-opaque,.border-menu-border,[role="menu"],[role="listbox"],body>.border-menu-border){background:radial-gradient(120% 70% at 15% 0%,${p.glow}22,#0000 65%),linear-gradient(155deg,${p.bgCard}8c,${p.bgDeep}a6)!important;border-color:${p.glow}6b!important;box-shadow:inset 0 1px 0 ${p.sparkle}4a,0 14px 36px #000000b8,0 0 24px ${p.primary}29!important;backdrop-filter:none!important;}`,
         `${W} .agy-shell .bg-sidebar :is(a,span,button){text-shadow:0 1px 3px #000000e0;}`,
         `${W} .agy-shell .bg-sidebar :is([class*="group/headerbtn"],a,[data-testid="conversation-row-sidebar"]):hover{background:${p.primary}29!important;}`,
+        `${W} .agy-shell [data-testid="conversation-list-sidebar"] :is([data-active="true"],.bg-sidebar-accent,.bg-accent){background:linear-gradient(90deg,${p.primary}4d,${p.glow}24)!important;box-shadow:inset 0 0 0 1px ${p.glow}52!important;}`,
         `${W} .agy-button-custom.border.border-border{background:${p.bgElevated}70!important;border-color:${p.glow}66!important;box-shadow:0 2px 10px #0000004d!important;}`,
 
         // Lift Antigravity native Winter Noel snow & composer frost overlays + preserve multicolor "A" brand mark & sidebar icons
         `${W} [data-testid="holiday-frost-overlay"]{z-index:2!important;pointer-events:none!important;}`,
         `${W} [data-testid="holiday-snow-overlay"]{z-index:2!important;pointer-events:none!important;}`,
         `#ag-sapphire-noel-snow{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:20!important;pointer-events:none!important;contain:strict!important;display:block!important;}`,
-        `body[data-has-browser-hole="true"] #ag-sapphire-noel-snow,body[data-has-drawer-browser-hole="true"] #ag-sapphire-noel-snow,html[data-ag-sapphire-hole="1"] #ag-sapphire-noel-snow{display:none!important;}`,
+        `html:not([data-ag-sapphire-clip="1"]) body[data-has-browser-hole="true"] #ag-sapphire-noel-snow,body[data-has-drawer-browser-hole="true"] #ag-sapphire-noel-snow,html[data-ag-sapphire-hole="1"] #ag-sapphire-noel-snow{display:none!important;}`,
+        `${W}[data-ag-sapphire-clip="1"] :is(body,.agy-shell,.agy-inset-shell,.agy-sheet,[data-main-content-body],[data-split-panes] [data-tiling-pane],[data-pane-id],[data-testid="builtin-browser-pane"],.browser-hole-opaque,.browser-hole-ancestor>*:not(.sticky),${CUST}){background:transparent!important;box-shadow:none!important;}`,
+        `${W}[data-ag-sapphire-clip="1"] :is(.agy-shell>div.shrink-0,[data-testid="sidebar-split"]>div:first-child,[data-testid="aux-pane-split"]>div:first-child .shrink-0:first-child){background:${p.bgSidebar}29!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;}`,
+        `${W}[data-ag-sapphire-clip="1"] :is([data-testid="browser-omnibox-pill"],.agy-aux-tab.bg-secondary){background:${p.bgElevated}8a!important;border:1px solid ${p.glow}52!important;box-shadow:inset 0 1px 0 ${p.sparkle}33!important;}`,
         `${W} :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]){opacity:1!important;}`,
         `${W} :is([data-testid="new-conversation-button"],[data-testid="overview-panel-row-review"]) svg{color:#38bdf8!important;}`,
         `${W} :is([data-testid="automations-button"],[data-testid="overview-panel-row-terminal"]) svg{color:#fbbf24!important;}`,

@@ -9,7 +9,8 @@
   const WP_ID = 'ag-sapphire-wallpaper';
   const CARD_ID = 'ag-sapphire-settings-card';
   const GLYPH_CLS = 'ag-sapphire-model-glyph';
-  const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole', 'data-ag-sapphire-sb-collapsed'];
+  const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole', 'data-ag-sapphire-clip', 'data-ag-sapphire-sb-collapsed'];
+  const HOLE_PROXY_SEL = '[data-testid="wcv-browser-proxy"],[data-testid="builtin-browser-placeholder"][data-browser-hole="true"]';
   const SB_COLLAPSED_ATTR = 'data-ag-sapphire-sb-collapsed';
   const SB_TOGGLE_SEL = '[data-testid="sidebar-toggle"][aria-label*="Sidebar"]';
   const APP_BTN_SEL = '[data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]';
@@ -90,6 +91,11 @@
     let destroyed = false;
     let observer = null;
     let holeObserver = null;
+    let holeResizeObserver = null;
+    let holeClipEl = null;
+    let holeClipRaf = 0;
+    let lastHoleClip = '';
+    let lastClipActive = false;
     let ac = null;
     let mutTimer = 0;
     let refreshCardUi = null;
@@ -116,15 +122,102 @@
       } catch {}
     }
 
+    function readLocalizedHoleClip() {
+      const body = doc.body;
+      if (!body || body.getAttribute?.('data-has-drawer-browser-hole') === 'true' || body.getAttribute?.('data-has-browser-hole') !== 'true') {
+        return null;
+      }
+      const proxy = doc.querySelector?.(HOLE_PROXY_SEL);
+      const r = proxy?.getBoundingClientRect?.();
+      if (!r) return proxy ? { proxy, clip: '' } : null;
+      const x1 = Math.max(0, Math.floor(Number(r.left) || 0));
+      const y1 = Math.max(0, Math.floor(Number(r.top) || 0));
+      const x2 = Math.max(x1, Math.ceil(Number(r.right) || x1 + (Number(r.width) || 0)));
+      const y2 = Math.max(y1, Math.ceil(Number(r.bottom) || y1 + (Number(r.height) || 0)));
+      const w = x2 - x1;
+      const h = y2 - y1;
+      const vw = Number(win?.innerWidth) || Number(doc.documentElement?.clientWidth) || 0;
+      const vh = Number(win?.innerHeight) || Number(doc.documentElement?.clientHeight) || 0;
+      if (w < 40 || h < 40 || (vw > 0 && vh > 0 && w >= vw - 12 && h >= vh - 12)) {
+        return { proxy, clip: '' };
+      }
+      return {
+        proxy,
+        clip: `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x1}px ${y1}px,${x2}px ${y1}px,${x2}px ${y2}px,${x1}px ${y2}px,${x1}px ${y1}px)`,
+      };
+    }
+
+    function applyHoleClip(clipStr) {
+      const wp = doc.getElementById?.(WP_ID) || null;
+      const snow = doc.getElementById?.('ag-sapphire-noel-snow') || null;
+      if (clipStr === lastHoleClip && (!wp || wp.style?.clipPath === clipStr) && (!snow || snow.style?.clipPath === clipStr)) {
+        return;
+      }
+      lastHoleClip = clipStr;
+      if (wp?.style) wp.style.clipPath = clipStr;
+      if (snow?.style) snow.style.clipPath = clipStr;
+    }
+
+    function disconnectHoleResizeObserver() {
+      if (holeClipRaf) {
+        try { win?.cancelAnimationFrame?.(holeClipRaf); } catch {}
+        holeClipRaf = 0;
+      }
+      try { holeResizeObserver?.disconnect?.(); } catch {}
+      holeResizeObserver = null;
+      holeClipEl = null;
+      applyHoleClip('');
+    }
+
+    function scheduleHoleResync() {
+      if (destroyed || holeClipRaf || typeof win?.requestAnimationFrame !== 'function') return;
+      holeClipRaf = win.requestAnimationFrame(() => {
+        holeClipRaf = 0;
+        if (!destroyed) syncHoleState();
+      });
+    }
+
     function syncHoleState() {
       const body = doc.body;
-      const hole = Boolean(
-        body?.getAttribute?.('data-has-browser-hole') === 'true' ||
-        body?.getAttribute?.('data-has-drawer-browser-hole') === 'true'
-      );
-      if (hole) doc.documentElement?.setAttribute?.('data-ag-sapphire-hole', '1');
-      else doc.documentElement?.removeAttribute?.('data-ag-sapphire-hole');
-      return hole;
+      const drawerHole = body?.getAttribute?.('data-has-drawer-browser-hole') === 'true';
+      const rawHole = drawerHole || body?.getAttribute?.('data-has-browser-hole') === 'true';
+      const hit = rawHole && !drawerHole ? readLocalizedHoleClip() : null;
+      const clip = hit?.clip || '';
+      const fullHole = Boolean(rawHole && !clip);
+      const de = doc.documentElement;
+      if (clip) {
+        de?.removeAttribute?.('data-ag-sapphire-hole');
+        de?.setAttribute?.('data-ag-sapphire-clip', '1');
+        applyHoleClip(clip);
+        const RO = win?.ResizeObserver || (typeof ResizeObserver === 'function' ? ResizeObserver : null);
+        if (RO && (!holeResizeObserver || holeClipEl !== hit.proxy)) {
+          try { holeResizeObserver?.disconnect?.(); } catch {}
+          holeClipEl = hit.proxy;
+          holeResizeObserver = new RO(scheduleHoleResync);
+          const sh = doc.querySelector?.('.agy-shell') || body;
+          try {
+            holeResizeObserver.observe(hit.proxy);
+            if (sh && sh !== hit.proxy) holeResizeObserver.observe(sh);
+          } catch {}
+        }
+        if (!lastClipActive) {
+          lastClipActive = true;
+          mascots?.syncVisibility?.();
+        }
+        return false;
+      }
+      disconnectHoleResizeObserver();
+      de?.removeAttribute?.('data-ag-sapphire-clip');
+      if (fullHole) de?.setAttribute?.('data-ag-sapphire-hole', '1');
+      else de?.removeAttribute?.('data-ag-sapphire-hole');
+      if (rawHole && !drawerHole && (hit?.proxy || doc.querySelector?.('[data-testid="builtin-browser-pane"]'))) {
+        scheduleHoleResync();
+      }
+      if (lastClipActive) {
+        lastClipActive = false;
+        mascots?.syncVisibility?.();
+      }
+      return fullHole;
     }
 
     function extractFromImgIfNeeded(imgEl, uri) {
@@ -858,6 +951,8 @@
       observer = null;
       try { holeObserver?.disconnect?.(); } catch {}
       holeObserver = null;
+      disconnectHoleResizeObserver();
+      lastClipActive = false;
       mascots?.destroy?.();
       clearBrandMark();
       clearModelIcons();

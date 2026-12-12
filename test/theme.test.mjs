@@ -75,7 +75,7 @@ test('adaptive palette engine extracts distinct hues from wallpapers and recolor
   const customPal = paletteMod.resolvePalette({ theme: { paletteMode: 'custom', customAccent: '#ff5599' } });
   const css = buildSapphireCss(readDefaultConfig(), '', customPal);
   assert.ok(css.includes(`--primary:${customPal.primary}!important`));
-  assert.ok(css.includes(`background:linear-gradient(90deg,${customPal.bgElevated}f2,${customPal.bgCard}e8)!important`));
+  assert.ok(css.includes(`background:linear-gradient(125deg,${customPal.bgElevated}a8,${customPal.primary}66)!important`));
   assert.ok(buildCornerSvg(customPal).includes(encodeURIComponent(customPal.glow)));
   assert.ok(buildOrnamentSvg(customPal).includes(encodeURIComponent(customPal.primary)));
 });
@@ -109,14 +109,21 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes(':is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]) svg:not([data-ag-sapphire-brand="1"]){display:none!important;}'), 'Collapsed sidebar must hide secondary chevron leaving only A logo');
   assert.ok(css.includes(':active{transform:scale(.92)!important'), 'Low-RAM GPU tactile press transition must exist');
   assert.equal(css.includes('#050e23f7'), false, 'Opaque overlay menu background must not return');
+  assert.ok(css.includes('[data-ag-sapphire-clip="1"] :is(body,.agy-shell,.agy-inset-shell'), 'Antigravity 2.40+ localized browser-hole container transparency rule must exist');
+  assert.ok(css.includes('[data-testid="browser-omnibox-pill"]'), 'Browser omnibox crystal glass rule must exist');
 
   let depth = 0;
+  let parenDepth = 0;
   for (const ch of css) {
     if (ch === '{') depth++;
     else if (ch === '}') depth--;
+    else if (ch === '(') parenDepth++;
+    else if (ch === ')') parenDepth--;
     assert.ok(depth >= 0, 'Unbalanced closing brace in CSS');
+    assert.ok(parenDepth >= 0, 'Unbalanced closing paren in CSS');
   }
   assert.equal(depth, 0, 'Unbalanced braces in CSS');
+  assert.equal(parenDepth, 0, 'Unbalanced parens in CSS');
 });
 
 test('zero innerHTML / outerHTML / eval writes across source and scripts', () => {
@@ -519,6 +526,48 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-sb-collapsed'), null);
   assert.equal(appBtn.getAttribute('aria-label'), 'Application Menu');
 
+  const proxyNode = makeNode('div', '', '', { 'data-testid': 'wcv-browser-proxy' });
+  proxyNode.getBoundingClientRect = () => ({ left: 620, top: 86, right: 1388, bottom: 735, width: 768, height: 649 });
+  body.appendChild(proxyNode);
+  let roDisconn = 0;
+  const wpAsset = loadSafeImageAsDataUri('assets/wallpapers/shorekeeper-butterfly.jpg');
+  assert.equal(wpAsset.ok, true);
+  const cfg240 = { ...cfg, wallpaper: { ...cfg.wallpaper, enabled: true } };
+  const script240 = buildClientBundle({ config: cfg240, wallpaperDataUri: wpAsset.dataUri });
+  // Extend querySelector in sandbox just before running 2.40 cutout verification
+  doc.querySelector = (sel) => (
+    sel.includes('wcv-browser-proxy') ? proxyNode
+      : sel === '[data-testid="model-selector-trigger"]' ? trig
+        : sel === '[data-testid="model-selector-panel"]' ? panel
+          : sel.includes('app-logo-menu-trigger') ? appBtn
+            : sel === '[data-testid="sidebar-toggle"][aria-label*="Sidebar"]' ? sbToggleBtn
+              : null
+  );
+  doc.documentElement.clientWidth = 1400;
+  doc.documentElement.clientHeight = 800;
+  sandbox.innerWidth = 1400;
+  sandbox.innerHeight = 800;
+  sandbox.ResizeObserver = class FakeRO {
+    observe() {}
+    disconnect() { roDisconn += 1; }
+  };
+  vm.runInNewContext(script240, sandbox);
+  const wpEl = doc.getElementById('ag-sapphire-wallpaper');
+  const snowEl = doc.getElementById('ag-sapphire-noel-snow');
+  assert.ok(wpEl, 'Wallpaper layer must mount before localized hole check');
+  body.setAttribute('data-has-browser-hole', 'true');
+  sandbox.__agSapphireTheme.syncAll();
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-clip'), '1');
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-hole'), null);
+  assert.ok(wpEl.style.clipPath.includes('polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,620px 86px,1388px 86px,1388px 735px,620px 735px,620px 86px)'));
+  assert.equal(snowEl.style.clipPath, wpEl.style.clipPath);
+  body.removeAttribute('data-has-browser-hole');
+  sandbox.__agSapphireTheme.syncAll();
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-clip'), null);
+  assert.equal(wpEl.style.clipPath, '');
+  assert.equal(snowEl.style.clipPath, '');
+  assert.ok(roDisconn >= 1, 'ResizeObserver must disconnect when browser tab closes');
+
   sbToggleBtn.setAttribute('aria-expanded', 'false');
   sandbox.__agSapphireTheme.syncAll();
   vm.runInNewContext(buildTeardownScript(), sandbox);
@@ -529,6 +578,7 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(appBtn.children.filter((c) => c.getAttribute('data-ag-sapphire-brand') === '1').length, 0);
   assert.equal(doc.getElementById('ag-sapphire-noel-snow'), null, 'Global Noel snowfall canvas must be removed on teardown');
   assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-sb-collapsed'), null, 'Collapsed sidebar attr must clear on teardown');
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-clip'), null, 'Browser clip attr must clear on teardown');
   assert.equal(appBtn.getAttribute('aria-label'), 'Application Menu', 'Original Antigravity 2.39+ Application Menu label must restore on teardown');
 });
 
