@@ -6,8 +6,8 @@
 
 **Zero-Dependency 120 FPS Adaptive Glass UI, Wallpaper & Avatar Studio for Google Antigravity**
 
-[![Version](https://img.shields.io/badge/Version-1.7.0-2b7fff?style=flat-square)](./package.json)
-[![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.40%2B-38bdf8?style=flat-square)](./README.md)
+[![Version](https://img.shields.io/badge/Version-1.8.0-2b7fff?style=flat-square)](./package.json)
+[![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.41%2B-38bdf8?style=flat-square)](./README.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square)](./package.json)
 [![Target FPS](https://img.shields.io/badge/Target%20FPS-60%20%7C%20120%20%7C%20144-818cf8?style=flat-square)](#configuration-reference)
@@ -28,7 +28,7 @@
 
 ## Overview
 
-**Antigravity Sapphire Theme** transforms Google Antigravity (`2.33 – 2.40+`) with an adaptive Winter Noel galactic glass interface. Drop in any wallpaper and an offscreen color extractor re-themes the entire workspace—headers, sidebar, conversation cards, `Automations`, `Plugins`, `Overview`, `Settings`, avatar frames, and SVG ornaments—in under `2 ms` with zero third-party packages.
+**Antigravity Sapphire Theme** transforms Google Antigravity (`2.33 – 2.41+`) with an adaptive Winter Noel galactic glass interface. Drop in any wallpaper and an offscreen color extractor re-themes the entire workspace—headers, sidebar, conversation cards, `Automations`, `Plugins`, `Overview`, `Settings`, avatar frames, and SVG ornaments—in under `2 ms` with zero third-party packages.
 
 ---
 
@@ -38,11 +38,12 @@
   - Samples custom images (`.jpg`, `.png`, `.webp`, `.gif`, `.avif` up to `8 MB`) on a `48×27` offscreen canvas (`< 2 ms`) and clusters hues across 24 buckets to derive harmonious dark-glass tokens with legible foreground contrast.
   - Also includes 5 curated presets (`Sapphire`, `Sakura`, `Amber`, `Emerald`, `Violet`) and arbitrary custom hex accent overrides.
 
-- **Built for Antigravity `2.33 – 2.40+`**
-  - **Built-in Browser Tab Preservation (`clip-path` Cutout)**: When an in-app Browser pane opens, the runtime isolates `[data-testid="wcv-browser-proxy"]` via `clip-path: polygon(evenodd, ...)` and an on-demand, `requestAnimationFrame`-coalesced `ResizeObserver` instead of disabling the background window-wide. Wallpaper, Noel snowfall, sidebar, chat, titlebar, and the frosted browser omnibox stay intact while web content remains completely unobstructed.
-  - **Glastic Sticky `Projects` Header**: Renders the sticky sidebar `Projects` bar as a translucent crystalline sapphire pill (`border-radius: 9px`, specular highlight border) rather than an opaque dark block.
+- **Built for Antigravity `2.33 – 2.41+`**
+  - **2.41+ Glass Tokens & Inset Sheet Integration**: Translucent `--glass`, `--glass-border`, `--glass-highlight`, `--shell-canvas`, `.surface-glass`, `.agy-takeover-card`, `.agy-fastpick`, `.compact-tooltip`, and Browser overview row accents blend seamlessly into the active wallpaper palette.
+  - **Built-in Browser Tab Preservation (`clip-path` Cutout)**: When an in-app Browser pane opens, the runtime isolates `[data-testid="wcv-browser-proxy"]` via `clip-path: polygon(evenodd, ...)` and an on-demand, `requestAnimationFrame`-coalesced `ResizeObserver` instead of disabling the background window-wide—including `2.41+` inset sheet panes and sashes. Wallpaper, Noel snowfall, sidebar, chat, titlebar, and the frosted browser omnibox stay intact while web content remains unobstructed.
+  - **Glastic Sticky `Projects` Header**: Renders the sticky sidebar `Projects` bar as a translucent crystalline sapphire pill (`border-radius: 9px`, specular highlight border) rather than an opaque dark block, with smooth focus-ring suppression and thin translucent scrollbars.
   - **Collapse-to-Logo Sidebar**: Supports Antigravity `2.39+` (`[data-testid="app-logo-menu-trigger"]`) and `2.38` navigation clusters; collapsing the sidebar hides the secondary cluster and leaves the 4-color `"A"` emblem as a one-click reopen trigger.
-  - **Crisp Model Glyphs & Noel Ambiance**: Preserves native crisp model icons when already rendered by the host and provides clean vector fallbacks for Orchestrator and legacy rows, accompanied by 120 FPS snowfall (`Hide snow` / `Show snow` toggle) and pixel companions above the composer.
+  - **Crisp Model Glyphs & Interactive Noel Companions**: Supports `Argon`, `Gemini`, `Orchestrator`, `Claude`, `OpenAI`, `DeepSeek`, and `ZCode` with native 192px icon preservation and sharp vector fallbacks, paired with 120 FPS twinkling snowfall (`Hide snow` / `Show snow`) and interactive click-to-pet rosy-cheek companions with floating pixel hearts above the composer.
 
 - **Designed for High Frame Rates & Low Memory**
   - Runs at **120 FPS** by default (configurable to `60` or `144` FPS) and automatically pauses animation loops to **0 FPS** when the window loses focus, is hidden, or enters a full-window/drawer browser hole.
@@ -60,7 +61,7 @@
 ### Prerequisites
 
 - **Node.js `>= 22.0.0`** (`node -v`)
-- **Google Antigravity `2.33 – 2.40+`** launched with `--remote-debugging-port=0` enabled (see [Troubleshooting](#troubleshooting) if CDP discovery returns `0` windows)
+- **Google Antigravity `2.33 – 2.41+`** launched with `--remote-debugging-port=0` enabled (see [Troubleshooting](#troubleshooting) if CDP discovery returns `0` windows)
 
 ### Installation
 

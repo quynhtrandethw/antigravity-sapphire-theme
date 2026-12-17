@@ -111,6 +111,12 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.equal(css.includes('#050e23f7'), false, 'Opaque overlay menu background must not return');
   assert.ok(css.includes('[data-ag-sapphire-clip="1"] :is(body,.agy-shell,.agy-inset-shell'), 'Antigravity 2.40+ localized browser-hole container transparency rule must exist');
   assert.ok(css.includes('[data-testid="browser-omnibox-pill"]'), 'Browser omnibox crystal glass rule must exist');
+  assert.ok(css.includes('--glass:') && css.includes('--shell-canvas:transparent!important'), 'Antigravity 2.41+ glass & shell-canvas tokens must exist');
+  assert.ok(css.includes('.surface-glass,.agy-takeover-card,.agy-fastpick'), 'Antigravity 2.41+ glass surface overrides must exist');
+  assert.ok(css.includes('[data-testid="overview-panel-row-browser"]'), 'Antigravity 2.41+ Overview browser row tint must exist');
+  assert.ok(css.includes('.agy-sheet[data-sheet-inset]') && css.includes('[data-split-sash]'), 'Antigravity 2.41+ browser-clip sheet-inset & sash cleanup must exist');
+  assert.ok(css.includes(':focus-within') && css.includes('::-webkit-scrollbar-thumb'), 'Composer focus aurora & thin sapphire scrollbar must exist');
+  assert.ok(buildOrnamentSvg(paletteMod.PRESETS.sapphire).includes('%23f9a8d4'), 'Ornament SVG should include cute pink-pearl star glint');
 
   let depth = 0;
   let parenDepth = 0;
@@ -438,6 +444,11 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   nativeGemRow.appendChild(nativeGemSpan);
   panel.appendChild(nativeGemRow);
 
+  const argonRow = makeNode('div', '', '', { role: 'menuitem' });
+  const argonLead = makeNode('span', 'flex items-center gap-1.5', 'Argon Preview');
+  argonRow.appendChild(argonLead);
+  panel.appendChild(argonRow);
+
   const head = makeNode('head');
   const body = makeNode('body');
   body.appendChild(appBtn);
@@ -500,6 +511,8 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(claudeLead.children[0].getAttribute('data-brand'), 'claude');
   assert.equal(claudeLead.children[0].children[0].children.length, 1, 'Claude glyph must use a single sharp path (zero overlap)');
   assert.equal(claudeLead.children[0].getAttribute('data-panel-row'), '1');
+  assert.equal(argonLead.getAttribute('data-ag-has-glyph'), '1', 'Argon row without native img must receive Gemini star glyph');
+  assert.equal(argonLead.children[0].getAttribute('data-brand'), 'gemini');
   assert.ok(appBtn.children[0] && appBtn.children[0].getAttribute('data-ag-sapphire-brand') === '1', 'Custom 4-color Google Antigravity A mark must insert before chevron SVG');
   assert.equal(appOrigSvg.getAttribute('data-ag-sapphire-brand-orig'), '1');
   assert.equal(appChevronSvg.getAttribute('data-ag-sapphire-brand-orig'), null, 'Dropdown chevron SVG in Antigravity 2.39+ must remain untouched');
@@ -615,6 +628,73 @@ test('install, customize CLI, and uninstall work end-to-end in isolated temp hom
   } finally {
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }
+});
+
+test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and reacts cleanly to clicks', () => {
+  const mascotMod = loadBrowserModule('src/runtime/mascots.js', '__agSapphireMascots');
+  const fills = [];
+  const fakeCtx = {
+    imageSmoothingEnabled: true,
+    fillStyle: '',
+    clearRect() {},
+    setTransform() {},
+    beginPath() {},
+    arc() {},
+    fill() {},
+    fillRect(_x, _y, _w, _h) { fills.push(this.fillStyle); },
+  };
+  let clickCb = null;
+  let rafCb = null;
+  const composer = {
+    appendChild(el) { composer.child = el; el.parentElement = composer; },
+    remove() {},
+  };
+  const mkCanvasNode = () => ({
+    width: 0,
+    height: 0,
+    style: {},
+    isConnected: true,
+    setAttribute() {},
+    getContext() { return fakeCtx; },
+    remove() { this.isConnected = false; },
+  });
+  const hostNode = {
+    className: '',
+    parentElement: null,
+    isConnected: true,
+    setAttribute() {},
+    appendChild() {},
+    addEventListener(ev, fn) { if (ev === 'click') clickCb = fn; },
+    removeEventListener(ev) { if (ev === 'click') clickCb = null; },
+    remove() { this.isConnected = false; },
+  };
+  const fakeDoc = {
+    hidden: false,
+    body: { getAttribute: () => null, appendChild() {} },
+    documentElement: { getAttribute: () => null, clientWidth: 1280, clientHeight: 800 },
+    hasFocus: () => true,
+    getElementById: () => null,
+    querySelector: (sel) => (sel.includes('surface-composer') ? composer : null),
+    createElement: (tag) => (tag === 'canvas' ? mkCanvasNode() : hostNode),
+  };
+  const fakeWin = {
+    innerWidth: 1280,
+    innerHeight: 800,
+    devicePixelRatio: 1,
+    addEventListener() {},
+    removeEventListener() {},
+    requestAnimationFrame(fn) { rafCb = fn; return 1; },
+    cancelAnimationFrame() { rafCb = null; },
+  };
+  const ctrl = mascotMod.createMascotController(fakeDoc, fakeWin, () => 120);
+  ctrl.mount();
+  assert.equal(typeof clickCb, 'function', 'Clicking mascots should be interactive');
+  clickCb();
+  if (typeof rafCb === 'function') rafCb(16);
+  assert.equal(fills.includes('#fda4af'), true, 'Crab blush / floating heart color should render');
+  assert.equal(fills.includes('#f9a8d4'), true, 'Cat pink blush color should render');
+  ctrl.destroy();
+  assert.equal(clickCb, null, 'Click listener must clean up on destroy');
 });
 
 test('privacy guard: zero personal machine paths or personal emails in repo', () => {

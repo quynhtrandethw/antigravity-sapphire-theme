@@ -10,11 +10,20 @@
   const W = 96;
   const H = 68;
 
-  // Compact 1x pixel sprites: Coral Crab + Winter Santa Hats, Purple Cat, Sapphire Butterfly & drifting snow
-  const CRAB_COLORS = { '1': '#d97757', '2': '#f0a37e', '3': '#18181b', '4': '#a3482c' };
-  const CAT_COLORS = { '1': '#9b72cb', '2': '#c4b5fd', '3': '#18181b', '4': '#6d48a3', '5': '#f5d0fe' };
+  // Compact 1x pixel sprites: Rosy-cheek Coral Crab + Santa Hat, Purple Cat, Sapphire Butterfly & interactive Heart
+  const CRAB_COLORS = { '1': '#d97757', '2': '#f0a37e', '3': '#18181b', '4': '#a3482c', '6': '#fda4af' };
+  const CAT_COLORS = { '1': '#9b72cb', '2': '#c4b5fd', '3': '#18181b', '4': '#6d48a3', '5': '#f5d0fe', '6': '#f9a8d4' };
   const SANTA_COLORS = { '1': '#ef4444', '2': '#ffffff', '3': '#fca5a5' };
   const BUTTERFLY_COLORS = { '1': '#38bdf8', '2': '#a5f3fc', '3': '#818cf8', '4': '#eef6ff' };
+  const HEART_COLORS = { '1': '#fb7185', '2': '#fda4af', '3': '#ffe4e6' };
+
+  const HEART_GRID = [
+    '.1.1.',
+    '13221',
+    '12221',
+    '.121.',
+    '..1..',
+  ];
 
   const SANTA_HAT_GRID = [
     '....22..',
@@ -44,7 +53,7 @@
     '.122222222221.',
     '11131111113111',
     '11131111113111',
-    '11111111111111',
+    '16111111111161',
     '.411111111114.',
     '..1.1....1.1..',
   ];
@@ -54,18 +63,21 @@
     '.151111111151.',
     '11222222222211',
     '11131111113111',
-    '11111551111111',
+    '16111551111161',
     '.411111111114.',
     '..1.1....1.1..',
   ];
 
-  function drawGrid(ctx, grid, palette, ox, oy, px, blink) {
+  function drawGrid(ctx, grid, palette, ox, oy, px, blink, happy) {
     for (let r = 0; r < grid.length; r++) {
       const row = grid[r];
       for (let c = 0; c < row.length; c++) {
         const ch = row[c];
         if (ch === '.') continue;
-        if (blink && ch === '3' && r === 3) {
+        if (happy && ch === '3') {
+          if (r === 2) ctx.fillStyle = palette['1'] || '#fff';
+          else ctx.fillStyle = palette['6'] || palette['5'] || '#fda4af';
+        } else if (blink && ch === '3' && r === 3) {
           ctx.fillStyle = palette['2'] || palette['1'];
         } else {
           ctx.fillStyle = palette[ch] || '#fff';
@@ -91,6 +103,12 @@
     let paused = false;
     let lastDraw = 0;
     let phase = 0;
+    let happyUntil = -1;
+
+    function onHostClick() {
+      happyUntil = phase + 2.4;
+      startLoop();
+    }
 
     function seedSnowFlake(f, w, h, randomY) {
       f.x = Math.random() * Math.max(w, 320);
@@ -164,19 +182,28 @@
         ctx.clearRect(0, 0, W, H);
         ctx.imageSmoothingEnabled = false;
 
-        const bobCrab = Math.sin(phase * 3.1) * 1.4;
-        const bobCat = Math.sin(phase * 3.1 - 0.65) * 1.8;
+        const isHappy = phase < happyUntil;
+        const bobCrab = isHappy ? -Math.abs(Math.sin(phase * 11.0)) * 3.8 : Math.sin(phase * 3.1) * 1.4;
+        const bobCat = isHappy ? -Math.abs(Math.sin(phase * 11.0 - 0.6)) * 4.2 : Math.sin(phase * 3.1 - 0.65) * 1.8;
         const flyY = 10 + Math.sin(phase * 4.4) * 3.2;
         const flyX = 64 + Math.cos(phase * 2.1) * 3.0;
         const wingsOpen = Math.sin(phase * 14.0) > -0.15;
         const blinkCrab = (phase % 4.6) > 4.46;
         const blinkCat = ((phase + 1.9) % 5.2) > 5.05;
 
-        // Draw Winter Noel pixel companions & gentle drifting snow flakes at integer coordinates
-        drawGrid(ctx, CRAB_GRID, CRAB_COLORS, 14, 44 + bobCrab, 3, blinkCrab);
-        drawGrid(ctx, CAT_GRID, CAT_COLORS, 14, 22 + bobCat, 3, blinkCat);
-        drawGrid(ctx, SANTA_HAT_GRID, SANTA_COLORS, 23, 10 + bobCat, 3, false);
-        drawGrid(ctx, wingsOpen ? BUTTERFLY_OPEN : BUTTERFLY_FOLD, BUTTERFLY_COLORS, flyX, flyY, 2, false);
+        // Draw rosy-cheek Winter Noel pixel companions, gentle hearts, and drifting snow at integer coords
+        drawGrid(ctx, CRAB_GRID, CRAB_COLORS, 14, 44 + bobCrab, 3, blinkCrab, isHappy);
+        drawGrid(ctx, CAT_GRID, CAT_COLORS, 14, 22 + bobCat, 3, blinkCat, isHappy);
+        drawGrid(ctx, SANTA_HAT_GRID, SANTA_COLORS, 23, 10 + bobCat, 3, false, false);
+        drawGrid(ctx, wingsOpen ? BUTTERFLY_OPEN : BUTTERFLY_FOLD, BUTTERFLY_COLORS, flyX, flyY, 2, false, false);
+        const autoHeart = (phase % 7.2) < 1.8;
+        if (isHappy || autoHeart) {
+          const hp = isHappy ? (2.4 - (happyUntil - phase)) / 2.4 : (phase % 7.2) / 1.8;
+          const hx = 4 + Math.sin(phase * 6) * 2;
+          const hy = 22 - hp * 16;
+          drawGrid(ctx, HEART_GRID, HEART_COLORS, hx, hy, 2, false, false);
+          if (isHappy) drawGrid(ctx, HEART_GRID, HEART_COLORS, 60 + Math.cos(phase * 7) * 3, 28 - ((hp * 1.3) % 1) * 18, 2, false, false);
+        }
         for (let i = 0; i < 6; i++) {
           const sx = (10 + i * 16 + Math.sin(phase * 1.4 + i) * 3) % W;
           const sy = ((phase * (14 + (i % 3) * 4) + i * 11) % H);
@@ -203,6 +230,10 @@
             snowCtx.fillStyle = (f.kind === 2 ? 'rgba(253,230,138,' : 'rgba(224,244,255,') + a.toFixed(2) + ')';
             snowCtx.fillRect(f.x - q, f.y - 0.5, q * 2, 1.1);
             snowCtx.fillRect(f.x - 0.5, f.y - q, 1.1, q * 2);
+            if (f.kind === 2) {
+              snowCtx.fillStyle = '#fffbeb';
+              snowCtx.fillRect(f.x - 0.7, f.y - 0.7, 1.4, 1.4);
+            }
           } else {
             snowCtx.fillStyle = 'rgba(219,240,255,' + (f.alpha * 0.85).toFixed(2) + ')';
             snowCtx.beginPath();
@@ -277,7 +308,8 @@
       host = doc.createElement('div');
       host.className = HOST_CLS;
       host.setAttribute('data-ag-owned', '1');
-      host.setAttribute('aria-hidden', 'true');
+      host.setAttribute('title', 'Pet companions');
+      host.addEventListener?.('click', onHostClick);
       canvas = doc.createElement('canvas');
       canvas.width = W;
       canvas.height = H;
@@ -292,6 +324,7 @@
       try {
         win?.removeEventListener?.('resize', resizeSnow);
         win?.removeEventListener?.('click', onWinClickCapture, true);
+        host?.removeEventListener?.('click', onHostClick);
       } catch {}
       if (host) {
         try { host.remove(); } catch {}

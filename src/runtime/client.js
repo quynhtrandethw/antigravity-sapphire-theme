@@ -27,7 +27,7 @@
     zcode: 'M12.082 4.2L10.383 6.503H3.149L4.847 4.2zM20.778 17.497L19.081 19.8H11.872L13.568 17.497zM21.36 4.2L9.866 19.8H2.64L14.134 4.2z',
     deepseek: 'M22 5c0 0-1 1-1 1-1 0-2 1-2 1 0-1-1-1-1-1-1 0-1-1-2-2 0 0-1 1-1 2 0 1 1 2 2 3 0 0-1 0-2 0-1-1-1-2-2-2 0 0-1-2-1-2 1 0-2 0-3 0 0 0-2 0-3 0-1 0-3 1-4 2 0 2-1 4 0 6 0 2 1 3 3 5 1 1 3 2 5 2 2-1 3-1 5-2 0 0 1 0 1 0 1 0 1 0 2 0 0 0-1-1-2-1 1-2 3-3 3-7 0 0 1-1 2-1 1-1 2-2 2-3 0 0 0 0 0-1zM12 17c-2-1-3-2-3-2-1 0 0 2 0 2 0 0-2 0-2 0-1 0-2-1-3-3-1-1-1-2-1-4 0 0 1 0 2 0 1 0 3 1 4 2 1 1 2 2 2 3 1 1 2 2 2 2 1 1-1 1-1 1zM12.5 11.6a.3.3 0 1 1 .6 0 .3.3 0 1 1-.6 0z',
   };
-  const MODEL_ROW_RE = /orchestrator|gemini|claude|sonnet|opus|haiku|gpt|openai|\bo[134]\b|deepseek|zcode|glm\d*/i;
+  const MODEL_ROW_RE = /orchestrator|gemini|argon|claude|sonnet|opus|haiku|gpt|openai|\bo[134]\b|deepseek|zcode|glm\d*/i;
   const FPS_CHOICES = [60, 120, 144];
   const PALETTE_CHOICES = [
     ['auto', 'Auto (Sync BG)'],

@@ -33,7 +33,7 @@
       `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E` +
       `%3Cpath d='M3 24V8Q3 3 8 3H24' stroke='${encHex(p.glow)}' stroke-width='1.5' opacity='.92'/%3E` +
       `%3Cpath d='M8 4v8M4 8h8M5.2 5.2l5.6 5.6M10.8 5.2l-5.6 5.6' stroke='${encHex(p.sparkle)}' stroke-width='1' stroke-linecap='round'/%3E` +
-      `%3Ccircle cx='8' cy='8' r='1.4' fill='%23fde68a'/%3E%3C/svg%3E`
+      `%3Ccircle cx='8' cy='8' r='1.4' fill='%23fde68a'/%3E%3Ccircle cx='18' cy='7' r='1' fill='%23f9a8d4' opacity='.9'/%3E%3C/svg%3E`
     );
   }
 
@@ -44,7 +44,8 @@
       `%3Cpath d='M16 29Q60 15 104 25' stroke='${encHex(p.secondary)}' stroke-width='.9' stroke-dasharray='3 3' opacity='.85'/%3E` +
       `%3Cpath d='M92 16C84 8 76 11 81 17C75 19 78 26 87 21M92 16C99 7 107 11 101 17C107 20 103 26 95 21' fill='${encHex(p.glow)}' fill-opacity='.42' stroke='${encHex(p.sparkle)}' stroke-width='1.2' stroke-linejoin='round'/%3E` +
       `%3Cpath d='M22 10v8M18 14h8M19.2 11.2l5.6 5.6M24.8 11.2l-5.6 5.6' stroke='${encHex(p.sparkle)}' stroke-width='1.1' stroke-linecap='round'/%3E` +
-      `%3Cpath d='M48 16 49 13.5 51.5 12.5 49 11.5 48 9 47 11.5 44.5 12.5 47 13.5Z' fill='%23fde68a'/%3E%3C/svg%3E`
+      `%3Cpath d='M48 16 49 13.5 51.5 12.5 49 11.5 48 9 47 11.5 44.5 12.5 47 13.5Z' fill='%23fde68a'/%3E` +
+      `%3Cpath d='M68 12 68.8 10 70.8 9.2 68.8 8.4 68 6.4 67.2 8.4 65.2 9.2 67.2 10Z' fill='%23f9a8d4'/%3E%3C/svg%3E`
     );
   }
 
@@ -92,8 +93,8 @@
       `#ag-sapphire-wallpaper .ag-sapphire-wp-dim{position:absolute;inset:0;background:${p.bgDeep};opacity:${wpDim};pointer-events:none;}`,
       `html:not([data-ag-sapphire-clip="1"]) body[data-has-browser-hole="true"] #ag-sapphire-wallpaper,body[data-has-drawer-browser-hole="true"] #ag-sapphire-wallpaper,html[data-ag-sapphire-hole="1"] #ag-sapphire-wallpaper{display:none!important;}`,
 
-      // Global adaptive palette design tokens synced with active wallpaper or preset
-      `${R},${R}>body{--background:${p.bgDeep}!important;--content:${p.bgDeep}!important;--shell:${p.bgDeep}!important;--sidebar:${p.bgSidebar}!important;--card:${p.bgCard}b0!important;--card-border:${p.glow}36!important;--border:${p.glow}26!important;--secondary:${p.bgElevated}c7!important;--muted:${p.bgCard}a8!important;--foreground:${p.fgMain}!important;--secondary-foreground:${p.fgSub}!important;--muted-foreground:${p.fgMuted}!important;--placeholder:${p.fgPlaceholder}!important;--primary:${p.primary}!important;--primary-foreground:#f8fcff!important;--link:${p.link}!important;--focus-ring-color:${p.glow}7a!important;--bg-selection:${p.primary}3d!important;}`,
+      // Global adaptive palette design tokens synced with active wallpaper or preset (+ Antigravity 2.41+ glass tokens)
+      `${R},${R}>body{--background:${p.bgDeep}!important;--content:${p.bgDeep}!important;--shell:${p.bgDeep}!important;--sidebar:${p.bgSidebar}!important;--card:${p.bgCard}b0!important;--card-border:${p.glow}36!important;--border:${p.glow}26!important;--secondary:${p.bgElevated}c7!important;--muted:${p.bgCard}a8!important;--foreground:${p.fgMain}!important;--secondary-foreground:${p.fgSub}!important;--muted-foreground:${p.fgMuted}!important;--placeholder:${p.fgPlaceholder}!important;--primary:${p.primary}!important;--primary-foreground:#f8fcff!important;--link:${p.link}!important;--focus-ring-color:${p.glow}7a!important;--bg-selection:${p.primary}3d!important;--glass:${p.bgCard}94!important;--glass-border:${p.glow}52!important;--glass-highlight:${p.sparkle}38!important;--shell-canvas:transparent!important;}`,
 
       // Transparent backdrop chain when wallpaper is active
       `${W}>body${NH},${W} :is(.agy-shell,.agy-inset-shell,.agy-sheet,[data-main-content-body])${NH}{background:transparent!important;background-color:transparent!important;}`,
@@ -123,10 +124,14 @@
         `${W} :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"])+div{max-width:160px;overflow:hidden;transform-origin:0 50%;transition:max-width .24s cubic-bezier(.22,1,.36,1),opacity .18s ease,transform .24s cubic-bezier(.22,1,.36,1)!important;}`,
         `html[data-ag-sapphire-sb-collapsed="1"] :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"])+div{max-width:0!important;opacity:0!important;transform:translate3d(-10px,0,0) scale(.8)!important;pointer-events:none!important;}`,
         `html[data-ag-sapphire-sb-collapsed="1"] .agy-layout-vars{--static-cluster-width:48px!important;}`,
-        `${W} .agy-shell button:not([data-sash-handle]),${W} .agy-shell [data-testid="conversation-row-sidebar"]{transition:transform .2s cubic-bezier(.22,1,.36,1)!important;}`,
+        `${W} .agy-shell button:not([data-sash-handle]),${W} .agy-shell [data-testid="conversation-row-sidebar"]{transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .14s ease!important;}`,
+        `${W} .agy-shell [data-testid="conversation-row-sidebar"]{border-radius:10px!important;}`,
         `${W} .agy-shell button:not([data-sash-handle]):active{transform:scale(.92)!important;transition:transform 70ms ease!important;}`,
+        `${W} .agy-shell button:focus{outline:none!important;}`,
+        `${W} .agy-shell button:focus-visible{outline:none!important;box-shadow:0 0 0 1.5px ${p.glow}80!important;}`,
         `${W} .agy-shell [data-testid="conversation-row-sidebar"]:active{transform:scale(.985)!important;}`,
-        `${W} :is(.agy-overlay,.surface-opaque,.border-menu-border,[role="menu"],[role="listbox"],body>.border-menu-border){background:radial-gradient(120% 70% at 15% 0%,${p.glow}22,#0000 65%),linear-gradient(155deg,${p.bgCard}8c,${p.bgDeep}a6)!important;border-color:${p.glow}6b!important;box-shadow:inset 0 1px 0 ${p.sparkle}4a,0 14px 36px #000000b8,0 0 24px ${p.primary}29!important;backdrop-filter:none!important;}`,
+        `${W} :is(.agy-overlay,.surface-opaque,.border-menu-border,[role="menu"],[role="listbox"],body>.border-menu-border,.surface-glass,.agy-takeover-card,.agy-fastpick,.compact-tooltip,.agy-selection-pill,.agy-scroll-bottom,.agy-teammate-bubble,[data-testid="voice-live-pill"]){background:radial-gradient(120% 70% at 15% 0%,${p.glow}22,#0000 65%),linear-gradient(155deg,${p.bgCard}8c,${p.bgDeep}a6)!important;border-color:${p.glow}6b!important;box-shadow:inset 0 1px 0 ${p.sparkle}4a,0 14px 36px #000000b8,0 0 24px ${p.primary}29!important;backdrop-filter:none!important;}`,
+        `${R} ::-webkit-scrollbar{width:6px;height:6px;}${R} ::-webkit-scrollbar-thumb{background:${p.glow}38;border-radius:999px;}${R} ::-webkit-scrollbar-thumb:hover{background:${p.glow}6b;}`,
         `${W} .agy-shell .bg-sidebar :is(a,span,button){text-shadow:0 1px 3px #000000e0;}`,
         `${W} .agy-shell .bg-sidebar :is([class*="group/headerbtn"],a,[data-testid="conversation-row-sidebar"]):hover{background:${p.primary}29!important;}`,
         `${W} .agy-shell [data-testid="conversation-list-sidebar"] :is([data-active="true"],.bg-sidebar-accent,.bg-accent){background:linear-gradient(90deg,${p.primary}4d,${p.glow}24)!important;box-shadow:inset 0 0 0 1px ${p.glow}52!important;}`,
@@ -137,11 +142,11 @@
         `${W} [data-testid="holiday-snow-overlay"]{z-index:2!important;pointer-events:none!important;}`,
         `#ag-sapphire-noel-snow{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:20!important;pointer-events:none!important;contain:strict!important;display:block!important;}`,
         `html:not([data-ag-sapphire-clip="1"]) body[data-has-browser-hole="true"] #ag-sapphire-noel-snow,body[data-has-drawer-browser-hole="true"] #ag-sapphire-noel-snow,html[data-ag-sapphire-hole="1"] #ag-sapphire-noel-snow{display:none!important;}`,
-        `${W}[data-ag-sapphire-clip="1"] :is(body,.agy-shell,.agy-inset-shell,.agy-sheet,[data-main-content-body],[data-split-panes] [data-tiling-pane],[data-pane-id],[data-testid="builtin-browser-pane"],.browser-hole-opaque,.browser-hole-ancestor>*:not(.sticky),${CUST}){background:transparent!important;box-shadow:none!important;}`,
+        `${W}[data-ag-sapphire-clip="1"] :is(body,.agy-shell,.agy-inset-shell,.agy-sheet,[data-main-content-body],[data-split-panes] [data-tiling-pane],[data-pane-id],[data-testid="builtin-browser-pane"],.browser-hole-opaque,.browser-hole-ancestor>*:not(.sticky),${CUST},.agy-sheet[data-sheet-inset] :is([data-main-content-body],[data-side-panel-body],[data-tiling-pane],[data-pane-id],[data-side-panel-strip]),.agy-inset-shell>[data-split-root]>[data-split-sash]){background:transparent!important;background-image:none!important;box-shadow:none!important;}`,
         `${W}[data-ag-sapphire-clip="1"] :is(.agy-shell>div.shrink-0,[data-testid="sidebar-split"]>div:first-child,[data-testid="aux-pane-split"]>div:first-child .shrink-0:first-child){background:${p.bgSidebar}29!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;}`,
         `${W}[data-ag-sapphire-clip="1"] :is([data-testid="browser-omnibox-pill"],.agy-aux-tab.bg-secondary){background:${p.bgElevated}8a!important;border:1px solid ${p.glow}52!important;box-shadow:inset 0 1px 0 ${p.sparkle}33!important;}`,
         `${W} :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]){opacity:1!important;}`,
-        `${W} :is([data-testid="new-conversation-button"],[data-testid="overview-panel-row-review"]) svg{color:#38bdf8!important;}`,
+        `${W} :is([data-testid="new-conversation-button"],[data-testid="overview-panel-row-review"],[data-testid="overview-panel-row-browser"]) svg{color:#38bdf8!important;}`,
         `${W} :is([data-testid="automations-button"],[data-testid="overview-panel-row-terminal"]) svg{color:#fbbf24!important;}`,
         `${W} :is([data-testid="plugins-button"],[data-testid="customizations-button"],[data-testid="overview-panel-row-plugins"]) svg{color:#a78bfa!important;}`,
         `${W} :is([data-testid="sidebar-add-project-button"],[data-testid="overview-panel-row-files"]) svg{color:#34d399!important;}`,
@@ -170,8 +175,9 @@
         `${DLG} .agy-card{background:${p.bgCard}7d!important;border-color:${p.glow}40!important;}`,
         `${DLG} :is(.agy-select-trigger,.agy-field,select,textarea,.bg-muted){background:${p.bgDeep}85!important;border-color:${p.glow}38!important;}`,
 
-        // Unified glowing Winter Northern Lights composer frame + translucent crystal card
-        `${R} .agy-shell .surface-composer,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer{background:${FRAME_GRAD}!important;border-radius:16px!important;padding:1.5px!important;box-shadow:0 4px 18px #00000080,0 0 14px ${p.primary}45!important;position:relative!important;overflow:visible!important;}`,
+        // Unified glowing Winter Northern Lights composer frame + translucent crystal card + focus aurora glow
+        `${R} .agy-shell .surface-composer,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer{background:${FRAME_GRAD}!important;border-radius:16px!important;padding:1.5px!important;box-shadow:0 4px 18px #00000080,0 0 14px ${p.primary}45!important;position:relative!important;overflow:visible!important;transition:box-shadow .22s ease!important;}`,
+        `${R} .agy-shell .surface-composer:focus-within,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer:focus-within{box-shadow:0 6px 24px #0000008c,0 0 22px ${p.glow}66,0 0 36px ${p.secondary}40!important;}`,
         `${R} .agy-shell .surface-composer::before,${R} .agy-shell .surface-composer::after{content:""!important;position:absolute!important;left:4px!important;width:15px!important;height:15px!important;background:url("${cornerSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.94!important;z-index:26!important;}`,
         `${R} .agy-shell .surface-composer::before{top:3px!important;}${R} .agy-shell .surface-composer::after{bottom:3px!important;transform:scaleY(-1)!important;}`,
         `${R} .agy-shell .surface-composer>.surface-composer-card,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer>.surface-composer-card{background:${COMP_BG}!important;border:1px solid ${p.glow}4f!important;border-radius:14.5px!important;box-shadow:inset 0 1px 0 ${p.sparkle}2e!important;backdrop-filter:none!important;}`
@@ -230,7 +236,8 @@
 
     // Mascot host & interactive Settings -> Appearance Studio Card
     rules.push(
-      `.ag-sapphire-mascot-host{position:absolute;right:12px;bottom:calc(100% - 4px);width:96px;height:68px;pointer-events:none;z-index:30;contain:strict;}`,
+      `.ag-sapphire-mascot-host{position:absolute;right:12px;bottom:calc(100% - 4px);width:96px;height:68px;pointer-events:auto;cursor:pointer;z-index:30;contain:strict;transition:transform .2s cubic-bezier(.22,1,.36,1);}`,
+      `.ag-sapphire-mascot-host:hover{transform:translateY(-2px) scale(1.04);}`,
       `.ag-sapphire-mascot-host canvas{width:96px;height:68px;display:block;image-rendering:pixelated;}`,
       `#ag-sapphire-settings-card{display:flex;flex-direction:column;gap:10px;padding:12px 14px;margin-top:12px;border-radius:10px;border:1px solid ${p.glow}3d;background:${p.bgCard}9e;color:${p.fgMain};font-size:12px;}`,
       `.ag-sp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}`,
