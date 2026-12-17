@@ -6,7 +6,7 @@
 
 **Zero-Dependency 120 FPS Adaptive Glass UI, Wallpaper & Avatar Studio for Google Antigravity**
 
-[![Version](https://img.shields.io/badge/Version-1.8.0-2b7fff?style=flat-square)](./package.json)
+[![Version](https://img.shields.io/badge/Version-1.8.1-2b7fff?style=flat-square)](./package.json)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.41%2B-38bdf8?style=flat-square)](./README.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square)](./package.json)
@@ -45,8 +45,8 @@
   - **Collapse-to-Logo Sidebar**: Supports Antigravity `2.39+` (`[data-testid="app-logo-menu-trigger"]`) and `2.38` navigation clusters; collapsing the sidebar hides the secondary cluster and leaves the 4-color `"A"` emblem as a one-click reopen trigger.
   - **Crisp Model Glyphs & Interactive Noel Companions**: Supports `Argon`, `Gemini`, `Orchestrator`, `Claude`, `OpenAI`, `DeepSeek`, and `ZCode` with native 192px icon preservation and sharp vector fallbacks, paired with 120 FPS twinkling snowfall (`Hide snow` / `Show snow`) and interactive click-to-pet rosy-cheek companions with floating pixel hearts above the composer.
 
-- **Designed for High Frame Rates & Low Memory**
-  - Runs at **120 FPS** by default (configurable to `60` or `144` FPS) and automatically pauses animation loops to **0 FPS** when the window loses focus, is hidden, or enters a full-window/drawer browser hole.
+- **Crisp Typography & Low-Resource Performance**
+  - Uses variable UI/code fonts (`Google Sans Flex`, `Inter`, `Segoe UI Variable Text`, `Google Sans Code`) with `1.62` chat line-height, frosted inline code pills, CSS `contain: layout style`, 1x-DPR `~40 FPS` snow canvas throttling, and auto-sleep to **0 FPS** when backgrounded or obscured by a full-window browser hole.
   - Avoids expensive CSS `:has()` selectors and avoids `backdrop-filter: blur` across chrome and scrolling containers.
   - Uses an owner-filtered `MutationObserver` coalesced at `90 ms` so active AI response streaming never triggers synchronous DOM churn.
 

@@ -309,19 +309,18 @@
       const svg = createSvgEl('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' });
       if (brand === 'gemini' || brand === 'antigravity') {
         const clipG = createSvgEl('g', { style: `clip-path:path('${BRAND_PATHS.gemini}')` });
-        clipG.appendChild(createSvgEl('rect', { width: '24', height: '24', fill: brand === 'antigravity' ? '#669DF6' : '#4285F4' }));
-        const blurG = createSvgEl('g', { style: 'filter:blur(0.45px)' });
+        clipG.appendChild(createSvgEl('rect', { width: '24', height: '24', fill: '#4285F4' }));
+        const blurG = createSvgEl('g', { style: 'filter:blur(2.4px)' });
         const lobes = [
-          ['8.6', '4.2', '9.0', '6.8', '#EA4335'],
-          ['3.8', '11.8', '7.8', '7.8', '#FBBC04'],
-          ['11.4', '18.6', '8.8', '6.6', '#34A853'],
-          ['18.6', '11.4', '8.4', '8.4', '#38BDF8'],
+          ['9.2', '3.2', '7.4', '#EA4335'],
+          ['2.8', '12', '7.0', '#FBBC04'],
+          ['9.2', '20.8', '7.4', '#34A853'],
+          ['19.6', '12', '9.4', '#4285F4'],
         ];
-        for (const [cx, cy, rx, ry, fill] of lobes) {
-          blurG.appendChild(createSvgEl('ellipse', { cx, cy, rx, ry, fill }));
+        for (const [cx, cy, r, fill] of lobes) {
+          blurG.appendChild(createSvgEl('circle', { cx, cy, r, fill }));
         }
         clipG.appendChild(blurG);
-        clipG.appendChild(createSvgEl('circle', { cx: '12', cy: '12', r: '2.2', fill: '#FFFFFF', opacity: '0.36' }));
         svg.appendChild(clipG);
         return svg;
       }

@@ -93,8 +93,9 @@
       `#ag-sapphire-wallpaper .ag-sapphire-wp-dim{position:absolute;inset:0;background:${p.bgDeep};opacity:${wpDim};pointer-events:none;}`,
       `html:not([data-ag-sapphire-clip="1"]) body[data-has-browser-hole="true"] #ag-sapphire-wallpaper,body[data-has-drawer-browser-hole="true"] #ag-sapphire-wallpaper,html[data-ag-sapphire-hole="1"] #ag-sapphire-wallpaper{display:none!important;}`,
 
-      // Global adaptive palette design tokens synced with active wallpaper or preset (+ Antigravity 2.41+ glass tokens)
-      `${R},${R}>body{--background:${p.bgDeep}!important;--content:${p.bgDeep}!important;--shell:${p.bgDeep}!important;--sidebar:${p.bgSidebar}!important;--card:${p.bgCard}b0!important;--card-border:${p.glow}36!important;--border:${p.glow}26!important;--secondary:${p.bgElevated}c7!important;--muted:${p.bgCard}a8!important;--foreground:${p.fgMain}!important;--secondary-foreground:${p.fgSub}!important;--muted-foreground:${p.fgMuted}!important;--placeholder:${p.fgPlaceholder}!important;--primary:${p.primary}!important;--primary-foreground:#f8fcff!important;--link:${p.link}!important;--focus-ring-color:${p.glow}7a!important;--bg-selection:${p.primary}3d!important;--glass:${p.bgCard}94!important;--glass-border:${p.glow}52!important;--glass-highlight:${p.sparkle}38!important;--shell-canvas:transparent!important;}`,
+      // Global adaptive palette design tokens synced with active wallpaper or preset (+ Antigravity 2.41+ glass & crisp typography)
+      `${R},${R}>body{--background:${p.bgDeep}!important;--content:${p.bgDeep}!important;--shell:${p.bgDeep}!important;--sidebar:${p.bgSidebar}!important;--card:${p.bgCard}b0!important;--card-border:${p.glow}36!important;--border:${p.glow}26!important;--secondary:${p.bgElevated}c7!important;--muted:${p.bgCard}a8!important;--foreground:${p.fgMain}!important;--secondary-foreground:${p.fgSub}!important;--muted-foreground:${p.fgMuted}!important;--placeholder:${p.fgPlaceholder}!important;--primary:${p.primary}!important;--primary-foreground:#f8fcff!important;--link:${p.link}!important;--focus-ring-color:${p.glow}7a!important;--bg-selection:${p.primary}3d!important;--glass:${p.bgCard}94!important;--glass-border:${p.glow}52!important;--glass-highlight:${p.sparkle}38!important;--shell-canvas:transparent!important;--font-sans:"Google Sans Flex","Inter","Segoe UI Variable Text",system-ui,sans-serif!important;--font-mono:"Google Sans Code","Cascadia Code","JetBrains Mono",Consolas,ui-monospace,monospace!important;}`,
+      `${R}>body{-webkit-font-smoothing:antialiased;font-optical-sizing:auto;}`,
 
       // Transparent backdrop chain when wallpaper is active
       `${W}>body${NH},${W} :is(.agy-shell,.agy-inset-shell,.agy-sheet,[data-main-content-body])${NH}{background:transparent!important;background-color:transparent!important;}`,
@@ -125,7 +126,7 @@
         `html[data-ag-sapphire-sb-collapsed="1"] :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"])+div{max-width:0!important;opacity:0!important;transform:translate3d(-10px,0,0) scale(.8)!important;pointer-events:none!important;}`,
         `html[data-ag-sapphire-sb-collapsed="1"] .agy-layout-vars{--static-cluster-width:48px!important;}`,
         `${W} .agy-shell button:not([data-sash-handle]),${W} .agy-shell [data-testid="conversation-row-sidebar"]{transition:transform .2s cubic-bezier(.22,1,.36,1),background-color .14s ease!important;}`,
-        `${W} .agy-shell [data-testid="conversation-row-sidebar"]{border-radius:10px!important;}`,
+        `${W} .agy-shell [data-testid="conversation-row-sidebar"]{border-radius:10px!important;contain:layout style!important;font-variant-numeric:tabular-nums;}`,
         `${W} .agy-shell button:not([data-sash-handle]):active{transform:scale(.92)!important;transition:transform 70ms ease!important;}`,
         `${W} .agy-shell button:focus{outline:none!important;}`,
         `${W} .agy-shell button:focus-visible{outline:none!important;box-shadow:0 0 0 1.5px ${p.glow}80!important;}`,
@@ -193,7 +194,9 @@
 
     if (ui.glassCards !== false) {
       rules.push(
-        `${R} .agy-shell [data-testid="agent-response"]{background:${p.bgDeep}8c!important;border:1px solid ${p.glow}42!important;border-radius:14px!important;padding:12px 16px!important;box-shadow:inset 0 1px 0 ${p.sparkle}26,0 4px 16px #00000047!important;box-sizing:border-box!important;overflow:hidden!important;contain:style!important;}`,
+        `${R} .agy-shell [data-testid="agent-response"]{background:${p.bgDeep}8c!important;border:1px solid ${p.glow}42!important;border-radius:14px!important;padding:12px 16px!important;line-height:1.62!important;box-shadow:inset 0 1px 0 ${p.sparkle}26,0 4px 16px #00000047!important;box-sizing:border-box!important;overflow:hidden!important;contain:style!important;}`,
+        `${R} .agy-shell [data-testid="agent-response"] :is(h1,h2,h3){font-weight:650!important;letter-spacing:-.015em!important;color:${p.sparkle}!important;}`,
+        `${R} .agy-shell [data-testid="agent-response"] :not(pre)>code{font-family:var(--font-mono)!important;background:${p.primary}1c!important;border:1px solid ${p.glow}36!important;border-radius:5px!important;padding:1px 5px!important;color:${p.sparkle}!important;font-size:.9em!important;}`,
         `${R} .agy-shell [data-testid="agent-response"] :is(.md-table-bleed,.md-table-host){width:100%!important;min-width:0!important;max-width:100%!important;margin-inline:0!important;left:auto!important;right:auto!important;transform:none!important;}`,
         `${R} .agy-shell [data-testid="agent-response"] :is(.md-table-scroll,.md-math-display,.katex-display){display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;}`,
         `${R}>body:not([data-has-browser-hole="true"]) .agy-shell [data-side-panel-body="true"]:not([data-has-browser-hole="true"]){background:${p.bgDeep}91!important;border-left:1px solid ${p.glow}3d!important;}`
@@ -231,7 +234,7 @@
       `.ag-sapphire-model-glyph{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex-shrink:0;margin-right:3px;}`,
       `.ag-sapphire-model-glyph svg{display:block;width:100%;height:100%;}`,
       `.ag-sapphire-model-glyph[data-panel-row="1"]{width:15px;height:15px;margin-right:4px;opacity:.96;transition:transform .12s ease,opacity .12s ease;}`,
-      `:is([data-testid="model-selector-panel"] [role="menuitem"],[data-testid="model-selector-panel"] [role="option"],[data-testid="model-selector-panel"] button):is([data-selected="true"],[data-ces-model-selected="true"],[aria-checked="true"],:hover) .ag-sapphire-model-glyph{opacity:1;transform:scale(1.07);filter:drop-shadow(0 0 3px ${p.glow}80);}`
+      `:is([data-testid="model-selector-panel"] [role="menuitem"],[data-testid="model-selector-panel"] [role="option"],[data-testid="model-selector-panel"] button):is([data-selected="true"],[data-ces-model-selected="true"],[aria-checked="true"],:hover) .ag-sapphire-model-glyph{opacity:1;transform:scale(1.07);}`
     );
 
     // Mascot host & interactive Settings -> Appearance Studio Card

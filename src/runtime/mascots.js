@@ -102,6 +102,7 @@
     let destroyed = false;
     let paused = false;
     let lastDraw = 0;
+    let lastSnowDraw = 0;
     let phase = 0;
     let happyUntil = -1;
 
@@ -127,15 +128,15 @@
       if (!snowCv || !win) return;
       const w = Math.max(1, win.innerWidth || doc?.documentElement?.clientWidth || 1280);
       const h = Math.max(1, win.innerHeight || doc?.documentElement?.clientHeight || 800);
-      const d = Math.min(1.5, Math.max(1, Number(win.devicePixelRatio || 1)));
+      const d = 1;
       if (w !== snowW || h !== snowH || d !== snowDpr) {
         snowW = w;
         snowH = h;
         snowDpr = d;
-        snowCv.width = (w * d) | 0;
-        snowCv.height = (h * d) | 0;
+        snowCv.width = w | 0;
+        snowCv.height = h | 0;
       }
-      while (snowFlakes.length < 32) snowFlakes.push(seedSnowFlake({}, w, h, true));
+      while (snowFlakes.length < 24) snowFlakes.push(seedSnowFlake({}, w, h, true));
     }
 
     function onWinClickCapture(ev) {
@@ -212,15 +213,17 @@
         }
       }
 
-      if (snowActive) {
+      if (snowActive && (!lastSnowDraw || now - lastSnowDraw >= 24)) {
+        const snowDt = lastSnowDraw ? Math.min(0.08, (now - lastSnowDraw) / 1000) : 0.025;
+        lastSnowDraw = now;
         if (snowW < 2 || snowH < 2) resizeSnow();
         snowCtx.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
         snowCtx.clearRect(0, 0, snowW, snowH);
         for (let i = 0; i < snowFlakes.length; i++) {
           const f = snowFlakes[i];
-          f.swayP += f.swayS * dt;
-          f.x += (f.vx + Math.sin(f.swayP) * 9) * dt;
-          f.y += f.vy * dt;
+          f.swayP += f.swayS * snowDt;
+          f.x += (f.vx + Math.sin(f.swayP) * 9) * snowDt;
+          f.y += f.vy * snowDt;
           if (f.y > snowH + 14) seedSnowFlake(f, snowW, snowH, false);
           if (f.x < -16) f.x = snowW + 12;
           else if (f.x > snowW + 16) f.x = -12;
@@ -250,6 +253,7 @@
       const hasAnyCtx = Boolean(ctx || snowCtx);
       if (destroyed || paused || rafId || !hasAnyCtx || typeof win?.requestAnimationFrame !== 'function') return;
       lastDraw = 0;
+      lastSnowDraw = 0;
       rafId = win.requestAnimationFrame(renderFrame);
     }
 

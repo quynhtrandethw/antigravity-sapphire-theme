@@ -116,6 +116,8 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-testid="overview-panel-row-browser"]'), 'Antigravity 2.41+ Overview browser row tint must exist');
   assert.ok(css.includes('.agy-sheet[data-sheet-inset]') && css.includes('[data-split-sash]'), 'Antigravity 2.41+ browser-clip sheet-inset & sash cleanup must exist');
   assert.ok(css.includes(':focus-within') && css.includes('::-webkit-scrollbar-thumb'), 'Composer focus aurora & thin sapphire scrollbar must exist');
+  assert.ok(css.includes('--font-sans:') && css.includes('line-height:1.62!important') && css.includes(':not(pre)>code'), 'Enhanced typography & inline code pill styling must exist');
+  assert.ok(css.includes('contain:layout style!important;font-variant-numeric:tabular-nums'), 'Sidebar row containment and tabular numerals must exist');
   assert.ok(buildOrnamentSvg(paletteMod.PRESETS.sapphire).includes('%23f9a8d4'), 'Ornament SVG should include cute pink-pearl star glint');
 
   let depth = 0;
@@ -505,6 +507,8 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   const gemSvg = trig.children[0].children[0];
   assert.equal(gemSvg.tagName, 'SVG');
   assert.equal(gemSvg.children[0].getAttribute('style').includes('clip-path:path('), true, 'Fallback Gemini glyph must use sharp single-clip mesh without 3-dot blur');
+  assert.equal(gemSvg.children[0].children[1].getAttribute('style'), 'filter:blur(2.4px)', 'Gemini gradient lobes must blend smoothly with 2.4px blur');
+  assert.equal(gemSvg.children[0].children.length, 2, 'Gemini glyph must omit washed-out white center circle');
   assert.equal(nativeGemRow.getAttribute('data-ag-has-glyph'), null, 'Rows with native 192px img must keep crisp official Gemini icon and never get replaced');
   assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), '1');
   assert.equal(claudeRow.getAttribute('data-ag-has-glyph'), '1');
@@ -645,6 +649,7 @@ test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and
   };
   let clickCb = null;
   let rafCb = null;
+  let snowCanvas = null;
   const composer = {
     appendChild(el) { composer.child = el; el.parentElement = composer; },
     remove() {},
@@ -670,7 +675,7 @@ test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and
   };
   const fakeDoc = {
     hidden: false,
-    body: { getAttribute: () => null, appendChild() {} },
+    body: { getAttribute: () => null, appendChild(el) { if (el.id === 'ag-sapphire-noel-snow') snowCanvas = el; } },
     documentElement: { getAttribute: () => null, clientWidth: 1280, clientHeight: 800 },
     hasFocus: () => true,
     getElementById: () => null,
@@ -680,7 +685,7 @@ test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and
   const fakeWin = {
     innerWidth: 1280,
     innerHeight: 800,
-    devicePixelRatio: 1,
+    devicePixelRatio: 2,
     addEventListener() {},
     removeEventListener() {},
     requestAnimationFrame(fn) { rafCb = fn; return 1; },
@@ -688,6 +693,7 @@ test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and
   };
   const ctrl = mascotMod.createMascotController(fakeDoc, fakeWin, () => 120);
   ctrl.mount();
+  assert.equal(snowCanvas?.width, 1280, 'Snow canvas must stay at 1x DPR for low VRAM even on HiDPI screens');
   assert.equal(typeof clickCb, 'function', 'Clicking mascots should be interactive');
   clickCb();
   if (typeof rafCb === 'function') rafCb(16);
