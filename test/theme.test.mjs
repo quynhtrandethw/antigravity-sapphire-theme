@@ -77,7 +77,7 @@ test('adaptive palette engine extracts distinct hues from wallpapers and recolor
   const customPal = paletteMod.resolvePalette({ theme: { paletteMode: 'custom', customAccent: '#ff5599' } });
   const css = buildSapphireCss(readDefaultConfig(), '', customPal);
   assert.ok(css.includes(`--primary:${customPal.primary}!important`));
-  assert.ok(css.includes(`background:linear-gradient(125deg,${customPal.bgElevated}ff,${customPal.primary}f2)!important`));
+  assert.ok(css.includes(`background:linear-gradient(125deg,${customPal.bgElevated}ff,${customPal.primary}ff)!important`));
   assert.ok(buildCornerSvg(customPal).includes(encodeURIComponent(customPal.glow)));
   assert.ok(buildOrnamentSvg(customPal).includes(encodeURIComponent(customPal.primary)));
 });

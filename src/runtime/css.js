@@ -145,6 +145,39 @@
     );
   }
 
+  // Tet band ornaments for the home composer top toolbar: golden Hoa Mai branch + two hanging red lanterns (static, ASCII, tiny)
+  function buildTetBranchSvg() {
+    const mai = (cx, cy, r) =>
+      `%3Ccircle cx='${cx}' cy='${cy - r}' r='${r}' fill='%23fde047'/%3E` +
+      `%3Ccircle cx='${(cx + r * 0.95).toFixed(1)}' cy='${(cy - r * 0.3).toFixed(1)}' r='${r}' fill='%23fde047'/%3E` +
+      `%3Ccircle cx='${(cx + r * 0.6).toFixed(1)}' cy='${(cy + r * 0.85).toFixed(1)}' r='${r}' fill='%23facc15'/%3E` +
+      `%3Ccircle cx='${(cx - r * 0.6).toFixed(1)}' cy='${(cy + r * 0.85).toFixed(1)}' r='${r}' fill='%23facc15'/%3E` +
+      `%3Ccircle cx='${(cx - r * 0.95).toFixed(1)}' cy='${(cy - r * 0.3).toFixed(1)}' r='${r}' fill='%23fde047'/%3E` +
+      `%3Ccircle cx='${cx}' cy='${cy}' r='${(r * 0.5).toFixed(1)}' fill='%23f97316'/%3E`;
+    return (
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' fill='none'%3E` +
+      `%3Cpath d='M2 38C42 32 74 40 114 28S184 15 238 21' stroke='%23a16207' stroke-width='2.4' stroke-linecap='round'/%3E` +
+      `%3Cpath d='M60 35L67 21M120 27L131 11M172 19L180 31M210 18L218 8' stroke='%23a16207' stroke-width='1.6' stroke-linecap='round'/%3E` +
+      mai(67, 17, 4.2) + mai(131, 8, 4.6) + mai(180, 33, 3.8) + mai(218, 6, 3.4) + mai(28, 33, 3.2) +
+      `%3Ccircle cx='96' cy='30' r='2.2' fill='%23fbbf24'/%3E%3Ccircle cx='150' cy='19' r='2' fill='%23fbbf24'/%3E%3Ccircle cx='198' cy='23' r='2' fill='%23fde68a'/%3E%3C/svg%3E`
+    );
+  }
+
+  function buildTetLanternsSvg() {
+    const lantern = (x, y, s) =>
+      `%3Cpath d='M${x} 0V${y}' stroke='%23fbbf24' stroke-width='1.1'/%3E` +
+      `%3Crect x='${x - 3.5 * s}' y='${y}' width='${7 * s}' height='${2 * s}' rx='1' fill='%23fbbf24'/%3E` +
+      `%3Cellipse cx='${x}' cy='${y + 10 * s}' rx='${9 * s}' ry='${9 * s}' fill='%23dc2626' stroke='%23fbbf24' stroke-width='1.1'/%3E` +
+      `%3Cpath d='M${x} ${y + 1.5 * s}V${y + 18.5 * s}M${x - 4.5 * s} ${y + 2.6 * s}Q${x - 8.5 * s} ${y + 10 * s} ${x - 4.5 * s} ${y + 17.4 * s}M${x + 4.5 * s} ${y + 2.6 * s}Q${x + 8.5 * s} ${y + 10 * s} ${x + 4.5 * s} ${y + 17.4 * s}' stroke='%23fca5a5' stroke-width='.8' opacity='.75'/%3E` +
+      `%3Crect x='${x - 3.5 * s}' y='${y + 18 * s}' width='${7 * s}' height='${2 * s}' rx='1' fill='%23fbbf24'/%3E` +
+      `%3Cpath d='M${x} ${y + 20 * s}V${y + 25 * s}M${x - 1.6} ${y + 25 * s}H${x + 1.6}' stroke='%23fbbf24' stroke-width='1.1' stroke-linecap='round'/%3E` +
+      `%3Ccircle cx='${x}' cy='${y + 10 * s}' r='${2.2 * s}' fill='%23fde68a'/%3E`;
+    return (
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 58' fill='none'%3E` +
+      lantern(18, 6, 1.0) + lantern(52, 14, 0.82) + `%3C/svg%3E`
+    );
+  }
+
   function sanitizeCssUri(raw) {
     if (typeof raw !== 'string') return '';
     const s = raw.trim();
@@ -179,7 +212,11 @@
     const NH = ':not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"])';
     const CUST = '.agy-shell .flex-1.overflow-hidden.bg-background';
     const DLG = `${W} div[role="dialog"]`;
-    const FRAME_GRAD = `linear-gradient(135deg,${p.sparkle}c7,${p.glow}ad 36%,${p.secondary}ad 70%,${p.primary}b5)`;
+    const FRAME_GRAD = `linear-gradient(135deg,#fde68ad6,${p.secondary}b8 34%,#fb7185a8 62%,${p.primary}b8)`;
+    const TET_BAND_BG = `linear-gradient(100deg,#8a1530e0,${p.bgCard}e6 58%,#3a1408dd)`;
+    const tetBranchSvg = buildTetBranchSvg();
+    const tetLanternSvg = buildTetLanternsSvg();
+    const TB = `${R} .surface-composer>[data-ag-cs-top-toolbar="1"]`;
     const BUBBLE_BG = `linear-gradient(145deg,${p.bgCard}cc,${p.bgDeep}d9)`;
     const COMP_BG = `linear-gradient(145deg,${p.bgCard}94,${p.bgDeep}ad)`;
     const PILL_BTN = ':is(button,[role="button"],[data-testid="location-selector-trigger"],[data-testid="project-selector-trigger"],[data-testid="branch-pill-trigger"],[aria-label="Select Environment"])';
@@ -224,7 +261,7 @@
         `${W} :is(aside,[data-testid="sidebar-split"]>div:first-child)${NH}{background:linear-gradient(180deg,${p.bgSidebar}7d,${p.bgDeep}66)!important;backdrop-filter:none!important;border-right:0!important;box-shadow:none!important;}`,
         `${W} [data-testid="sidebar-split"]>div:nth-child(2):not([data-sash-handle]){opacity:0!important;width:0!important;min-width:0!important;border:0!important;background:transparent!important;pointer-events:none!important;}`,
         `${W} [data-testid="sidebar-split"]>div:first-child .bg-sidebar:not(.surface-opaque):not(.border-menu-border):not([style*="sticky"]):not(.sticky)${NH}{background:transparent!important;backdrop-filter:none!important;border-right:0!important;box-shadow:none!important;}`,
-        `${W} [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:linear-gradient(125deg,${p.bgElevated}ff,${p.primary}f2)!important;border:1px solid ${p.glow}7a!important;border-radius:9px!important;box-shadow:inset 0 1px 0 ${p.sparkle}6b,0 4px 12px #0000004d!important;backdrop-filter:none!important;}`,
+        `${W} [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{background:linear-gradient(125deg,${p.bgElevated}ff,${p.primary}ff)!important;border:1px solid ${p.glow}7a!important;border-radius:9px!important;box-shadow:inset 0 1px 0 ${p.sparkle}6b,0 4px 12px #0000004d!important;backdrop-filter:none!important;}`,
         `${W} :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]){transition:transform .2s cubic-bezier(.22,1,.36,1)!important;}`,
         `${W} :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]):hover{transform:scale(1.08)!important;}`,
         `html[data-ag-sapphire-sb-collapsed="1"] :is([data-testid="app-logo-menu-trigger"],[data-testid="app-icon-new-conversation-button"]) svg:not([data-ag-sapphire-brand="1"]){display:none!important;}`,
@@ -294,6 +331,14 @@
         `${R} .agy-shell .surface-composer:focus-within,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer:focus-within{box-shadow:0 6px 20px #0000008c,0 0 18px ${p.glow}5c!important;}`,
         `${R} .agy-shell .surface-composer::before,${R} .agy-shell .surface-composer::after{content:""!important;position:absolute!important;left:4px!important;width:16px!important;height:16px!important;background:url("${cornerSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.94!important;z-index:26!important;}`,
         `${R} .agy-shell .surface-composer::before{top:3px!important;}${R} .agy-shell .surface-composer::after{bottom:3px!important;transform:scaleY(-1)!important;}`,
+
+      // Compact Tet home composer: prism reserves 46px (inline !important) above the card for pets; pull the card up and paint the band as festive glass
+      `${TB}{padding:0 0 12px 0!important;background:${TET_BAND_BG}!important;border-radius:14.5px 14.5px 0 0!important;box-shadow:inset 0 1px 0 #fde68a55!important;}`,
+      `${TB}+.surface-composer-card{margin-top:-46px!important;z-index:13!important;}`,
+      `${TB}::before{content:""!important;position:absolute!important;left:276px!important;top:-1px!important;width:200px!important;height:37px!important;background:url("${tetBranchSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.96!important;}`,
+      `${TB}::after{content:""!important;position:absolute!important;left:488px!important;top:0!important;width:80px!important;height:64px!important;background:url("${tetLanternSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;transform-origin:50% 0!important;animation:ag-sp-sway 5.2s ease-in-out infinite alternate!important;}`,
+      '@keyframes ag-sp-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}',
+      '@media (prefers-reduced-motion:reduce){[data-ag-cs-top-toolbar="1"]::after{animation:none!important;}}',
         `${R} .agy-shell .surface-composer>.surface-composer-card,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer>.surface-composer-card{background:${COMP_BG}!important;border:1px solid ${p.glow}4f!important;border-radius:14.5px!important;box-shadow:inset 0 1px 0 ${p.sparkle}2e!important;backdrop-filter:none!important;}`
       );
     }
