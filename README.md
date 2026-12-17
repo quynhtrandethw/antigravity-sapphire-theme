@@ -6,7 +6,7 @@
 
 **Zero-Dependency 120 FPS Adaptive Glass UI, Wallpaper & Avatar Studio for Google Antigravity**
 
-[![Version](https://img.shields.io/badge/Version-1.8.1-2b7fff?style=flat-square)](./package.json)
+[![Version](https://img.shields.io/badge/Version-1.8.2-2b7fff?style=flat-square)](./package.json)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.41%2B-38bdf8?style=flat-square)](./README.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square)](./package.json)

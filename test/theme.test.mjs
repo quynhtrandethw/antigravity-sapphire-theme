@@ -506,7 +506,9 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(trig.children[0].getAttribute('data-brand'), 'gemini');
   const gemSvg = trig.children[0].children[0];
   assert.equal(gemSvg.tagName, 'SVG');
-  assert.equal(gemSvg.children[0].getAttribute('style').includes('clip-path:path('), true, 'Fallback Gemini glyph must use sharp single-clip mesh without 3-dot blur');
+  const gemClipStyle = gemSvg.children[0].getAttribute('style');
+  assert.equal(gemClipStyle.includes('clip-path:path('), true, 'Fallback Gemini glyph must keep path() clip fallback');
+  assert.equal(gemClipStyle.includes('clip-path:shape(') && gemClipStyle.includes('view-box'), true, 'Gemini glyph must use responsive shape(...) view-box clip to avoid small-icon cropping');
   assert.equal(gemSvg.children[0].children[1].getAttribute('style'), 'filter:blur(2.4px)', 'Gemini gradient lobes must blend smoothly with 2.4px blur');
   assert.equal(gemSvg.children[0].children.length, 2, 'Gemini glyph must omit washed-out white center circle');
   assert.equal(nativeGemRow.getAttribute('data-ag-has-glyph'), null, 'Rows with native 192px img must keep crisp official Gemini icon and never get replaced');
