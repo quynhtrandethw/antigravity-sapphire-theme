@@ -20,18 +20,14 @@ Usage:
   npm run customize -- [options]
 
 Options:
-  --theme <id>           Select one of the 12 curated Glastic themes
-  --pet-mode <mode>      Companion mode: dock (Chat Bar) | app (In-App) | desktop (Free Desktop)
-  --pets <on|off>        Enable or disable Claude & Gemini 4-Color companions
-  --claude-pet <on|off>  Toggle Claude companion
-  --gemini-pet <on|off>  Toggle Gemini 4-Color companion
+  --theme <id>           Select one of the 12 curated Spring / Tet Glastic themes
   --wallpaper <path>     Set custom background image (auto-syncs whole UI palette!)
   --avatar <path>        Set BOTH User & AI avatars from one image
   --user-avatar <path>   Set User avatar only
   --agent-avatar <path>  Set AI avatar only
   --palette <mode>       Color mode: auto | theme | sapphire | sakura | amber | emerald | violet | custom
   --accent <#rrggbb>     Set custom accent hex color (switches palette mode to custom)
-  --fps <60|120|144>     Set target frame rate (default: 120)
+  --fps <60|120|144>     Set target frame rate (default: 60)
   --opacity <0.05-0.95>  Set wallpaper opacity
   --dim <0-0.85>         Set wallpaper dim overlay
   --blur <0-24>          Set wallpaper blur in px
@@ -65,13 +61,12 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
       reset: true,
       themePreset: nextCfg.theme.preset,
       paletteMode: nextCfg.theme.paletteMode,
-      petMode: nextCfg.pets.mode,
       targetFps: nextCfg.targetFps,
       liveUpdated,
     };
   }
 
-  const patch = { theme: {}, wallpaper: {}, avatars: {}, pets: {} };
+  const patch = { theme: {}, wallpaper: {}, avatars: {} };
 
   if (opts.theme) {
     const theme = THEME_MAP[String(opts.theme).trim().toLowerCase()];
@@ -85,11 +80,6 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
     if (opts.opacity === undefined) patch.wallpaper.opacity = theme.defaultOpacity;
     if (opts.dim === undefined) patch.wallpaper.dimOverlay = theme.defaultDim;
   }
-
-  if (opts['pet-mode']) patch.pets.mode = String(opts['pet-mode']).trim().toLowerCase();
-  if (opts.pets !== undefined) patch.pets.enabled = !/^(?:off|false|0)$/i.test(String(opts.pets));
-  if (opts['claude-pet'] !== undefined) patch.pets.claude = !/^(?:off|false|0)$/i.test(String(opts['claude-pet']));
-  if (opts['gemini-pet'] !== undefined) patch.pets.gemini = !/^(?:off|false|0)$/i.test(String(opts['gemini-pet']));
 
   if (opts.wallpaper) {
     const copied = copyExternalWallpaper(opts.wallpaper, homeDir);
@@ -136,7 +126,6 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
     ok: true,
     themePreset: nextCfg.theme.preset,
     paletteMode: nextCfg.theme.paletteMode,
-    petMode: nextCfg.pets.mode,
     targetFps: nextCfg.targetFps,
     customWallpaper: Boolean(nextCfg.wallpaper.customPath),
     customUserAvatar: Boolean(nextCfg.avatars.userDataUri),

@@ -1,27 +1,21 @@
 {
-  "version": 1,
+  "version": 2,
   "enabled": true,
-  "targetFps": 120,
+  "targetFps": 60,
   "pollIntervalMs": 4000,
   "theme": {
     "preset": "sapphire-winter",
-    "paletteMode": "auto",
+    "paletteMode": "theme",
     "customAccent": "#2b7fff"
   },
   "wallpaper": {
     "enabled": true,
     "asset": "assets/wallpapers/shorekeeper-butterfly.jpg",
     "customPath": "",
-    "opacity": 0.85,
+    "opacity": 0.84,
     "blurPx": 0,
-    "dimOverlay": 0.08,
+    "dimOverlay": 0.14,
     "fit": "cover"
-  },
-  "pets": {
-    "enabled": true,
-    "mode": "dock",
-    "claude": true,
-    "gemini": true
   },
   "ui": {
     "glassShell": true,

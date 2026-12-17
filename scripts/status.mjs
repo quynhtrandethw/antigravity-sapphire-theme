@@ -4,7 +4,6 @@ import os from 'node:os';
 import { discoverCdpPort, isAntigravityTarget, listCdpPages } from '../src/cdp.mjs';
 import { getUserPaths, loadUserConfig } from '../src/config.mjs';
 import { isProcessAlive } from '../src/daemon.mjs';
-import { DesktopPetSupervisor } from '../src/desktop-pet.mjs';
 
 async function main() {
   const paths = getUserPaths(os.homedir());
@@ -21,7 +20,6 @@ async function main() {
   }
 
   const cfg = loadUserConfig(os.homedir());
-  const petSup = new DesktopPetSupervisor({ homeDir: os.homedir() });
   let cdpPort = null;
   let antigravityPages = 0;
   try {
@@ -37,8 +35,6 @@ async function main() {
         daemonPid,
         daemonAlive,
         themePreset: cfg.theme.preset,
-        petMode: cfg.pets.mode,
-        desktopPetsAlive: petSup.isRunning(),
         targetFps: cfg.targetFps,
         wallpaperEnabled: cfg.wallpaper.enabled,
         cdpPort,

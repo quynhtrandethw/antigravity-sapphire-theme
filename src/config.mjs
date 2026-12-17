@@ -34,7 +34,6 @@ const ALLOWED_PALETTES = new Set([
   'custom',
   ...THEME_CATALOG.map((t) => t.id),
 ]);
-const ALLOWED_PET_MODES = new Set(['dock', 'app', 'desktop']);
 const BLOCKED_PATH_SEGMENTS = new Set(['.ssh', '.aws', '.azure', '.kube', '.gnupg', '.gpg', '.docker', 'keychains']);
 const EXT_TO_MIME = Object.freeze({
   '.jpg': 'image/jpeg',
@@ -63,10 +62,6 @@ export function getUserPaths(homeDir = os.homedir()) {
     userMediaDir,
     configFile: path.join(geminiConfigDir, `${PLUGIN_NAME}.json`),
     pidFile: path.join(pluginDir, '.daemon.pid'),
-    petPidFile: path.join(pluginDir, '.desktop-pets.pid'),
-    petStateFile: path.join(geminiConfigDir, `${PLUGIN_NAME}-pets.json`),
-    petCmdFile: path.join(geminiConfigDir, `${PLUGIN_NAME}-pets.cmd`),
-    petBinFile: path.join(pluginDir, 'bin', 'DesktopPets.exe'),
   };
 }
 
@@ -106,7 +101,6 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
   const th = src.theme && typeof src.theme === 'object' ? src.theme : {};
   const wp = src.wallpaper && typeof src.wallpaper === 'object' ? src.wallpaper : {};
   const ui = src.ui && typeof src.ui === 'object' ? src.ui : {};
-  const pt = src.pets && typeof src.pets === 'object' ? src.pets : {};
   const av = src.avatars && typeof src.avatars === 'object' ? src.avatars : {};
   const fpsNum = Number(src.targetFps);
   const modeRaw = typeof th.paletteMode === 'string' ? th.paletteMode.trim().toLowerCase() : '';
@@ -116,13 +110,6 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
     : THEME_MAP[modeRaw]
       ? modeRaw
       : (base.theme?.preset || DEFAULT_THEME_ID);
-  const basePets = base.pets || { enabled: true, mode: 'dock', claude: true, gemini: true };
-  const petModeRaw = typeof pt.mode === 'string' ? pt.mode.trim().toLowerCase() : '';
-  const petsEnabled = pt.enabled !== undefined
-    ? pt.enabled !== false
-    : ui.mascots !== undefined
-      ? ui.mascots !== false
-      : basePets.enabled !== false;
 
   return {
     version: 2,
@@ -148,13 +135,7 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
       compactPills: ui.compactPills !== false,
       glassCards: ui.glassCards !== false,
       doubleBubble: ui.doubleBubble !== false,
-      mascots: petsEnabled,
-    },
-    pets: {
-      enabled: petsEnabled,
-      mode: ALLOWED_PET_MODES.has(petModeRaw) ? petModeRaw : (basePets.mode || 'dock'),
-      claude: pt.claude !== false,
-      gemini: pt.gemini !== false,
+      mascots: ui.mascots !== false,
     },
     avatars: {
       enabled: av.enabled !== false,
@@ -189,20 +170,12 @@ export function loadUserConfig(homeDir = os.homedir()) {
 export function saveUserConfig(patch, homeDir = os.homedir()) {
   const { configFile } = getUserPaths(homeDir);
   const current = loadUserConfig(homeDir);
-  const nextUi = { ...current.ui, ...(patch?.ui || {}) };
-  const nextPets = { ...(current.pets || { enabled: true, mode: 'dock', claude: true, gemini: true }), ...(patch?.pets || {}) };
-  if (patch?.pets?.enabled !== undefined && patch?.ui?.mascots === undefined) {
-    nextUi.mascots = patch.pets.enabled !== false;
-  } else if (patch?.ui?.mascots !== undefined && patch?.pets?.enabled === undefined) {
-    nextPets.enabled = patch.ui.mascots !== false;
-  }
   const merged = {
     ...current,
     ...(patch && typeof patch === 'object' ? patch : {}),
     theme: { ...current.theme, ...(patch?.theme || {}) },
     wallpaper: { ...current.wallpaper, ...(patch?.wallpaper || {}) },
-    ui: nextUi,
-    pets: nextPets,
+    ui: { ...current.ui, ...(patch?.ui || {}) },
     avatars: { ...current.avatars, ...(patch?.avatars || {}) },
   };
   const next = normalizeConfig(merged);

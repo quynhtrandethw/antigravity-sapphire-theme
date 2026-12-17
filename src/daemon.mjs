@@ -14,7 +14,6 @@ import {
   saveUploadedWallpaper,
   saveUserConfig,
 } from './config.mjs';
-import { DesktopPetSupervisor } from './desktop-pet.mjs';
 import { buildClientBundle, buildTeardownScript } from './runtime/bundle.mjs';
 
 const RPC_BINDING = '__agSapphireRpc';
@@ -48,11 +47,6 @@ export class SapphireDaemon {
     this.timer = null;
     this.stopping = false;
     this.cfg = loadUserConfig(this.homeDir);
-    this.petSupervisor = new DesktopPetSupervisor({
-      homeDir: this.homeDir,
-      rootDir: this.rootDir,
-      watchProcess: options.watchProcess || 'Antigravity',
-    });
   }
 
   _writePidLock() {
@@ -92,7 +86,6 @@ export class SapphireDaemon {
         this.cfg = saveUserConfig(payload || {}, this.homeDir);
         const wp = resolveWallpaperData(this.cfg, this.rootDir);
         resp = { ok: true, config: this.cfg, wallpaperDataUri: wp.ok ? wp.dataUri : '' };
-        this.petSupervisor.sync(this.cfg, this.sessions.size > 0);
         await this._broadcastState(client);
       } else if (action === 'select-theme') {
         const themeId = String(payload?.themeId || '').trim().toLowerCase();
@@ -116,12 +109,8 @@ export class SapphireDaemon {
           );
           const wp = resolveWallpaperData(this.cfg, this.rootDir);
           resp = { ok: true, config: this.cfg, wallpaperDataUri: wp.ok ? wp.dataUri : '' };
-          this.petSupervisor.sync(this.cfg, this.sessions.size > 0);
           await this._broadcastState(client);
         }
-      } else if (action === 'pet-activity') {
-        this.petSupervisor.setActivity(String(payload?.activity || 'idle'), this.cfg);
-        resp = { ok: true };
       } else if (action === 'upload-wallpaper') {
         const saved = saveUploadedWallpaper(payload?.dataUri || '', this.homeDir);
         if (!saved.ok) {
@@ -133,14 +122,12 @@ export class SapphireDaemon {
           );
           const wp = resolveWallpaperData(this.cfg, this.rootDir);
           resp = { ok: true, config: this.cfg, wallpaperDataUri: wp.ok ? wp.dataUri : '' };
-          this.petSupervisor.sync(this.cfg, this.sessions.size > 0);
           await this._broadcastState(client);
         }
       } else if (action === 'reset-wallpaper') {
         this.cfg = saveUserConfig({ wallpaper: { enabled: true, customPath: '' }, theme: { paletteMode: 'theme' } }, this.homeDir);
         const wp = resolveWallpaperData(this.cfg, this.rootDir);
         resp = { ok: true, config: this.cfg, wallpaperDataUri: wp.ok ? wp.dataUri : '' };
-        this.petSupervisor.sync(this.cfg, this.sessions.size > 0);
         await this._broadcastState(client);
       } else if (action === 'ping') {
         resp = { ok: true, pid: process.pid, fps: this.cfg.targetFps };
@@ -201,16 +188,7 @@ export class SapphireDaemon {
   async pollOnce() {
     if (this.stopping) return;
     try {
-      const cmd = this.petSupervisor.consumeCommand();
-      if (cmd === 'dock' || cmd === 'app') {
-        this.cfg = saveUserConfig({ pets: { enabled: true, mode: cmd } }, this.homeDir);
-        await this._broadcastState();
-      } else if (cmd === 'off') {
-        this.cfg = saveUserConfig({ pets: { enabled: false } }, this.homeDir);
-        await this._broadcastState();
-      } else {
-        this.cfg = loadUserConfig(this.homeDir);
-      }
+      this.cfg = loadUserConfig(this.homeDir);
       const port = discoverCdpPort(this.overridePort);
       const pages = await listCdpPages(port, 2500);
       const targets = pages.filter(isAntigravityTarget);
@@ -219,7 +197,6 @@ export class SapphireDaemon {
           await this._attachTarget(page);
         }
       }
-      this.petSupervisor.sync(this.cfg, this.sessions.size > 0 || targets.length > 0);
     } catch {}
   }
 
@@ -228,14 +205,12 @@ export class SapphireDaemon {
     await this.pollOnce();
     const interval = Math.max(1500, Number(this.cfg.pollIntervalMs) || 4000);
     this.timer = setInterval(() => { void this.pollOnce(); }, interval);
-    this.timer.unref?.();
   }
 
   async stop({ teardownDom = false } = {}) {
     if (this.stopping) return;
     this.stopping = true;
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
-    this.petSupervisor.stop(this.cfg);
     const teardown = teardownDom ? buildTeardownScript() : '';
     for (const client of this.sessions.values()) {
       if (teardown && client.isOpen) {
