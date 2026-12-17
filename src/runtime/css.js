@@ -212,8 +212,7 @@
     const NH = ':not([data-has-browser-hole="true"]):not([data-has-drawer-browser-hole="true"])';
     const CUST = '.agy-shell .flex-1.overflow-hidden.bg-background';
     const DLG = `${W} div[role="dialog"]`;
-    const FRAME_GRAD = `linear-gradient(135deg,#fde68ad6,${p.secondary}b8 34%,#fb7185a8 62%,${p.primary}b8)`;
-    const TET_BAND_BG = `linear-gradient(100deg,#8a1530e0,${p.bgCard}e6 58%,#3a1408dd)`;
+    const FRAME_GRAD = `linear-gradient(135deg,#fde68ac8,${p.secondary}a0 34%,#fb718560 60%,${p.primary}c0)`;
     const tetBranchSvg = buildTetBranchSvg();
     const tetLanternSvg = buildTetLanternsSvg();
     const TB = `${R} .surface-composer>[data-ag-cs-top-toolbar="1"]`;
@@ -332,11 +331,13 @@
         `${R} .agy-shell .surface-composer::before,${R} .agy-shell .surface-composer::after{content:""!important;position:absolute!important;left:4px!important;width:16px!important;height:16px!important;background:url("${cornerSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.94!important;z-index:26!important;}`,
         `${R} .agy-shell .surface-composer::before{top:3px!important;}${R} .agy-shell .surface-composer::after{bottom:3px!important;transform:scaleY(-1)!important;}`,
 
-      // Compact Tet home composer: prism reserves 46px (inline !important) above the card for pets; pull the card up and paint the band as festive glass
-      `${TB}{padding:0 0 12px 0!important;background:${TET_BAND_BG}!important;border-radius:14.5px 14.5px 0 0!important;box-shadow:inset 0 1px 0 #fde68a55!important;}`,
-      `${TB}+.surface-composer-card{margin-top:-46px!important;z-index:13!important;}`,
-      `${TB}::before{content:""!important;position:absolute!important;left:276px!important;top:-1px!important;width:200px!important;height:37px!important;background:url("${tetBranchSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.96!important;}`,
-      `${TB}::after{content:""!important;position:absolute!important;left:488px!important;top:0!important;width:80px!important;height:64px!important;background:url("${tetLanternSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;transform-origin:50% 0!important;animation:ag-sp-sway 5.2s ease-in-out infinite alternate!important;}`,
+      // Compact Tet home composer: obsidian-prism reserves 46px (inline !important margin) above the card for pets.
+      // Lift the pill row out of the frame so the frame is only the card; pills float on the wallpaper like a clean glass toolbar.
+      `${TB}{position:absolute!important;left:0!important;right:0!important;bottom:calc(100% + 6px)!important;padding:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important;}`,
+      `html[data-ag-cs-has-crab="1"]:root .surface-composer>[data-ag-cs-top-toolbar="1"]{bottom:calc(100% - 40px)!important;}`,
+      `${TB} :is(button,[role="button"],a){pointer-events:auto!important;}`,
+      `${TB}::before{content:""!important;position:absolute!important;left:276px!important;top:-1px!important;width:190px!important;height:35px!important;background:url("${tetBranchSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.96!important;}`,
+      `${TB}::after{content:""!important;position:absolute!important;left:488px!important;top:-2px!important;width:52px!important;height:42px!important;background:url("${tetLanternSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;transform-origin:50% 0!important;animation:ag-sp-sway 5.2s ease-in-out infinite alternate!important;}`,
       '@keyframes ag-sp-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}',
       '@media (prefers-reduced-motion:reduce){[data-ag-cs-top-toolbar="1"]::after{animation:none!important;}}',
         `${R} .agy-shell .surface-composer>.surface-composer-card,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer>.surface-composer-card{background:${COMP_BG}!important;border:1px solid ${p.glow}4f!important;border-radius:14.5px!important;box-shadow:inset 0 1px 0 ${p.sparkle}2e!important;backdrop-filter:none!important;}`
