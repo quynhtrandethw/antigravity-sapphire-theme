@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CdpClient, discoverCdpPort, isAntigravityTarget, listCdpPages } from '../src/cdp.mjs';
 import { getUserPaths } from '../src/config.mjs';
+import { DesktopPetSupervisor } from '../src/desktop-pet.mjs';
 import { buildTeardownScript } from '../src/runtime/bundle.mjs';
 import { stopExistingDaemon } from './install.mjs';
 
@@ -15,6 +16,7 @@ export async function uninstallTheme(options = {}) {
   const paths = getUserPaths(homeDir);
 
   const stoppedPid = stopExistingDaemon(paths.pidFile);
+  new DesktopPetSupervisor({ homeDir }).stop();
 
   let cleanedPages = 0;
   if (!skipLiveTeardown) {

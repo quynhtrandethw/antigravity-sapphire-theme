@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { CdpClient, discoverCdpPort, isAntigravityTarget, listCdpPages } from '../src/cdp.mjs';
 import {
   REPO_ROOT,
+  THEME_MAP,
   copyExternalWallpaper,
   loadSafeImageAsDataUri,
   readDefaultConfig,
@@ -19,11 +20,16 @@ Usage:
   npm run customize -- [options]
 
 Options:
+  --theme <id>           Select one of the 12 curated Glastic themes
+  --pet-mode <mode>      Companion mode: dock (Chat Bar) | app (In-App) | desktop (Free Desktop)
+  --pets <on|off>        Enable or disable Claude & Gemini 4-Color companions
+  --claude-pet <on|off>  Toggle Claude companion
+  --gemini-pet <on|off>  Toggle Gemini 4-Color companion
   --wallpaper <path>     Set custom background image (auto-syncs whole UI palette!)
   --avatar <path>        Set BOTH User & AI avatars from one image
   --user-avatar <path>   Set User avatar only
   --agent-avatar <path>  Set AI avatar only
-  --palette <mode>       Color mode: auto | sapphire | sakura | amber | emerald | violet | custom
+  --palette <mode>       Color mode: auto | theme | sapphire | sakura | amber | emerald | violet | custom
   --accent <#rrggbb>     Set custom accent hex color (switches palette mode to custom)
   --fps <60|120|144>     Set target frame rate (default: 120)
   --opacity <0.05-0.95>  Set wallpaper opacity
@@ -54,10 +60,36 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
   if (opts.reset) {
     const nextCfg = saveUserConfig(readDefaultConfig(), homeDir);
     const liveUpdated = opts.noLive ? 0 : await pushLiveState(nextCfg, rootDir);
-    return { ok: true, reset: true, targetFps: nextCfg.targetFps, paletteMode: nextCfg.theme.paletteMode, liveUpdated };
+    return {
+      ok: true,
+      reset: true,
+      themePreset: nextCfg.theme.preset,
+      paletteMode: nextCfg.theme.paletteMode,
+      petMode: nextCfg.pets.mode,
+      targetFps: nextCfg.targetFps,
+      liveUpdated,
+    };
   }
 
-  const patch = { theme: {}, wallpaper: {}, avatars: {} };
+  const patch = { theme: {}, wallpaper: {}, avatars: {}, pets: {} };
+
+  if (opts.theme) {
+    const theme = THEME_MAP[String(opts.theme).trim().toLowerCase()];
+    if (!theme) throw new Error(`Unknown theme preset: ${opts.theme}`);
+    patch.enabled = true;
+    patch.theme.preset = theme.id;
+    patch.theme.paletteMode = 'theme';
+    patch.wallpaper.enabled = true;
+    patch.wallpaper.asset = theme.asset;
+    patch.wallpaper.customPath = '';
+    if (opts.opacity === undefined) patch.wallpaper.opacity = theme.defaultOpacity;
+    if (opts.dim === undefined) patch.wallpaper.dimOverlay = theme.defaultDim;
+  }
+
+  if (opts['pet-mode']) patch.pets.mode = String(opts['pet-mode']).trim().toLowerCase();
+  if (opts.pets !== undefined) patch.pets.enabled = !/^(?:off|false|0)$/i.test(String(opts.pets));
+  if (opts['claude-pet'] !== undefined) patch.pets.claude = !/^(?:off|false|0)$/i.test(String(opts['claude-pet']));
+  if (opts['gemini-pet'] !== undefined) patch.pets.gemini = !/^(?:off|false|0)$/i.test(String(opts['gemini-pet']));
 
   if (opts.wallpaper) {
     const copied = copyExternalWallpaper(opts.wallpaper, homeDir);
@@ -102,7 +134,9 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
   const liveUpdated = opts.noLive ? 0 : await pushLiveState(nextCfg, rootDir);
   return {
     ok: true,
+    themePreset: nextCfg.theme.preset,
     paletteMode: nextCfg.theme.paletteMode,
+    petMode: nextCfg.pets.mode,
     targetFps: nextCfg.targetFps,
     customWallpaper: Boolean(nextCfg.wallpaper.customPath),
     customUserAvatar: Boolean(nextCfg.avatars.userDataUri),

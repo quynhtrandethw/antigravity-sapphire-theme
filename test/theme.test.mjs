@@ -1,16 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import {
   REPO_ROOT,
+  THEME_CATALOG,
   loadSafeImageAsDataUri,
+  loadThemeThumbnails,
   normalizeConfig,
   readDefaultConfig,
   saveUploadedWallpaper,
 } from '../src/config.mjs';
+import { findCscExe } from '../src/desktop-pet.mjs';
 import { buildClientBundle, buildTeardownScript } from '../src/runtime/bundle.mjs';
 import { installTheme } from '../scripts/install.mjs';
 import { uninstallTheme } from '../scripts/uninstall.mjs';
@@ -358,8 +362,9 @@ test('Antigravity 2.37+ Settings Studio mounts inside exact Appearance p-6 conta
   await new Promise((r) => setTimeout(r, 140));
 
   assert.equal(findById(accountP6, 'ag-sapphire-settings-card'), null);
-  assert.ok(findById(appearanceP6, 'ag-sapphire-settings-card'), 'Studio card must mount inside exact Appearance p-6');
+  assert.ok(doc.getElementById('ag-sapphire-settings-card'));
   assert.equal(appearanceP6.children.some((c) => c.id === 'ag-sapphire-settings-card'), true);
+  assert.equal(findById(appearanceP6, 'ag-sapphire-settings-card').querySelectorAll('section, div').length >= 12, true, 'Studio card should include theme gallery & companion rows');
 
   vm.runInNewContext(buildTeardownScript(), sandbox);
   assert.equal(findById(appearanceP6, 'ag-sapphire-settings-card'), null);
@@ -631,12 +636,26 @@ test('install, customize CLI, and uninstall work end-to-end in isolated temp hom
     assert.equal(removed.ok, true);
     assert.equal(removed.removedPluginDir, true);
     assert.equal(removed.removedConfig, true);
+
+    // Verify --theme and --pet-mode CLI presets
+    const themed = await applyCustomization(
+      parseCustomizeArgs(['--theme', 'thunder-flash', '--pet-mode', 'app', '--no-live']),
+      { homeDir: tmpHome }
+    );
+    assert.equal(themed.ok, true);
+    assert.equal(themed.themePreset, 'thunder-flash');
+    assert.equal(themed.paletteMode, 'theme');
+    assert.equal(themed.petMode, 'app');
+
+    const reset2 = await applyCustomization({ reset: true, noLive: true }, { homeDir: tmpHome });
+    assert.equal(reset2.themePreset, 'sapphire-winter');
+    assert.equal(reset2.petMode, 'dock');
   } finally {
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });
 
-test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and reacts cleanly to clicks', () => {
+test('interactive mascot renderer draws Claude & Gemini 4-color pets, typing keyboards, and 3 modes cleanly', () => {
   const mascotMod = loadBrowserModule('src/runtime/mascots.js', '__agSapphireMascots');
   const fills = [];
   const fakeCtx = {
@@ -647,11 +666,12 @@ test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and
     beginPath() {},
     arc() {},
     fill() {},
-    fillRect(_x, _y, _w, _h) { fills.push(this.fillStyle); },
+    fillRect(_x, _y, _w, _h) { fills.push(String(this.fillStyle).toLowerCase()); },
   };
   let clickCb = null;
   let rafCb = null;
   let snowCanvas = null;
+  const roamNodes = [];
   const composer = {
     appendChild(el) { composer.child = el; el.parentElement = composer; },
     remove() {},
@@ -659,30 +679,42 @@ test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and
   const mkCanvasNode = () => ({
     width: 0,
     height: 0,
+    className: '',
     style: {},
     isConnected: true,
     setAttribute() {},
+    removeAttribute() {},
+    addEventListener() {},
+    removeEventListener() {},
     getContext() { return fakeCtx; },
     remove() { this.isConnected = false; },
   });
-  const hostNode = {
+  const mkHostNode = () => ({
     className: '',
     parentElement: null,
     isConnected: true,
+    style: {},
     setAttribute() {},
     appendChild() {},
     addEventListener(ev, fn) { if (ev === 'click') clickCb = fn; },
     removeEventListener(ev) { if (ev === 'click') clickCb = null; },
     remove() { this.isConnected = false; },
-  };
+  });
   const fakeDoc = {
     hidden: false,
-    body: { getAttribute: () => null, appendChild(el) { if (el.id === 'ag-sapphire-noel-snow') snowCanvas = el; } },
+    body: {
+      getAttribute: () => null,
+      appendChild(el) {
+        if (el.id === 'ag-sapphire-noel-snow') snowCanvas = el;
+        else if (String(el.className || '').includes('ag-sapphire-mascot-roam')) roamNodes.push(el);
+      },
+    },
     documentElement: { getAttribute: () => null, clientWidth: 1280, clientHeight: 800 },
     hasFocus: () => true,
     getElementById: () => null,
     querySelector: (sel) => (sel.includes('surface-composer') ? composer : null),
-    createElement: (tag) => (tag === 'canvas' ? mkCanvasNode() : hostNode),
+    querySelectorAll: () => [],
+    createElement: (tag) => (tag === 'canvas' ? mkCanvasNode() : mkHostNode()),
   };
   const fakeWin = {
     innerWidth: 1280,
@@ -699,14 +731,75 @@ test('interactive mascot renderer draws rosy-cheek sprites, floating hearts, and
   assert.equal(typeof clickCb, 'function', 'Clicking mascots should be interactive');
   clickCb();
   if (typeof rafCb === 'function') rafCb(16);
-  assert.equal(fills.includes('#fda4af'), true, 'Crab blush / floating heart color should render');
-  assert.equal(fills.includes('#f9a8d4'), true, 'Cat pink blush color should render');
+  assert.equal(fills.includes('#fda4af'), true, 'Claude blush / floating heart color should render');
+  assert.equal(fills.includes('#f9a8d4'), true, 'Gemini blush color should render');
+  assert.equal(fills.includes('#d97757'), true, 'Claude terracotta color should render');
+  for (const hex of ['#4285f4', '#ea4335', '#fbbc04', '#34a853']) {
+    assert.equal(fills.includes(hex), true, `Gemini 4-color pet must render ${hex}`);
+  }
+
+  // Working activity triggers mini mechanical keyboard drawing
+  fills.length = 0;
+  ctrl.setActivity('working');
+  if (typeof rafCb === 'function') rafCb(48);
+  assert.equal(fills.includes('#1e293b') && fills.includes('#475569'), true, 'Working activity must draw mini typing keyboards');
+
+  // Switch across app roam and desktop modes cleanly
+  ctrl.setConfig({ mode: 'app', claude: true, gemini: true });
+  assert.equal(ctrl.getState().mountedMode, 'app');
+  assert.equal(roamNodes.length, 2, 'App roam mode must create 2 independent pet canvases');
+  ctrl.setConfig({ mode: 'desktop' });
+  assert.equal(ctrl.getState().mountedMode, 'none', 'Desktop mode must clear in-app pets to avoid duplicates');
+
   ctrl.destroy();
   assert.equal(clickCb, null, 'Click listener must clean up on destroy');
 });
 
+test('all 12 curated themes have valid assets, thumbnails, distinct palettes, and theme-specific ornaments', () => {
+  assert.equal(THEME_CATALOG.length, 12, 'Must ship exact 12 themes (Sapphire Winter + 11 new custom themes)');
+  const thumbs = loadThemeThumbnails(REPO_ROOT);
+  const seenPalettes = new Set();
+  const seenOrnaments = new Set();
+
+  for (const t of THEME_CATALOG) {
+    const wp = loadSafeImageAsDataUri(t.asset, REPO_ROOT);
+    assert.equal(wp.ok, true, `Wallpaper missing or invalid for ${t.id}: ${t.asset}`);
+    assert.ok(thumbs[t.id] && thumbs[t.id].startsWith('data:image/jpeg;base64,'), `Thumbnail missing for ${t.id}`);
+    seenPalettes.add(`${t.palette.bgDeep}|${t.palette.primary}|${t.palette.glow}`);
+    seenOrnaments.add(t.ornamentKind);
+
+    const css = buildSapphireCss(normalizeConfig({ theme: { preset: t.id, paletteMode: 'theme' } }), '', t.palette, t);
+    assert.equal(css.includes(':has('), false, `${t.id} CSS must not use :has()`);
+    assert.equal(/backdrop-filter:\s*blur/i.test(css), false, `${t.id} CSS must not use backdrop-filter blur`);
+    assert.equal(/[^\x00-\x7F]/.test(css), false, `${t.id} CSS must remain pure ASCII`);
+    assert.ok(css.includes(`--primary:${t.palette.primary}!important`), `${t.id} CSS must apply primary accent`);
+  }
+
+  assert.equal(seenPalettes.size, 12, 'All 12 themes must have unique color palettes');
+  assert.equal(seenOrnaments.size, 12, 'All 12 themes must have distinct SVG ornaments');
+});
+
+test('native Windows DesktopPets.cs compiles with csc.exe and passes --self-check', () => {
+  const csc = findCscExe();
+  if (process.platform !== 'win32' || !csc) return;
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-pets-cs-'));
+  try {
+    const outExe = path.join(tmpDir, 'DesktopPets.exe');
+    const srcCs = path.join(REPO_ROOT, 'src', 'native', 'DesktopPets.cs');
+    execFileSync(
+      csc,
+      ['/nologo', '/target:winexe', '/optimize+', '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', `/out:${outExe}`, srcCs],
+      { encoding: 'utf8', windowsHide: true }
+    );
+    const out = execFileSync(outExe, ['--self-check'], { encoding: 'utf8', windowsHide: true }).trim();
+    assert.equal(out, 'OK');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('privacy guard: zero personal machine paths or personal emails in repo', () => {
-  const textFiles = walkFiles(REPO_ROOT).filter((f) => /\.(?:m?js|cjs|json|md|svg|txt)$/.test(f) && !f.endsWith('theme.test.mjs'));
+  const textFiles = walkFiles(REPO_ROOT).filter((f) => /\.(?:m?js|cjs|json|md|svg|txt|cs)$/.test(f) && !f.endsWith('theme.test.mjs'));
   const forbidden = /(?:C:\\Users\\|C:\/Users\/|\/Users\/[a-z0-9_-]+\/|@[a-z0-9.-]+\.(?:gmail|outlook|yahoo)\.)/i;
   for (const file of textFiles) {
     const content = fs.readFileSync(file, 'utf8');

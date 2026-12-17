@@ -79,13 +79,15 @@
     const doc = boot.document || win?.document || (typeof document !== 'undefined' ? document : null);
     if (!win || !doc) return null;
 
+    const themesMod = boot.themesMod || win.__agSapphireThemes || G?.__agSapphireThemes;
     const paletteMod = boot.paletteMod || win.__agSapphirePalette || G?.__agSapphirePalette;
     const cssMod = boot.cssMod || win.__agSapphireCss || G?.__agSapphireCss;
     const mascotMod = boot.mascotMod || win.__agSapphireMascots || G?.__agSapphireMascots;
     const defaultAvatarUri = String(boot.defaultAvatarUri || '');
+    const themeThumbs = boot.themeThumbs && typeof boot.themeThumbs === 'object' ? boot.themeThumbs : {};
     const rpc = createRpcBridge(win);
 
-    let cfg = boot.config || { enabled: true, targetFps: 120, theme: { paletteMode: 'auto' }, wallpaper: { enabled: true }, ui: {}, avatars: {} };
+    let cfg = boot.config || { enabled: true, targetFps: 120, theme: { preset: 'sapphire-winter', paletteMode: 'auto' }, wallpaper: { enabled: true }, pets: { enabled: true, mode: 'dock', claude: true, gemini: true }, ui: {}, avatars: {} };
     let wallpaperUri = String(boot.wallpaperDataUri || '');
     let extractedPalette = null;
     let extractedForUri = '';
@@ -99,18 +101,39 @@
     let lastClipActive = false;
     let ac = null;
     let mutTimer = 0;
+    let activityTimer = 0;
+    let lastTypeAt = 0;
+    let wasStreaming = false;
+    let celebrateUntil = 0;
+    let demoWorkUntil = 0;
+    let lastSentActivity = 'idle';
     let refreshCardUi = null;
 
-    const mascots = mascotMod?.createMascotController
-      ? mascotMod.createMascotController(doc, win, () => cfg.targetFps || 120)
-      : null;
+    function getActiveTheme() {
+      return themesMod?.getThemeById ? themesMod.getThemeById(cfg.theme?.preset) : null;
+    }
 
     function getActivePalette() {
       if (paletteMod?.resolvePalette) {
-        return paletteMod.resolvePalette(cfg, extractedPalette);
+        return paletteMod.resolvePalette(cfg, extractedPalette, themesMod);
       }
       return cssMod?.FALLBACK_PALETTE || null;
     }
+
+    const mascots = mascotMod?.createMascotController
+      ? mascotMod.createMascotController(doc, win, () => {
+          const activeTheme = getActiveTheme();
+          return {
+            targetFps: cfg.targetFps || 120,
+            mode: cfg.pets?.mode || 'dock',
+            claude: cfg.pets?.claude !== false,
+            gemini: cfg.pets?.gemini !== false,
+            weather: activeTheme?.weather || 'snow',
+            petHat: activeTheme?.petHat || 'santa',
+            palette: getActivePalette(),
+          };
+        })
+      : null;
 
     function syncTitleBar() {
       try {
@@ -267,7 +290,7 @@
     function syncStyleDom() {
       const head = doc.head || doc.documentElement;
       if (!head || !cssMod?.buildSapphireCss) return;
-      const cssText = cssMod.buildSapphireCss(cfg, defaultAvatarUri, getActivePalette());
+      const cssText = cssMod.buildSapphireCss(cfg, defaultAvatarUri, getActivePalette(), getActiveTheme());
       let styleEl = doc.getElementById?.(STYLE_ID) || null;
       if (!cssText) {
         styleEl?.remove?.();
@@ -384,7 +407,12 @@
         return;
       }
       const btn = doc.querySelector?.(APP_BTN_SEL);
-      if (!btn || btn.querySelector?.('svg[data-ag-sapphire-brand="1"]')) return;
+      if (!btn) return;
+      if (btn.querySelector?.('svg[data-ag-brand-custom="1"]')) {
+        for (const dup of btn.querySelectorAll?.('svg[data-ag-sapphire-brand="1"]') || []) dup.remove?.();
+        return;
+      }
+      if (btn.querySelector?.('svg[data-ag-sapphire-brand="1"]')) return;
       const origSvg = btn.querySelector?.('svg');
       if (origSvg) {
         if (origSvg.getAttribute?.('data-ag-sapphire-brand') === '1') return;
@@ -428,6 +456,7 @@
     }
 
     function hasNativeIconImg(host) {
+      if (host?.querySelector?.('.ag-cs-model-glyph')) return true;
       const im = host?.querySelector?.('img[data-testid="model-selector-icon"][src], img[data-icon][src]');
       return Boolean(im && /^(?:https?:|data:|file:|blob:|\/)/i.test(String(im.getAttribute?.('src') || '')));
     }
@@ -477,8 +506,59 @@
 
     function syncMascots() {
       if (!mascots) return;
-      if (cfg.enabled && cfg.ui?.mascots !== false) mascots.mount();
-      else mascots.unmount();
+      const activeTheme = getActiveTheme();
+      const petsEnabled = cfg.pets?.enabled !== false && cfg.ui?.mascots !== false;
+      if (cfg.enabled && petsEnabled) {
+        mascots.setConfig?.({
+          targetFps: cfg.targetFps || 120,
+          mode: cfg.pets?.mode || 'dock',
+          claude: cfg.pets?.claude !== false,
+          gemini: cfg.pets?.gemini !== false,
+          weather: activeTheme?.weather || 'snow',
+          petHat: activeTheme?.petHat || 'santa',
+          palette: getActivePalette(),
+        });
+        mascots.mount();
+      } else {
+        mascots.unmount();
+      }
+    }
+
+    function pollLiveActivity() {
+      if (destroyed || !cfg.enabled || doc.hidden) return;
+      const now = Date.now();
+      let streaming = false;
+      try {
+        streaming = Boolean(
+          doc.querySelector?.('[data-streaming="true"],[data-testid*="stop" i],[aria-label*="Stop generating" i]')
+        );
+      } catch {}
+      if (wasStreaming && !streaming) celebrateUntil = now + 3000;
+      wasStreaming = streaming;
+
+      const typingRecent = now - lastTypeAt < 2400;
+      const nextAct =
+        now < demoWorkUntil || streaming || typingRecent
+          ? 'working'
+          : now < celebrateUntil
+            ? 'celebrate'
+            : 'idle';
+
+      mascots?.setActivity?.(nextAct);
+      if (cfg.pets?.mode === 'desktop' && nextAct !== lastSentActivity) {
+        lastSentActivity = nextAct;
+        void rpc.call('pet-activity', { activity: nextAct }, 3000);
+      }
+    }
+
+    function disablePrismLegacyGlass() {
+      try {
+        if (!cfg.enabled) return;
+        const legacy = win.__agPrismGlassTheme || G?.__agPrismGlassTheme;
+        if (legacy?.getState?.()?.enabled && typeof legacy.setConfig === 'function') {
+          legacy.setConfig({ enabled: false });
+        }
+      } catch {}
     }
 
     function compressAvatarFile(file, onDone) {
@@ -522,12 +602,17 @@
     }
 
     function pushPatch(patch) {
+      const nextUi = { ...(cfg.ui || {}), ...(patch.ui || {}) };
+      const nextPets = { ...(cfg.pets || { enabled: true, mode: 'dock', claude: true, gemini: true }), ...(patch.pets || {}) };
+      if (patch?.pets?.enabled !== undefined && patch?.ui?.mascots === undefined) nextUi.mascots = patch.pets.enabled !== false;
+      else if (patch?.ui?.mascots !== undefined && patch?.pets?.enabled === undefined) nextPets.enabled = patch.ui.mascots !== false;
       cfg = {
         ...cfg,
         ...patch,
         theme: { ...(cfg.theme || {}), ...(patch.theme || {}) },
         wallpaper: { ...(cfg.wallpaper || {}), ...(patch.wallpaper || {}) },
-        ui: { ...(cfg.ui || {}), ...(patch.ui || {}) },
+        ui: nextUi,
+        pets: nextPets,
         avatars: { ...(cfg.avatars || {}), ...(patch.avatars || {}) },
       };
       syncAll();
@@ -575,7 +660,90 @@
       header.appendChild(masterBtn);
       card.appendChild(header);
 
-      // 2. Background Upload & Live Sliders
+      // 1b. 12 Handcrafted Glastic Theme Gallery
+      const themeHdr = mk('div', 'ag-sp-row');
+      themeHdr.appendChild(mk('span', 'ag-sp-section-lbl', '12 Glastic Themes (Click to Switch)'));
+      const activeThemeBadge = mk('span', 'ag-sp-badge', getActiveTheme()?.name || 'Sapphire Winter');
+      themeHdr.appendChild(activeThemeBadge);
+      card.appendChild(themeHdr);
+
+      const themeGrid = mk('div', 'ag-sp-theme-grid');
+      const catalog = Array.isArray(themesMod?.THEME_CATALOG) ? themesMod.THEME_CATALOG : [];
+      const themeCards = catalog.map((t) => {
+        const tc = mk('button', 'ag-sp-theme-card');
+        tc.type = 'button';
+        tc.title = `${t.name} - ${t.tagline}`;
+        const thumbUri = themeThumbs[t.id];
+        if (thumbUri) tc.style.backgroundImage = `url("${thumbUri}")`;
+        else tc.style.background = `linear-gradient(135deg,${t.palette.bgElevated},${t.palette.primary})`;
+        const meta = mk('div', 'ag-sp-theme-meta');
+        meta.appendChild(mk('span', 'ag-sp-theme-name', t.name));
+        const dots = mk('div', 'ag-sp-theme-dots');
+        for (const hex of [t.palette.primary, t.palette.glow, t.palette.secondary]) {
+          const d = mk('span', 'ag-sp-theme-dot');
+          d.style.background = hex;
+          dots.appendChild(d);
+        }
+        meta.appendChild(dots);
+        tc.appendChild(meta);
+        tc.addEventListener('click', async () => {
+          statusText.textContent = `Applying ${t.name}...`;
+          const res = await rpc.call('select-theme', { themeId: t.id }, 10000);
+          if (res?.ok && res.config) {
+            extractedForUri = '';
+            applyState(res.config, res.wallpaperDataUri || wallpaperUri);
+            statusText.textContent = `Theme: ${t.name}`;
+          } else {
+            pushPatch({
+              enabled: true,
+              theme: { preset: t.id, paletteMode: 'theme' },
+              wallpaper: { asset: t.asset, customPath: '', opacity: t.defaultOpacity, dimOverlay: t.defaultDim },
+            });
+            statusText.textContent = `Theme: ${t.name}`;
+          }
+        });
+        themeGrid.appendChild(tc);
+        return [t.id, tc];
+      });
+      if (themeCards.length) card.appendChild(themeGrid);
+
+      // 2. Companions & 3 Movement Modes (Dock / In-App / Free Desktop)
+      const petHdr = mk('div', 'ag-sp-row');
+      petHdr.appendChild(mk('span', 'ag-sp-section-lbl', 'Claude & Gemini 4-Color Companions'));
+      const petModeHint = mk('span', 'ag-sp-sub', 'Stays roaming outside app until Antigravity exits');
+      petHdr.appendChild(petModeHint);
+      card.appendChild(petHdr);
+
+      const petRow = mk('div', 'ag-sp-row');
+      const petGrp = mk('div', 'ag-sp-group');
+      const petModeButtons = [
+        ['dock', 'Chat Bar'],
+        ['app', 'In-App Roam'],
+        ['desktop', 'Desktop Roam'],
+      ].map(([m, lbl]) => {
+        const b = mk('button', 'ag-sp-btn', lbl);
+        b.type = 'button';
+        b.addEventListener('click', () => pushPatch({ pets: { enabled: true, mode: m } }));
+        petGrp.appendChild(b);
+        return [m, b];
+      });
+      const claudeBtn = mk('button', 'ag-sp-btn', 'Claude');
+      claudeBtn.type = 'button';
+      claudeBtn.addEventListener('click', () => pushPatch({ pets: { claude: !(cfg.pets?.claude !== false) } }));
+      const geminiBtn = mk('button', 'ag-sp-btn', 'Gemini 4C');
+      geminiBtn.type = 'button';
+      geminiBtn.addEventListener('click', () => pushPatch({ pets: { gemini: !(cfg.pets?.gemini !== false) } }));
+      const workDemoBtn = mk('button', 'ag-sp-btn', 'Test Typing');
+      workDemoBtn.type = 'button';
+      workDemoBtn.addEventListener('click', () => {
+        demoWorkUntil = Date.now() + 6500;
+        pollLiveActivity();
+      });
+      petGrp.append(claudeBtn, geminiBtn, workDemoBtn);
+      petRow.appendChild(petGrp);
+      card.appendChild(petRow);
+
+      // 2b. Background Upload & Live Sliders
       const wpRow = mk('div', 'ag-sp-row');
       const wpGrp = mk('div', 'ag-sp-group');
       const wpLbl = mk('label', 'ag-sp-btn', 'Change Background');
@@ -725,8 +893,15 @@
       card.appendChild(perfRow);
 
       refreshCardUi = () => {
+        const activeTheme = getActiveTheme();
         const activePal = getActivePalette();
         if (activePal) swatch.style.background = `linear-gradient(135deg,${activePal.glow},${activePal.primary})`;
+        activeThemeBadge.textContent = activeTheme?.name || 'Sapphire Winter';
+        for (const [tid, tc] of themeCards) tc.setAttribute('data-active', tid === activeTheme?.id ? '1' : '0');
+        const pMode = cfg.pets?.mode || 'dock';
+        for (const [m, b] of petModeButtons) b.setAttribute('data-active', m === pMode && cfg.pets?.enabled !== false ? '1' : '0');
+        claudeBtn.setAttribute('data-active', cfg.pets?.claude !== false ? '1' : '0');
+        geminiBtn.setAttribute('data-active', cfg.pets?.gemini !== false ? '1' : '0');
         masterBtn.textContent = cfg.enabled ? 'Enabled' : 'Off';
         masterBtn.setAttribute('data-active', cfg.enabled ? '1' : '0');
         fitBtn.textContent = cfg.wallpaper?.fit === 'contain' ? 'Fit: Contain' : 'Fit: Cover';
@@ -752,8 +927,12 @@
 
     function syncAll() {
       if (destroyed) return;
-      if (cfg.enabled) doc.documentElement?.setAttribute?.('data-ag-sapphire', 'on');
-      else doc.documentElement?.removeAttribute?.('data-ag-sapphire');
+      if (cfg.enabled) {
+        doc.documentElement?.setAttribute?.('data-ag-sapphire', 'on');
+        disablePrismLegacyGlass();
+      } else {
+        doc.documentElement?.removeAttribute?.('data-ag-sapphire');
+      }
       syncHoleState();
       syncTitleBar();
       syncWallpaperDom();
@@ -863,12 +1042,17 @@
         win.addEventListener?.('focus', () => { syncTitleBar(); mascots?.syncVisibility?.(); }, sig);
         win.addEventListener?.('blur', () => { mascots?.syncVisibility?.(); }, sig);
         win.addEventListener?.('click', handleWindowClick, { capture: true, signal: ac.signal });
+        doc.addEventListener?.('keydown', () => { lastTypeAt = Date.now(); pollLiveActivity(); }, { passive: true, signal: ac.signal });
         doc.addEventListener?.('visibilitychange', () => {
           if (!doc.hidden) syncTitleBar();
           mascots?.syncVisibility?.();
         }, sig);
       } else {
         win.addEventListener?.('click', handleWindowClick, true);
+      }
+      if (!activityTimer && typeof setInterval === 'function') {
+        activityTimer = setInterval(pollLiveActivity, 700);
+        activityTimer.unref?.();
       }
 
       const MO = win.MutationObserver || (typeof MutationObserver === 'function' ? MutationObserver : null);
@@ -944,6 +1128,7 @@
       destroyed = true;
       refreshCardUi = null;
       if (mutTimer) { clearTimeout(mutTimer); mutTimer = 0; }
+      if (activityTimer) { clearInterval(activityTimer); activityTimer = 0; }
       try { ac?.abort?.(); } catch {}
       try { win.removeEventListener?.('click', handleWindowClick, true); } catch {}
       ac = null;

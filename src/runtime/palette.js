@@ -175,10 +175,17 @@
     }
   }
 
-  function resolvePalette(cfg, extractedPalette = null) {
+  function resolvePalette(cfg, extractedPalette = null, themeCatalog = null) {
     const mode = String(cfg?.theme?.paletteMode || 'auto').toLowerCase();
+    const map = themeCatalog?.THEME_MAP || (typeof globalThis !== 'undefined' && globalThis.__agSapphireThemes?.THEME_MAP) || null;
+    const presetKey = String(cfg?.theme?.preset || 'sapphire-winter').toLowerCase();
+    const activeTheme = (map && (map[mode] || map[presetKey])) || null;
+
+    if (mode === 'theme' || (map && map[mode])) {
+      return activeTheme?.palette || PRESETS.sapphire;
+    }
     if (mode === 'auto') {
-      return extractedPalette || PRESETS.sapphire;
+      return extractedPalette || activeTheme?.palette || PRESETS.sapphire;
     }
     if (mode === 'custom') {
       const { h, s } = hexToHsl(cfg?.theme?.customAccent || '#2b7fff');

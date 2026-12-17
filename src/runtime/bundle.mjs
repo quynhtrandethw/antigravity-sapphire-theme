@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPO_ROOT, loadSafeImageAsDataUri, resolveBundledAssetPath } from '../config.mjs';
+import { REPO_ROOT, loadSafeImageAsDataUri, loadThemeThumbnails, resolveBundledAssetPath } from '../config.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,6 +11,7 @@ export function readRuntimePart(filename) {
 }
 
 export function buildClientBundle({ config, wallpaperDataUri = '', rootDir = REPO_ROOT } = {}) {
+  const themesSrc = readRuntimePart('themes.js');
   const paletteSrc = readRuntimePart('palette.js');
   const cssSrc = readRuntimePart('css.js');
   const mascotsSrc = readRuntimePart('mascots.js');
@@ -20,11 +21,13 @@ export function buildClientBundle({ config, wallpaperDataUri = '', rootDir = REP
   const avatarAbs = resolveBundledAssetPath(avatarRel, rootDir);
   const avatarRes = avatarAbs ? loadSafeImageAsDataUri(avatarAbs, rootDir) : { ok: false };
   const defaultAvatarUri = avatarRes.ok ? avatarRes.dataUri : '';
+  const themeThumbs = loadThemeThumbnails(rootDir);
 
   const bootPayload = JSON.stringify({
     config: config || {},
     wallpaperDataUri: String(wallpaperDataUri || ''),
     defaultAvatarUri,
+    themeThumbs,
   });
 
   return [
@@ -33,6 +36,7 @@ export function buildClientBundle({ config, wallpaperDataUri = '', rootDir = REP
     '  if (window.__agSapphireTheme && typeof window.__agSapphireTheme.destroy === "function") {',
     '    try { window.__agSapphireTheme.destroy(); } catch {}',
     '  }',
+    themesSrc,
     paletteSrc,
     cssSrc,
     mascotsSrc,

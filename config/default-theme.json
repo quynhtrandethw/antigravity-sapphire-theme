@@ -4,6 +4,7 @@
   "targetFps": 120,
   "pollIntervalMs": 4000,
   "theme": {
+    "preset": "sapphire-winter",
     "paletteMode": "auto",
     "customAccent": "#2b7fff"
   },
@@ -15,6 +16,12 @@
     "blurPx": 0,
     "dimOverlay": 0.08,
     "fit": "cover"
+  },
+  "pets": {
+    "enabled": true,
+    "mode": "dock",
+    "claude": true,
+    "gemini": true
   },
   "ui": {
     "glassShell": true,

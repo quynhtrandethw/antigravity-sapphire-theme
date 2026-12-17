@@ -2,17 +2,39 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const themesMod = (() => {
+  const ctx = { module: { exports: null } };
+  ctx.exports = ctx.module.exports;
+  ctx.globalThis = ctx;
+  ctx.window = ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'runtime', 'themes.js'), 'utf8'), ctx);
+  return ctx.module.exports || ctx.__agSapphireThemes;
+})();
+
+export const { DEFAULT_THEME_ID, THEME_CATALOG, THEME_MAP, getThemeById, getThemeIds } = themesMod;
 export const REPO_ROOT = path.resolve(__dirname, '..');
 export const PLUGIN_NAME = 'antigravity-sapphire-theme';
 export const DEFAULT_CONFIG_PATH = path.join(REPO_ROOT, 'config', 'default-theme.json');
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 const ALLOWED_FPS = new Set([60, 120, 144]);
-const ALLOWED_PALETTES = new Set(['auto', 'sapphire', 'sakura', 'amber', 'emerald', 'violet', 'custom']);
+const ALLOWED_PALETTES = new Set([
+  'auto',
+  'theme',
+  'sapphire',
+  'sakura',
+  'amber',
+  'emerald',
+  'violet',
+  'custom',
+  ...THEME_CATALOG.map((t) => t.id),
+]);
+const ALLOWED_PET_MODES = new Set(['dock', 'app', 'desktop']);
 const BLOCKED_PATH_SEGMENTS = new Set(['.ssh', '.aws', '.azure', '.kube', '.gnupg', '.gpg', '.docker', 'keychains']);
 const EXT_TO_MIME = Object.freeze({
   '.jpg': 'image/jpeg',
@@ -41,6 +63,10 @@ export function getUserPaths(homeDir = os.homedir()) {
     userMediaDir,
     configFile: path.join(geminiConfigDir, `${PLUGIN_NAME}.json`),
     pidFile: path.join(pluginDir, '.daemon.pid'),
+    petPidFile: path.join(pluginDir, '.desktop-pets.pid'),
+    petStateFile: path.join(geminiConfigDir, `${PLUGIN_NAME}-pets.json`),
+    petCmdFile: path.join(geminiConfigDir, `${PLUGIN_NAME}-pets.cmd`),
+    petBinFile: path.join(pluginDir, 'bin', 'DesktopPets.exe'),
   };
 }
 
@@ -80,16 +106,31 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
   const th = src.theme && typeof src.theme === 'object' ? src.theme : {};
   const wp = src.wallpaper && typeof src.wallpaper === 'object' ? src.wallpaper : {};
   const ui = src.ui && typeof src.ui === 'object' ? src.ui : {};
+  const pt = src.pets && typeof src.pets === 'object' ? src.pets : {};
   const av = src.avatars && typeof src.avatars === 'object' ? src.avatars : {};
   const fpsNum = Number(src.targetFps);
   const modeRaw = typeof th.paletteMode === 'string' ? th.paletteMode.trim().toLowerCase() : '';
+  const presetRaw = typeof th.preset === 'string' ? th.preset.trim().toLowerCase() : '';
+  const resolvedPreset = THEME_MAP[presetRaw]
+    ? presetRaw
+    : THEME_MAP[modeRaw]
+      ? modeRaw
+      : (base.theme?.preset || DEFAULT_THEME_ID);
+  const basePets = base.pets || { enabled: true, mode: 'dock', claude: true, gemini: true };
+  const petModeRaw = typeof pt.mode === 'string' ? pt.mode.trim().toLowerCase() : '';
+  const petsEnabled = pt.enabled !== undefined
+    ? pt.enabled !== false
+    : ui.mascots !== undefined
+      ? ui.mascots !== false
+      : basePets.enabled !== false;
 
   return {
-    version: 1,
+    version: 2,
     enabled: src.enabled !== false,
     targetFps: ALLOWED_FPS.has(fpsNum) ? fpsNum : base.targetFps,
     pollIntervalMs: clamp(src.pollIntervalMs, 1500, 15000, base.pollIntervalMs, 0),
     theme: {
+      preset: resolvedPreset,
       paletteMode: ALLOWED_PALETTES.has(modeRaw) ? modeRaw : base.theme.paletteMode,
       customAccent: sanitizeHexColor(th.customAccent, base.theme.customAccent),
     },
@@ -107,7 +148,13 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
       compactPills: ui.compactPills !== false,
       glassCards: ui.glassCards !== false,
       doubleBubble: ui.doubleBubble !== false,
-      mascots: ui.mascots !== false,
+      mascots: petsEnabled,
+    },
+    pets: {
+      enabled: petsEnabled,
+      mode: ALLOWED_PET_MODES.has(petModeRaw) ? petModeRaw : (basePets.mode || 'dock'),
+      claude: pt.claude !== false,
+      gemini: pt.gemini !== false,
     },
     avatars: {
       enabled: av.enabled !== false,
@@ -142,12 +189,20 @@ export function loadUserConfig(homeDir = os.homedir()) {
 export function saveUserConfig(patch, homeDir = os.homedir()) {
   const { configFile } = getUserPaths(homeDir);
   const current = loadUserConfig(homeDir);
+  const nextUi = { ...current.ui, ...(patch?.ui || {}) };
+  const nextPets = { ...(current.pets || { enabled: true, mode: 'dock', claude: true, gemini: true }), ...(patch?.pets || {}) };
+  if (patch?.pets?.enabled !== undefined && patch?.ui?.mascots === undefined) {
+    nextUi.mascots = patch.pets.enabled !== false;
+  } else if (patch?.ui?.mascots !== undefined && patch?.pets?.enabled === undefined) {
+    nextPets.enabled = patch.ui.mascots !== false;
+  }
   const merged = {
     ...current,
     ...(patch && typeof patch === 'object' ? patch : {}),
     theme: { ...current.theme, ...(patch?.theme || {}) },
     wallpaper: { ...current.wallpaper, ...(patch?.wallpaper || {}) },
-    ui: { ...current.ui, ...(patch?.ui || {}) },
+    ui: nextUi,
+    pets: nextPets,
     avatars: { ...current.avatars, ...(patch?.avatars || {}) },
   };
   const next = normalizeConfig(merged);
@@ -222,4 +277,15 @@ export function resolveBundledAssetPath(relPath, rootDir = REPO_ROOT) {
   const rel = path.relative(rootDir, target);
   if (rel.startsWith('..') || path.isAbsolute(rel)) return '';
   return target;
+}
+
+export function loadThemeThumbnails(rootDir = REPO_ROOT) {
+  const out = {};
+  for (const theme of THEME_CATALOG) {
+    const abs = resolveBundledAssetPath(theme.thumb, rootDir);
+    if (!abs) continue;
+    const res = loadSafeImageAsDataUri(abs, rootDir);
+    if (res.ok) out[theme.id] = res.dataUri;
+  }
+  return out;
 }

@@ -7,6 +7,10 @@ coverage/
 .DS_Store
 Thumbs.db
 .daemon.pid
+.desktop-pets.pid
+bin/
+*.exe
+*.sha256
 .env
 .env.*
 config/local.json

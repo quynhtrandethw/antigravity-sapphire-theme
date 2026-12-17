@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, getUserPaths, loadUserConfig, readDefaultConfig, writeJsonAtomic } from '../src/config.mjs';
 import { isProcessAlive } from '../src/daemon.mjs';
+import { ensureDesktopPetsBinary } from '../src/desktop-pet.mjs';
 
 const COPY_FILES = ['package.json', 'plugin.json'];
 const COPY_DIRS = ['assets', 'config', 'sidecars', 'src'];
@@ -51,6 +52,9 @@ export function installTheme(options = {}) {
   for (const relDir of COPY_DIRS) {
     copyRecursive(path.join(rootDir, relDir), path.join(paths.pluginDir, relDir));
   }
+  try {
+    ensureDesktopPetsBinary({ rootDir: paths.pluginDir, binFile: paths.petBinFile });
+  } catch {}
 
   const defaults = readDefaultConfig();
   const nextCfg = preserveConfig && fs.existsSync(paths.configFile)
