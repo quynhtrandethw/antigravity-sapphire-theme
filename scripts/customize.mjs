@@ -20,7 +20,7 @@ Usage:
   npm run customize -- [options]
 
 Options:
-  --theme <id>           Select one of the 12 curated Spring / Tet Glastic themes
+  --theme <id>           Select one of the 23 curated Spring / Tet Glastic themes
   --wallpaper <path>     Set custom background image (auto-syncs whole UI palette!)
   --avatar <path>        Set BOTH User & AI avatars from one image
   --user-avatar <path>   Set User avatar only

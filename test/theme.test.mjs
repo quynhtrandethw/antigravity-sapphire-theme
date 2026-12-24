@@ -751,8 +751,8 @@ test('lightweight Spring petal FX & standalone fallback yield cleanly to origina
   assert.equal(clickCb, null, 'Click listener must clean up on destroy');
 });
 
-test('all 12 curated Spring / Tet themes have valid assets, thumbnails, distinct palettes, and blossom ornaments', () => {
-  assert.equal(THEME_CATALOG.length, 12, 'Must ship exact 12 Spring / Tet themes');
+test('all 23 curated Spring / Tet themes have valid assets, thumbnails, distinct palettes, and blossom ornaments', () => {
+  assert.equal(THEME_CATALOG.length, 23, 'Must ship exact 23 Spring / Tet themes');
   const thumbs = loadThemeThumbnails(REPO_ROOT);
   const seenPalettes = new Set();
   const seenOrnaments = new Set();
@@ -772,8 +772,8 @@ test('all 12 curated Spring / Tet themes have valid assets, thumbnails, distinct
     assert.ok(css.includes(`--primary:${t.palette.primary}!important`), `${t.id} CSS must apply primary accent`);
   }
 
-  assert.equal(seenPalettes.size, 12, 'All 12 themes must have unique color palettes');
-  assert.equal(seenOrnaments.size, 12, 'All 12 themes must have distinct Spring SVG ornaments');
+  assert.equal(seenPalettes.size, 23, 'All 23 themes must have unique color palettes');
+  assert.equal(seenOrnaments.size, 23, 'All 23 themes must have distinct Spring SVG ornaments');
 });
 
 test('privacy guard: zero personal machine paths or personal emails in repo', () => {

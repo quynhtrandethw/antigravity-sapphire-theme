@@ -4,9 +4,9 @@
 
 # Antigravity Sapphire Theme
 
-**Zero-Dependency Ultra-Smooth Spring / Tết Glastic Glass Studio & 12 Curated Themes for Google Antigravity**
+**Zero-Dependency Ultra-Smooth Spring / Tết Glastic Glass Studio & 23 Curated Themes for Google Antigravity**
 
-[![Version](https://img.shields.io/badge/Version-2.2.0-2b7fff?style=flat-square)](./package.json)
+[![Version](https://img.shields.io/badge/Version-2.3.0-2b7fff?style=flat-square)](./package.json)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.43%2B-38bdf8?style=flat-square)](./README.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square)](./package.json)
@@ -15,7 +15,7 @@
 
 <p>
   <a href="#features">Features</a> •
-  <a href="#12-handcrafted-spring--tết-glastic-themes">12 Spring Themes</a> •
+  <a href="#23-handcrafted-spring--tết-glastic-themes">23 Spring Themes</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#customization">Customization</a> •
   <a href="#configuration-reference">Configuration</a> •
@@ -28,13 +28,13 @@
 
 ## Overview
 
-**Antigravity Sapphire Theme (`v2.2.0`)** transforms Google Antigravity (`2.33 – 2.43+`) with **12 bespoke Spring / Tết translucent Glastic themes**, top-right sweeping **Hoa Đào & Hoa Mai blossom canopy with swaying red-gold Đèn Lồng lanterns**, bottom-left **Lì Xì lucky red envelope charm**, gentle low-overhead **5-petal blossom & petal FX**, Antigravity 2.43+ fixes (floating home composer pills, `Extra High` descender fix, pure-SVG 4-color `Orchestrator` sparkle, frosted `step-plan` card), and clean zero-duplicate coexistence with `obsidian-prism` (legacy `prism-glass-theme` auto-yields).
+**Antigravity Sapphire Theme (`v2.3.0`)** transforms Google Antigravity (`2.33 – 2.43+`) with **23 bespoke Spring / Tết translucent Glastic themes**, top-right sweeping **Hoa Đào & Hoa Mai blossom canopy with swaying red-gold Đèn Lồng lanterns**, bottom-left **Lì Xì lucky red envelope charm**, gentle low-overhead **5-petal blossom & petal FX**, Antigravity 2.43+ fixes (floating home composer pills, `Extra High` descender fix, pure-SVG 4-color `Orchestrator` sparkle, frosted `step-plan` card), and clean zero-duplicate coexistence with `obsidian-prism` (legacy `prism-glass-theme` auto-yields).
 
 ---
 
 ## Features
 
-### 12 Handcrafted Spring / Tết Glastic Themes
+### 23 Handcrafted Spring / Tết Glastic Themes
 Switch themes in one click inside **Settings -> Appearance -> Sapphire Spring Studio (Tet Edition)** or via CLI. Every theme bundles calibrated dark-glass opacity & contrast tokens so white typography remains crisp even over bright artwork.
 
 | Preset ID | Display Name | Spring / Tết Mood & Palette | Ambient Petals |
@@ -51,6 +51,17 @@ Switch themes in one click inside **Settings -> Appearance -> Sapphire Spring St
 | `dawn-horizon` | **First Dawn Spring** | Dawn navy `#09111f`, sunrise apricot `#fb923c`, sky `#7cc6ff` | Sunrise peach petals |
 | `seraphic-sky` | **Sakura Skyline** | Eclipse indigo `#0e0f2b`, sakura pink `#ff79c6`, gold `#fde68a` | Drifting sakura petals |
 | `celestial-prism` | **Starlight Spring** | Deep cobalt `#050c24`, prism sky `#38b6ff`, festive gold `#fbbf24` | Starlight gold petals |
+| `sunset-tide` | **Sunset Tide** | Dusk plum `#150d1c`, sunset coral `#ff7847`, molten gold `#ffd166` | Apricot sunset petals |
+| `coral-orchid` | **Coral Orchid** | Abyss navy `#071128`, orchid `#a855f7`, aqua mist `#38bdf8` | Orchid & aqua petals |
+| `meadow-breeze` | **Meadow Breeze** | Dew slate `#08181f`, sky blue `#0ea5e9`, sunlit lime `#a3e635` | Golden butterfly glow |
+| `lotus-radiance` | **Lotus Radiance** | Temple plum `#1a0e1d`, sakura `#f472b6`, radiant gold `#fde047` | Pink & gold petals |
+| `golden-reef` | **Golden Reef** | Ocean indigo `#081430`, koi gold `#fbbf24`, aqua `#38bdf8` | Golden koi sparkles |
+| `violet-horizon` | **Violet Horizon** | Twilight violet `#130a26`, lavender `#8b5cf6`, blush `#f9a8d4` | Violet & rose petals |
+| `dragon-sakura` | **Dragon Sakura** | Shrine plum `#160814`, crimson `#e11d48`, ice cyan `#38bdf8` | Crimson & gold lanterns |
+| `astral-veil` | **Astral Veil** | Midnight navy `#040b1d`, astral sky `#0284c7`, glow `#7dd3fc` | Starlit cyan petals |
+| `pastel-carnival` | **Pastel Carnival** | Dream plum `#180a29`, melody pink `#ff6bb5`, lilac `#c084fc` | Pink & lilac petals |
+| `fuji-torii` | **Fuji Torii** | Cosmic navy `#070b22`, magenta sakura `#ec4899`, comet `#38bdf8` | Sakura & comet glints |
+| `chrono-gold` | **Chrono Gold** | Obsidian slate `#070c1a`, antique gold `#d99b1e`, cobalt `#60a5fa` | Gold sand sparkles |
 
 > Prefer your own photo? Upload any local `.jpg`, `.png`, `.webp`, `.gif`, or `.avif` (`<= 8 MB`) and the 24-bucket chroma extractor (`src/runtime/palette.js`) automatically builds a matching high-contrast glass palette.
 

@@ -674,15 +674,15 @@
       header.appendChild(masterBtn);
       card.appendChild(header);
 
-      // 1b. 12 Handcrafted Spring / Tet Glastic Theme Gallery
+      // 1b. Curated Spring / Tet Glastic Theme Gallery
+      const catalog = Array.isArray(themesMod?.THEME_CATALOG) ? themesMod.THEME_CATALOG : [];
       const themeHdr = mk('div', 'ag-sp-row');
-      themeHdr.appendChild(mk('span', 'ag-sp-section-lbl', '12 Spring & Tet Glastic Themes'));
+      themeHdr.appendChild(mk('span', 'ag-sp-section-lbl', `${catalog.length} Spring & Tet Glastic Themes`));
       const activeThemeBadge = mk('span', 'ag-sp-badge', getActiveTheme()?.name || 'Azure Spring');
       themeHdr.appendChild(activeThemeBadge);
       card.appendChild(themeHdr);
 
       const themeGrid = mk('div', 'ag-sp-theme-grid');
-      const catalog = Array.isArray(themesMod?.THEME_CATALOG) ? themesMod.THEME_CATALOG : [];
       const themeCards = catalog.map((t) => {
         const tc = mk('button', 'ag-sp-theme-card');
         tc.type = 'button';
