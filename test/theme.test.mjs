@@ -14,6 +14,8 @@ import {
   saveUploadedWallpaper,
 } from '../src/config.mjs';
 import { buildClientBundle, buildTeardownScript } from '../src/runtime/bundle.mjs';
+import { createMediaServer, detectVideoMime, parseByteRange, validateSafeVideoFile } from '../src/media-server.mjs';
+import { readMediaManifest } from '../src/media-sync.mjs';
 import { installTheme } from '../scripts/install.mjs';
 import { uninstallTheme } from '../scripts/uninstall.mjs';
 import { applyCustomization, parseCustomizeArgs } from '../scripts/customize.mjs';
@@ -655,7 +657,8 @@ test('install, customize CLI, and uninstall work end-to-end in isolated temp hom
     assert.equal(themed.paletteMode, 'theme');
 
     const reset2 = await applyCustomization({ reset: true, noLive: true }, { homeDir: tmpHome });
-    assert.equal(reset2.themePreset, 'sapphire-winter');
+    assert.equal(reset2.themePreset, 'moonlight-lantern');
+    assert.equal(reset2.wallpaperMode, 'video');
   } finally {
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }
@@ -751,15 +754,17 @@ test('lightweight Spring petal FX & standalone fallback yield cleanly to origina
   assert.equal(clickCb, null, 'Click listener must clean up on destroy');
 });
 
-test('all 23 curated Spring / Tet themes have valid assets, thumbnails, distinct palettes, and blossom ornaments', () => {
-  assert.equal(THEME_CATALOG.length, 23, 'Must ship exact 23 Spring / Tet themes');
+test('all 24 curated Spring / Tet themes have valid thumbnails, distinct palettes, and blossom ornaments', () => {
+  assert.equal(THEME_CATALOG.length, 24, 'Must ship exact 24 Spring / Tet themes (1 Live Video + 23 static)');
   const thumbs = loadThemeThumbnails(REPO_ROOT);
+  const manifest = readMediaManifest(REPO_ROOT);
   const seenPalettes = new Set();
   const seenOrnaments = new Set();
 
   for (const t of THEME_CATALOG) {
     const wp = loadSafeImageAsDataUri(t.asset, REPO_ROOT);
-    assert.equal(wp.ok, true, `Wallpaper missing or invalid for ${t.id}: ${t.asset}`);
+    const inManifest = Boolean(manifest?.wallpapers?.[t.asset]?.id);
+    assert.equal(wp.ok || inManifest, true, `Wallpaper must exist locally or in Drive manifest for ${t.id}: ${t.asset}`);
     assert.ok(thumbs[t.id] && thumbs[t.id].startsWith('data:image/jpeg;base64,'), `Thumbnail missing for ${t.id}`);
     assert.ok(t.springFx && t.springFx.petalA && t.springFx.petalB, `Spring FX palette missing for ${t.id}`);
     seenPalettes.add(`${t.palette.bgDeep}|${t.palette.primary}|${t.palette.glow}`);
@@ -772,8 +777,164 @@ test('all 23 curated Spring / Tet themes have valid assets, thumbnails, distinct
     assert.ok(css.includes(`--primary:${t.palette.primary}!important`), `${t.id} CSS must apply primary accent`);
   }
 
-  assert.equal(seenPalettes.size, 23, 'All 23 themes must have unique color palettes');
-  assert.equal(seenOrnaments.size, 23, 'All 23 themes must have distinct Spring SVG ornaments');
+  const liveTheme = THEME_CATALOG.find((t) => t.id === 'moonlight-lantern');
+  assert.ok(liveTheme && liveTheme.defaultMode === 'video' && liveTheme.videoAsset === 'iuno-moonlight-lantern.mp4');
+  assert.equal(seenPalettes.size, 24, 'All 24 themes must have unique color palettes');
+  assert.equal(seenOrnaments.size, 24, 'All 24 themes must have distinct Spring SVG ornaments');
+});
+
+test('loopback HTTP 206 video streaming server validates magic bytes, enforces token, and streams ranges cleanly', async () => {
+  const mp4Magic = Buffer.concat([Buffer.from([0x00, 0x00, 0x00, 0x18]), Buffer.from('ftypmp42'), Buffer.alloc(64, 0x41)]);
+  const webmMagic = Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x86, 0x81, 0x01, 0x42, 0xf7, 0x81]);
+  assert.equal(detectVideoMime(mp4Magic), 'video/mp4');
+  assert.equal(detectVideoMime(webmMagic), 'video/webm');
+  assert.equal(detectVideoMime(Buffer.from('not a video file!!')), '');
+  assert.deepEqual(parseByteRange('bytes=0-15', 100), { start: 0, end: 15, length: 16 });
+  assert.equal(parseByteRange('bytes=200-300', 100).invalid, true);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-sapphire-vid-'));
+  const srv = createMediaServer();
+  try {
+    const fakeMp4 = path.join(tmpDir, 'loop.mp4');
+    const badMp4 = path.join(tmpDir, 'spoof.mp4');
+    fs.writeFileSync(fakeMp4, mp4Magic);
+    fs.writeFileSync(badMp4, Buffer.from('<!doctype html>not-a-video'));
+
+    assert.equal(validateSafeVideoFile(badMp4).ok, false, 'Spoofed magic bytes must be rejected');
+    assert.equal(validateSafeVideoFile(path.join(tmpDir, '.ssh', 'loop.mp4')).ok, false, 'Sensitive path segments must be blocked');
+
+    const started = await srv.setActiveVideo(fakeMp4);
+    assert.equal(started.ok, true);
+    assert.ok(started.url.startsWith('http://127.0.0.1:'));
+    assert.equal(started.mime, 'video/mp4');
+
+    // Unauthorized request without token must return 403
+    const noTok = await fetch(started.url.replace(/\?t=[^&]+/, '?t=wrong'));
+    assert.equal(noTok.status, 403);
+
+    // Full 200 fetch
+    const fullRes = await fetch(started.url);
+    assert.equal(fullRes.status, 200);
+    assert.equal(fullRes.headers.get('content-type'), 'video/mp4');
+    assert.equal(fullRes.headers.get('accept-ranges'), 'bytes');
+    assert.equal((await fullRes.arrayBuffer()).byteLength, mp4Magic.length);
+
+    // 206 Partial Content byte range fetch
+    const rngRes = await fetch(started.url, { headers: { Range: 'bytes=4-11' } });
+    assert.equal(rngRes.status, 206);
+    assert.equal(rngRes.headers.get('content-range'), `bytes 4-11/${mp4Magic.length}`);
+    const slice = Buffer.from(await rngRes.arrayBuffer());
+    assert.equal(slice.toString('ascii'), 'ftypmp42');
+
+    // Out-of-bounds range must return 416
+    const oobRes = await fetch(started.url, { headers: { Range: 'bytes=9999-10000' } });
+    assert.equal(oobRes.status, 416);
+
+    await srv.clearActiveVideo();
+    assert.equal(srv.getStatus().running, false);
+  } finally {
+    await srv.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('client controller mounts hardware-accelerated <video> wallpaper, pauses on blur, and releases buffers on teardown', () => {
+  const cfg = normalizeConfig({
+    enabled: true,
+    wallpaper: { enabled: true, mode: 'video', pauseOnBlur: true, playbackRate: 0.75 },
+  });
+  const poster = loadSafeImageAsDataUri('assets/wallpapers/23-moonlight-lantern.jpg');
+  assert.equal(poster.ok, true);
+  const scriptSrc = buildClientBundle({
+    config: cfg,
+    wallpaperDataUri: poster.dataUri,
+    videoStreamUrl: 'http://127.0.0.1:54321/media?t=abc&r=1',
+  });
+
+  let focused = true;
+  const winEvents = new Map();
+  let videoNode = null;
+  let playCalls = 0;
+  let pauseCalls = 0;
+  let loadCalls = 0;
+  const nodesById = new Map();
+  const makeEl = (tag) => {
+    const attrs = new Map();
+    const el = {
+      tagName: tag.toUpperCase(),
+      nodeType: 1,
+      id: '',
+      className: '',
+      children: [],
+      style: { setProperty() {}, removeProperty() {} },
+      setAttribute(k, v) { attrs.set(k, String(v)); if (k === 'id') { this.id = String(v); nodesById.set(this.id, this); } },
+      getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      removeAttribute(k) { attrs.delete(k); },
+      appendChild(c) { this.children.push(c); c.parentElement = this; if (c.id) nodesById.set(c.id, c); return c; },
+      insertBefore(c) { this.children.unshift(c); c.parentElement = this; if (c.id) nodesById.set(c.id, c); return c; },
+      querySelector(sel) {
+        for (const c of this.children) {
+          if (sel === 'img' && c.tagName === 'IMG') return c;
+          if (sel === '.ag-sapphire-wp-dim' && c.className === 'ag-sapphire-wp-dim') return c;
+        }
+        return null;
+      },
+      querySelectorAll() { return []; },
+      addEventListener() {},
+      remove() { if (this.id) nodesById.delete(this.id); },
+    };
+    if (tag.toLowerCase() === 'video') {
+      videoNode = el;
+      el.play = () => { playCalls += 1; return Promise.resolve(); };
+      el.pause = () => { pauseCalls += 1; };
+      el.load = () => { loadCalls += 1; };
+    }
+    return el;
+  };
+  const doc = {
+    hidden: false,
+    hasFocus: () => focused,
+    documentElement: makeEl('html'),
+    head: makeEl('head'),
+    body: makeEl('body'),
+    createElement: (t) => makeEl(t),
+    createElementNS: (_ns, t) => makeEl(t),
+    getElementById: (id) => nodesById.get(id) || null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {},
+  };
+  const sandbox = {
+    window: null,
+    document: doc,
+    setTimeout,
+    clearTimeout,
+    addEventListener: (ev, fn) => { winEvents.set(ev, fn); },
+    removeEventListener: () => {},
+    AbortController,
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+
+  vm.runInNewContext(scriptSrc, sandbox);
+  assert.ok(videoNode, '<video> element must mount in live video mode');
+  assert.equal(videoNode.getAttribute('src'), 'http://127.0.0.1:54321/media?t=abc&r=1');
+  assert.equal(videoNode.getAttribute('poster'), poster.dataUri);
+  assert.equal(videoNode.muted, true);
+  assert.equal(videoNode.loop, true);
+  assert.equal(videoNode.playbackRate, 0.75);
+  assert.ok(playCalls >= 1, 'Live video must start playback when focused');
+
+  // Losing focus must pause video immediately for 0% idle GPU usage
+  focused = false;
+  winEvents.get('blur')?.();
+  assert.ok(pauseCalls >= 1, 'Live video must pause when window loses focus');
+
+  // Teardown must pause, strip src, and call load() to release decoder buffers
+  vm.runInNewContext(buildTeardownScript(), sandbox);
+  assert.equal(videoNode.getAttribute('src'), null, 'Teardown must strip video src');
+  assert.ok(loadCalls >= 1, 'Teardown must call video.load() to release VRAM');
+  assert.equal(doc.getElementById('ag-sapphire-wallpaper'), null);
 });
 
 test('privacy guard: zero personal machine paths or personal emails in repo', () => {

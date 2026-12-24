@@ -1,7 +1,7 @@
 {
   "name": "antigravity-sapphire-theme",
-  "version": "2.3.0",
-  "description": "Zero-dependency Antigravity 2.43+ Spring / Tet Glastic Glass Studio with 23 handcrafted themes, hanging red-gold lanterns, Hoa Mai/Hoa Dao blossom decor, custom wallpapers & avatars, and crisp multi-color model icons.",
+  "version": "2.4.0",
+  "description": "Zero-dependency Antigravity 2.43+ Live Video & Spring / Tet Glastic Glass Studio with Moonlight Lantern live MP4 background, 24 curated themes, Google Drive media sync, hanging red-gold lanterns, Hoa Mai/Hoa Dao decor, and crisp multi-color model icons.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -10,6 +10,7 @@
   "keywords": [
     "antigravity",
     "theme",
+    "live-wallpaper",
     "glassmorphism",
     "sapphire",
     "120fps",
@@ -18,6 +19,7 @@
   "scripts": {
     "start": "node src/daemon.mjs",
     "install:theme": "node scripts/install.mjs",
+    "sync:media": "node scripts/sync-media.mjs",
     "customize": "node scripts/customize.mjs",
     "uninstall:theme": "node scripts/uninstall.mjs",
     "status": "node scripts/status.mjs",

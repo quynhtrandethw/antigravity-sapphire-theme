@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "provider": "google-drive",
+  "folderId": "1tKs-UIXx7dcN7f31s0cVcNa7m_C0FIs4",
+  "folderUrl": "https://drive.google.com/drive/folders/1tKs-UIXx7dcN7f31s0cVcNa7m_C0FIs4",
+  "videosFolderId": "1mBTuGEfQh71kDVxOh6ZsnN09vPQl8x7j",
+  "wallpapersFolderId": "1MxQAPLq0wQvC-K0RniwCu5COcu-byKwo",
+  "defaultVideo": "iuno-moonlight-lantern.mp4",
+  "videos": {
+    "iuno-moonlight-lantern.mp4": {
+      "id": "1OD1L0acA6mVBJnr3w5PdeIHnHQ9hNqIi",
+      "name": "iuno-moonlight-lantern.mp4",
+      "label": "Iuno Moonlight Lantern (1080p60 Smooth)",
+      "resolution": "1920x1080@60",
+      "mime": "video/mp4",
+      "bytes": 3929751,
+      "sha256": "0b8099bd8bc1d64c8d68fa11227b0b26f45bbed42f95c4540508d2b8771a3d42",
+      "default": true,
+      "url": "https://drive.google.com/uc?export=download&id=1OD1L0acA6mVBJnr3w5PdeIHnHQ9hNqIi",
+      "viewUrl": "https://drive.google.com/file/d/1OD1L0acA6mVBJnr3w5PdeIHnHQ9hNqIi/view"
+    },
+    "iuno-moonlight-lantern-4k.mp4": {
+      "id": "1P6gxQZpXGjw1Nbg1-WRf1nB6tCfMpU1I",
+      "name": "iuno-moonlight-lantern-4k.mp4",
+      "label": "Iuno Moonlight Lantern (4K60 Original)",
+      "resolution": "3840x2160@60",
+      "mime": "video/mp4",
+      "bytes": 24886807,
+      "sha256": "5128883cdd936728d82a116fb1f6e388854b000ec925060d8bc65ec38d5a7067",
+      "default": false,
+      "url": "https://drive.google.com/uc?export=download&id=1P6gxQZpXGjw1Nbg1-WRf1nB6tCfMpU1I",
+      "viewUrl": "https://drive.google.com/file/d/1P6gxQZpXGjw1Nbg1-WRf1nB6tCfMpU1I/view"
+    }
+  },
+  "wallpapers": {
+    "assets/wallpapers/01-thunder-flash.jpg": {
+      "id": "1FLyMKUZaiERPC_p_77_X77bKC4Jf_3gF",
+      "name": "01-thunder-flash.jpg",
+      "mime": "image/jpeg",
+      "bytes": 265939,
+      "sha256": "646bb719180625a8b7a7035e42e62bc4fc958fbc100d06cb7d63c3764a228295",
+      "url": "https://drive.google.com/uc?export=download&id=1FLyMKUZaiERPC_p_77_X77bKC4Jf_3gF"
+    },
+    "assets/wallpapers/02-astral-halo.jpg": {
+      "id": "1pFsqXvMjJrbesT7GZGcmBOY9y0EGlcpb",
+      "name": "02-astral-halo.jpg",
+      "mime": "image/jpeg",
+      "bytes": 120059,
+      "sha256": "895b287d1f300bd7eb557ef5a1c268e857599f3889ccb6fa37a64cbbf3e7a5d4",
+      "url": "https://drive.google.com/uc?export=download&id=1pFsqXvMjJrbesT7GZGcmBOY9y0EGlcpb"
+    },
+    "assets/wallpapers/03-jade-dragon.jpg": {
+      "id": "1g9CfLsGVUfJdpZzonWiWueqB-unEsUZj",
+      "name": "03-jade-dragon.jpg",
+      "mime": "image/jpeg",
+      "bytes": 113757,
+      "sha256": "08471f4e5ae839fd61c0a76b0ea26218a36996750e890f4bf2dce953314cadad",
+      "url": "https://drive.google.com/uc?export=download&id=1g9CfLsGVUfJdpZzonWiWueqB-unEsUZj"
+    },
+    "assets/wallpapers/04-nebula-mirror.jpg": {
+      "id": "1MEhYGZjgYJjtkS061zM1hk7Q3l_vWwDG",
+      "name": "04-nebula-mirror.jpg",
+      "mime": "image/jpeg",
+      "bytes": 135249,
+      "sha256": "7830be518fc21a8a52aa3cfb47a3341bf6edfebf48845b2344cdebdf2bc908a9",
+      "url": "https://drive.google.com/uc?export=download&id=1MEhYGZjgYJjtkS061zM1hk7Q3l_vWwDG"
+    },
+    "assets/wallpapers/05-frost-katana.jpg": {
+      "id": "18AG4BE8Py430t24gJmEffisOpkI3WT8l",
+      "name": "05-frost-katana.jpg",
+      "mime": "image/jpeg",
+      "bytes": 221081,
+      "sha256": "187b1a1f8c429ae4ba4924f7d691bdfd5fc8dc86439a198c3889e5784f130b41",
+      "url": "https://drive.google.com/uc?export=download&id=18AG4BE8Py430t24gJmEffisOpkI3WT8l"
+    },
+    "assets/wallpapers/06-prism-shards.jpg": {
+      "id": "1efMB4uZf_fDg2HeVc6GpsMeMbbk7RZ9q",
+      "name": "06-prism-shards.jpg",
+      "mime": "image/jpeg",
+      "bytes": 205297,
+      "sha256": "5578e41e978387faff157d026167ad46eb683c9377839067b1fe2b4c577e22ed",
+      "url": "https://drive.google.com/uc?export=download&id=1efMB4uZf_fDg2HeVc6GpsMeMbbk7RZ9q"
+    },
+    "assets/wallpapers/07-crimson-noel.jpg": {
+      "id": "1KzT12wja6Td5nTdaGMtt2egA_Xi0kTlz",
+      "name": "07-crimson-noel.jpg",
+      "mime": "image/jpeg",
+      "bytes": 183349,
+      "sha256": "1204f1f8df67f53f3f83ff7f28985926efe696332dcf600bddc6f4abaf3ee253",
+      "url": "https://drive.google.com/uc?export=download&id=1KzT12wja6Td5nTdaGMtt2egA_Xi0kTlz"
+    },
+    "assets/wallpapers/08-verdant-clover.jpg": {
+      "id": "1XxSQYWXs-SK_ZhhfR2HXaDp1_eIBEbfy",
+      "name": "08-verdant-clover.jpg",
+      "mime": "image/jpeg",
+      "bytes": 187381,
+      "sha256": "94dd6e4db7e680d62a184c1e8a17238d309e26acb112b171c66dfca5372b1599",
+      "url": "https://drive.google.com/uc?export=download&id=1XxSQYWXs-SK_ZhhfR2HXaDp1_eIBEbfy"
+    },
+    "assets/wallpapers/09-dawn-horizon.jpg": {
+      "id": "1qFsW_VZaIsqZAx6KeR_-gthkx7l0LwZg",
+      "name": "09-dawn-horizon.jpg",
+      "mime": "image/jpeg",
+      "bytes": 156838,
+      "sha256": "5003c252a3e6827363d1774257650117685cc3efa04cef35b11bada5e9f3b0fc",
+      "url": "https://drive.google.com/uc?export=download&id=1qFsW_VZaIsqZAx6KeR_-gthkx7l0LwZg"
+    },
+    "assets/wallpapers/10-seraphic-sky.jpg": {
+      "id": "1iT5FNao6PKv1OujBZR-7xDAtwGbuk9Pw",
+      "name": "10-seraphic-sky.jpg",
+      "mime": "image/jpeg",
+      "bytes": 192687,
+      "sha256": "81bfc08ee8870ea92982b0056bf606fab05f84e31f74e6b18644e5b94fca32a4",
+      "url": "https://drive.google.com/uc?export=download&id=1iT5FNao6PKv1OujBZR-7xDAtwGbuk9Pw"
+    },
+    "assets/wallpapers/11-celestial-prism.jpg": {
+      "id": "1y9-LsGDMJEWku9zhXkCwdyRmsgTjY4-A",
+      "name": "11-celestial-prism.jpg",
+      "mime": "image/jpeg",
+      "bytes": 249528,
+      "sha256": "dcd67772eafba7a245a1af2893a8341c1af182ab500757b02750a8c3abb31ee0",
+      "url": "https://drive.google.com/uc?export=download&id=1y9-LsGDMJEWku9zhXkCwdyRmsgTjY4-A"
+    },
+    "assets/wallpapers/12-sunset-tide.jpg": {
+      "id": "1iVTvzIlGNounEk46AQ1O2nm7IfvPgMA7",
+      "name": "12-sunset-tide.jpg",
+      "mime": "image/jpeg",
+      "bytes": 144218,
+      "sha256": "9affa4324b7eafe599c68ff0b5128cbb9daa16c6ca287c2986dbcc673cc5c7e9",
+      "url": "https://drive.google.com/uc?export=download&id=1iVTvzIlGNounEk46AQ1O2nm7IfvPgMA7"
+    },
+    "assets/wallpapers/13-coral-orchid.jpg": {
+      "id": "1OMvZPhXOSZnMgyosFMCcQ0zCrTZXyuzY",
+      "name": "13-coral-orchid.jpg",
+      "mime": "image/jpeg",
+      "bytes": 201769,
+      "sha256": "f080627a7a60168db4dd5799b2c4cb440931eee2562c25f5e632e87a53fe1707",
+      "url": "https://drive.google.com/uc?export=download&id=1OMvZPhXOSZnMgyosFMCcQ0zCrTZXyuzY"
+    },
+    "assets/wallpapers/14-meadow-breeze.jpg": {
+      "id": "1GzwF9Ym87FoDcLZK7VrzmXtrM483MNSx",
+      "name": "14-meadow-breeze.jpg",
+      "mime": "image/jpeg",
+      "bytes": 179284,
+      "sha256": "b8096c118291fd6b46f7d9fafceb833a5ea825f8eb11e6ab61d59c0eb7ffcd1e",
+      "url": "https://drive.google.com/uc?export=download&id=1GzwF9Ym87FoDcLZK7VrzmXtrM483MNSx"
+    },
+    "assets/wallpapers/15-lotus-radiance.jpg": {
+      "id": "1F_XDpvs1jo5a9q3n_PWs4Hq0GihGMuW4",
+      "name": "15-lotus-radiance.jpg",
+      "mime": "image/jpeg",
+      "bytes": 178096,
+      "sha256": "6741add224420d97922dbe5f1d83e217e3ff8f9e929e4153d6eeacefaac68535",
+      "url": "https://drive.google.com/uc?export=download&id=1F_XDpvs1jo5a9q3n_PWs4Hq0GihGMuW4"
+    },
+    "assets/wallpapers/16-golden-reef.jpg": {
+      "id": "1I4q5S5SFKUX_ILmcHZ0P-amcSMAYpx1K",
+      "name": "16-golden-reef.jpg",
+      "mime": "image/jpeg",
+      "bytes": 207389,
+      "sha256": "650ffabca189f41ac94a4a099c50dfe6783b6601aea8dc899211a29cd90b4eaa",
+      "url": "https://drive.google.com/uc?export=download&id=1I4q5S5SFKUX_ILmcHZ0P-amcSMAYpx1K"
+    },
+    "assets/wallpapers/17-violet-horizon.jpg": {
+      "id": "1rBDR9DoATJK5pKrnZO4q4jAB1oGOVAY6",
+      "name": "17-violet-horizon.jpg",
+      "mime": "image/jpeg",
+      "bytes": 174846,
+      "sha256": "9151cb5db4618a8eb4ec476ea033443a59dee04eb4683d7c809df67f98caefde",
+      "url": "https://drive.google.com/uc?export=download&id=1rBDR9DoATJK5pKrnZO4q4jAB1oGOVAY6"
+    },
+    "assets/wallpapers/18-dragon-sakura.jpg": {
+      "id": "1lVca06sg2eppQfKLtGTld2izzn32rn2O",
+      "name": "18-dragon-sakura.jpg",
+      "mime": "image/jpeg",
+      "bytes": 207145,
+      "sha256": "294a76348557b0e038bdfb2f19ef9c6a9c90030166a9148f284736e9b0ae3754",
+      "url": "https://drive.google.com/uc?export=download&id=1lVca06sg2eppQfKLtGTld2izzn32rn2O"
+    },
+    "assets/wallpapers/19-astral-veil.jpg": {
+      "id": "1qn1dL_rHFUttILznni2MPYavjfhax-9k",
+      "name": "19-astral-veil.jpg",
+      "mime": "image/jpeg",
+      "bytes": 200012,
+      "sha256": "494653355bd09d36972275d47926002c4c8240aa5c5348a882d42445c50e3b9a",
+      "url": "https://drive.google.com/uc?export=download&id=1qn1dL_rHFUttILznni2MPYavjfhax-9k"
+    },
+    "assets/wallpapers/20-pastel-carnival.jpg": {
+      "id": "15Vwbdbu7nMbVg6BqcuHtOPJ-LBLYBLin",
+      "name": "20-pastel-carnival.jpg",
+      "mime": "image/jpeg",
+      "bytes": 229373,
+      "sha256": "cb1d48a42a78f43c97cf0420524fa7e768b4a24e6341be2b5ebc5c9cd244eace",
+      "url": "https://drive.google.com/uc?export=download&id=15Vwbdbu7nMbVg6BqcuHtOPJ-LBLYBLin"
+    },
+    "assets/wallpapers/21-fuji-torii.jpg": {
+      "id": "1dk5ZnA7Js2y9WuD8B-RnRkQNivXXC4Xb",
+      "name": "21-fuji-torii.jpg",
+      "mime": "image/jpeg",
+      "bytes": 246060,
+      "sha256": "4edc72f20a7b7d042c9621e569f8f3875f51a837da5992861eccfca1d26574d3",
+      "url": "https://drive.google.com/uc?export=download&id=1dk5ZnA7Js2y9WuD8B-RnRkQNivXXC4Xb"
+    },
+    "assets/wallpapers/22-chrono-gold.jpg": {
+      "id": "1sidEntL5lR56DpSpt6BVFep8PtW-jlbm",
+      "name": "22-chrono-gold.jpg",
+      "mime": "image/jpeg",
+      "bytes": 252273,
+      "sha256": "03a57705d38259ab065410da1e8c18e50965da9455eba2769d630ab9db2e79c0",
+      "url": "https://drive.google.com/uc?export=download&id=1sidEntL5lR56DpSpt6BVFep8PtW-jlbm"
+    },
+    "assets/wallpapers/23-moonlight-lantern.jpg": {
+      "id": "1ZVQWfKjDDqU759Rb5Ad5UQTFd41vcEz7",
+      "name": "23-moonlight-lantern.jpg",
+      "mime": "image/jpeg",
+      "bytes": 150423,
+      "sha256": "f9f69096c1b5d676b503ed9cd4dcec3cdc2383731a3825faf27f9a7485904979",
+      "url": "https://drive.google.com/uc?export=download&id=1ZVQWfKjDDqU759Rb5Ad5UQTFd41vcEz7"
+    },
+    "assets/wallpapers/shorekeeper-butterfly.jpg": {
+      "id": "1WoSQf-a9N-ciqe_U65lkIIhu8VfZ9VyC",
+      "name": "shorekeeper-butterfly.jpg",
+      "mime": "image/jpeg",
+      "bytes": 149985,
+      "sha256": "7dfb8fc6b575e7801e0272c0108a4322974795774d60dac60f6c8b2c04b900ab",
+      "url": "https://drive.google.com/uc?export=download&id=1WoSQf-a9N-ciqe_U65lkIIhu8VfZ9VyC"
+    }
+  }
+}

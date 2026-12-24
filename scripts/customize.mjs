@@ -12,6 +12,7 @@ import {
   saveUserConfig,
 } from '../src/config.mjs';
 import { resolveWallpaperData } from '../src/daemon.mjs';
+import { validateSafeVideoFile } from '../src/media-server.mjs';
 
 const HELP_TEXT = `
 Antigravity Sapphire Theme — Quick Customizer CLI
@@ -20,7 +21,11 @@ Usage:
   npm run customize -- [options]
 
 Options:
-  --theme <id>           Select one of the 23 curated Spring / Tet Glastic themes
+  --theme <id>           Select one of the 24 curated Spring / Tet Glastic themes
+  --mode <video|image>   Switch between Live Video and Static Image wallpaper
+  --video <path>         Set custom live wallpaper video (.mp4 / .webm)
+  --pause-on-blur <bool> Pause live video when Antigravity loses focus (default: true)
+  --speed <0.5-1.5>      Set live video playback speed (default: 1)
   --wallpaper <path>     Set custom background image (auto-syncs whole UI palette!)
   --avatar <path>        Set BOTH User & AI avatars from one image
   --user-avatar <path>   Set User avatar only
@@ -61,6 +66,7 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
       reset: true,
       themePreset: nextCfg.theme.preset,
       paletteMode: nextCfg.theme.paletteMode,
+      wallpaperMode: nextCfg.wallpaper.mode,
       targetFps: nextCfg.targetFps,
       liveUpdated,
     };
@@ -75,16 +81,43 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
     patch.theme.preset = theme.id;
     patch.theme.paletteMode = 'theme';
     patch.wallpaper.enabled = true;
+    patch.wallpaper.mode = theme.defaultMode === 'video' ? 'video' : 'image';
     patch.wallpaper.asset = theme.asset;
     patch.wallpaper.customPath = '';
+    if (theme.videoAsset) {
+      patch.wallpaper.videoAsset = theme.videoAsset;
+      patch.wallpaper.videoPath = '';
+    }
     if (opts.opacity === undefined) patch.wallpaper.opacity = theme.defaultOpacity;
     if (opts.dim === undefined) patch.wallpaper.dimOverlay = theme.defaultDim;
+  }
+
+  if (opts.mode) {
+    patch.wallpaper.mode = String(opts.mode).trim().toLowerCase() === 'video' ? 'video' : 'image';
+  }
+
+  if (opts.video) {
+    const checked = validateSafeVideoFile(opts.video, process.cwd());
+    if (!checked.ok) throw new Error(`Invalid video file (${checked.error})`);
+    patch.enabled = true;
+    patch.wallpaper.enabled = true;
+    patch.wallpaper.mode = 'video';
+    patch.wallpaper.videoPath = checked.filePath;
+  }
+
+  if (opts['pause-on-blur'] !== undefined) {
+    const raw = String(opts['pause-on-blur']).trim().toLowerCase();
+    patch.wallpaper.pauseOnBlur = !(raw === 'false' || raw === '0' || raw === 'off' || raw === 'no');
+  }
+  if (opts.speed !== undefined) {
+    patch.wallpaper.playbackRate = Number(opts.speed);
   }
 
   if (opts.wallpaper) {
     const copied = copyExternalWallpaper(opts.wallpaper, homeDir);
     if (!copied.ok) throw new Error(`Invalid wallpaper image (${copied.error})`);
     patch.wallpaper.enabled = true;
+    patch.wallpaper.mode = 'image';
     patch.wallpaper.customPath = copied.savedPath;
     if (!opts.palette && !opts.accent) patch.theme.paletteMode = 'auto';
   }
@@ -126,8 +159,10 @@ export async function applyCustomization(opts = {}, { homeDir = os.homedir(), ro
     ok: true,
     themePreset: nextCfg.theme.preset,
     paletteMode: nextCfg.theme.paletteMode,
+    wallpaperMode: nextCfg.wallpaper.mode,
     targetFps: nextCfg.targetFps,
     customWallpaper: Boolean(nextCfg.wallpaper.customPath),
+    customVideo: Boolean(nextCfg.wallpaper.videoPath),
     customUserAvatar: Boolean(nextCfg.avatars.userDataUri),
     customAgentAvatar: Boolean(nextCfg.avatars.agentDataUri),
     liveUpdated,

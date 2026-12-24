@@ -10,7 +10,7 @@ export function readRuntimePart(filename) {
   return fs.readFileSync(path.join(__dirname, filename), 'utf8');
 }
 
-export function buildClientBundle({ config, wallpaperDataUri = '', rootDir = REPO_ROOT } = {}) {
+export function buildClientBundle({ config, wallpaperDataUri = '', videoStreamUrl = '', rootDir = REPO_ROOT } = {}) {
   const themesSrc = readRuntimePart('themes.js');
   const paletteSrc = readRuntimePart('palette.js');
   const cssSrc = readRuntimePart('css.js');
@@ -26,6 +26,7 @@ export function buildClientBundle({ config, wallpaperDataUri = '', rootDir = REP
   const bootPayload = JSON.stringify({
     config: config || {},
     wallpaperDataUri: String(wallpaperDataUri || ''),
+    videoStreamUrl: String(videoStreamUrl || ''),
     defaultAvatarUri,
     themeThumbs,
   });

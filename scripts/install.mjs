@@ -65,6 +65,20 @@ export function installTheme(options = {}) {
     copyRecursive(path.join(rootDir, relDir), path.join(paths.pluginDir, relDir));
   }
 
+  // Mirror any bundled local wallpapers into the user media cache so Drive-hosted wallpapers stay instant locally
+  const localWpSrcDir = path.join(rootDir, 'assets', 'wallpapers');
+  const wpCacheDir = path.join(paths.userMediaDir, 'wallpapers');
+  if (fs.existsSync(localWpSrcDir)) {
+    fs.mkdirSync(wpCacheDir, { recursive: true });
+    for (const fname of fs.readdirSync(localWpSrcDir)) {
+      if (!/\.jpg$/i.test(fname)) continue;
+      const dst = path.join(wpCacheDir, fname);
+      if (!fs.existsSync(dst)) {
+        try { fs.copyFileSync(path.join(localWpSrcDir, fname), dst); } catch {}
+      }
+    }
+  }
+
   const defaults = readDefaultConfig();
   const nextCfg = preserveConfig && fs.existsSync(paths.configFile)
     ? loadUserConfig(homeDir)

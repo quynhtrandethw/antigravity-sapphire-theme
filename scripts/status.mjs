@@ -35,6 +35,8 @@ async function main() {
         daemonPid,
         daemonAlive,
         themePreset: cfg.theme.preset,
+        wallpaperMode: cfg.wallpaper.mode,
+        videoAsset: cfg.wallpaper.videoPath || cfg.wallpaper.videoAsset,
         targetFps: cfg.targetFps,
         wallpaperEnabled: cfg.wallpaper.enabled,
         cdpPort,

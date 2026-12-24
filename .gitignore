@@ -10,3 +10,11 @@ Thumbs.db
 .env
 .env.*
 config/local.json
+*.mp4
+*.webm
+*.mov
+*.mkv
+assets/videos/
+assets/wallpapers/*.jpg
+!assets/wallpapers/shorekeeper-butterfly.jpg
+!assets/wallpapers/23-moonlight-lantern.jpg

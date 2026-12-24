@@ -4,9 +4,9 @@
 
 # Antigravity Sapphire Theme
 
-**Zero-Dependency Ultra-Smooth Spring / Tết Glastic Glass Studio & 23 Curated Themes for Google Antigravity**
+**Zero-Dependency Ultra-Smooth Live Video & Spring / Tết Glastic Glass Studio (24 Themes) for Google Antigravity**
 
-[![Version](https://img.shields.io/badge/Version-2.3.0-2b7fff?style=flat-square)](./package.json)
+[![Version](https://img.shields.io/badge/Version-2.4.0-2b7fff?style=flat-square)](./package.json)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.43%2B-38bdf8?style=flat-square)](./README.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square)](./package.json)
@@ -15,7 +15,7 @@
 
 <p>
   <a href="#features">Features</a> •
-  <a href="#23-handcrafted-spring--tết-glastic-themes">23 Spring Themes</a> •
+  <a href="#24-handcrafted-live-video--spring--tết-themes">24 Themes (Live + Static)</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#customization">Customization</a> •
   <a href="#configuration-reference">Configuration</a> •
@@ -28,18 +28,24 @@
 
 ## Overview
 
-**Antigravity Sapphire Theme (`v2.3.0`)** transforms Google Antigravity (`2.33 – 2.43+`) with **23 bespoke Spring / Tết translucent Glastic themes**, top-right sweeping **Hoa Đào & Hoa Mai blossom canopy with swaying red-gold Đèn Lồng lanterns**, bottom-left **Lì Xì lucky red envelope charm**, gentle low-overhead **5-petal blossom & petal FX**, Antigravity 2.43+ fixes (floating home composer pills, `Extra High` descender fix, pure-SVG 4-color `Orchestrator` sparkle, frosted `step-plan` card), and clean zero-duplicate coexistence with `obsidian-prism` (legacy `prism-glass-theme` auto-yields).
+**Antigravity Sapphire Theme (`v2.4.0`)** transforms Google Antigravity (`2.33 – 2.43+`) with **hardware-accelerated Live Video Backgrounds (`MP4` / `WebM` over loopback HTTP `206` Range streaming, auto-pausing on blur for 0% idle GPU)** — defaulting to **Moonlight Lantern**, **24 bespoke Spring / Tết translucent Glastic themes**, **Google Drive media hosting (`npm run sync:media`)** to keep the GitHub repository ultra-light, top-right sweeping **Hoa Đào & Hoa Mai blossom canopy with swaying red-gold Đèn Lồng lanterns**, bottom-left **Lì Xì lucky red envelope charm**, and zero-duplicate coexistence with `obsidian-prism`.
 
 ---
 
 ## Features
 
-### 23 Handcrafted Spring / Tết Glastic Themes
+### Live Video Backgrounds (`MP4` / `WebM`) & Google Drive Media Sync
+- **Zero-Lag Loopback Streaming (`src/media-server.mjs`)**: Streams `.mp4` / `.webm` videos over `127.0.0.1` HTTP `206 Partial Content` byte ranges with per-session random tokens, magic-byte validation, and instant poster fallback (zero black frame, zero base64 RAM bloat).
+- **0% Idle GPU Power Saver**: Automatically pauses playback (`pauseOnBlur: true`) whenever Antigravity is minimized, unfocused, or covered by a full browser hole, and frees decoder VRAM cleanly on mode switch or teardown.
+- **Google Drive Asset Hosting (`config/media-manifest.json`)**: Heavy live videos (`1080p60` smooth + `4K60` archive) and the full 24-wallpaper HD pack live in Google Drive ([Tài Nguyên Ảnh Video UI/UX Antigravity](https://drive.google.com/drive/folders/1tKs-UIXx7dcN7f31s0cVcNa7m_C0FIs4)) so Git pushes stay fast and lightweight. Run `npm run sync:media` anytime to sync missing assets into `~/Pictures/Antigravity/sapphire-theme/`.
+
+### 24 Handcrafted Live Video & Spring / Tết Themes
 Switch themes in one click inside **Settings -> Appearance -> Sapphire Spring Studio (Tet Edition)** or via CLI. Every theme bundles calibrated dark-glass opacity & contrast tokens so white typography remains crisp even over bright artwork.
 
-| Preset ID | Display Name | Spring / Tết Mood & Palette | Ambient Petals |
+| Preset ID | Display Name | Spring / Tết Mood & Palette | Ambient FX |
 | :--- | :--- | :--- | :--- |
-| `sapphire-winter` | **Azure Spring** *(Default)* | Deep sapphire `#040a18`, ice cyan `#67e8f9`, peach blossom `#f9a8d4` | Peach petals & gold glints |
+| `moonlight-lantern` | **Moonlight Lantern** *(Default · LIVE)* | Live MP4 video, moonlight sapphire `#050e20`, lantern gold `#fde047`, sky `#38bdf8` | Floating lanterns & glints |
+| `sapphire-winter` | **Azure Spring** | Deep sapphire `#040a18`, ice cyan `#67e8f9`, peach blossom `#f9a8d4` | Peach petals & gold glints |
 | `thunder-flash` | **Golden Apricot** | Royal indigo `#060d24`, Tết Hoa Mai `#f5b731`, electric cyan `#38e8ff` | Apricot gold petals |
 | `astral-halo` | **Imperial Blossom** | Silk slate `#0c131c`, imperial gold `#e8c47c`, lotus cyan `#a5e3f2` | Gold & rose petals |
 | `jade-dragon` | **Jade Spring** | Deep jade `#051411`, emerald bud `#10b981`, crimson blossom `#fb566c` | Rose & jade petals |
@@ -91,6 +97,7 @@ Switch themes in one click inside **Settings -> Appearance -> Sapphire Spring St
 ```bash
 git clone https://github.com/quynhtrandethw/antigravity-sapphire-theme.git
 cd antigravity-sapphire-theme
+npm run sync:media       # Downloads default live video & HD wallpapers from Google Drive
 npm run install:theme
 ```
 
@@ -102,20 +109,21 @@ No `npm install` step is needed.
 
 ### Option 1: In-App Studio UI
 Open **Settings -> Appearance** inside Antigravity and scroll to **Sapphire Spring Studio (Tet Edition)**:
-- Click any of the **12 Spring & Tết Glastic Themes** for instant switching.
-- Upload a custom background or circular User / AI avatars, adjust `Opacity`, `Dim`, `Blur`, `60 / 120 / 144 FPS`, or toggle individual glass modules.
+- Click any of the **24 Spring & Tết Glastic Themes** (including **Moonlight Lantern · LIVE**) for instant switching.
+- Toggle **`Live Video`** / **`Static Image`**, click **`Pick Video`** to choose any local `.mp4` / `.webm`, toggle **`Pause on Blur`** or **`0.75x / 1x`** speed, or restore **`Moonlight Video`**.
+- Upload a custom background or circular User / AI avatars, adjust `Opacity`, `Dim`, `Blur`, `60 / 120 / 144 FPS`, or toggle `Tet Decor` and glass modules.
 
 ### Option 2: CLI (`npm run customize`)
 ```bash
-# Switch to any of the 12 Spring / Tet themes live
-npm run customize -- --theme thunder-flash
-npm run customize -- --theme jade-dragon
-npm run customize -- --theme crimson-noel
+# Switch to Live Video mode or use a custom .mp4 / .webm video
+npm run customize -- --theme moonlight-lantern
+npm run customize -- --video ./path/to/live-wallpaper.mp4 --speed 1 --pause-on-blur true
+npm run customize -- --mode image --theme dragon-sakura
 
-# Use a custom wallpaper or avatar
-npm run customize -- --wallpaper ./path/to/background.jpg --avatar ./path/to/avatar.png
+# Sync media assets from Google Drive (add --4k to include the 4K original video)
+npm run sync:media
 
-# Reset everything back to defaults
+# Reset everything back to Moonlight Lantern live video defaults
 npm run customize -- --reset
 ```
 
@@ -129,15 +137,20 @@ Settings persist atomically at `~/.gemini/config/antigravity-sapphire-theme.json
 | :--- | :---: | :--- |
 | `enabled` | `true` | Master toggle (`true` \| `false`) |
 | `targetFps` | `60` | `60` \| `120` \| `144` — Target animation frame rate |
-| `theme.preset` | `"sapphire-winter"` | Any of the 12 built-in theme IDs |
+| `theme.preset` | `"moonlight-lantern"` | Any of the 24 built-in theme IDs |
 | `theme.paletteMode` | `"theme"` | `"theme"` \| `"auto"` \| `"sapphire"` \| `"sakura"` \| `"amber"` \| `"emerald"` \| `"violet"` \| `"custom"` |
-| `wallpaper.opacity` | `0.84` | `0.05`–`0.95` — Wallpaper opacity |
-| `wallpaper.dimOverlay` | `0.14` | `0`–`0.85` — Contrast-boosting scrim |
+| `wallpaper.mode` | `"video"` | `"video"` (Live MP4/WebM) \| `"image"` (Static wallpaper) |
+| `wallpaper.videoAsset` | `"iuno-moonlight-lantern.mp4"` | Default live video filename synced from Google Drive |
+| `wallpaper.pauseOnBlur` | `true` | Automatically pause video when unfocused / minimized (`0%` idle GPU) |
+| `wallpaper.playbackRate` | `1` | `0.5`–`1.5` — Live video playback speed |
+| `wallpaper.opacity` | `0.86` | `0.05`–`0.95` — Wallpaper opacity |
+| `wallpaper.dimOverlay` | `0.16` | `0`–`0.85` — Contrast-boosting scrim |
 | `wallpaper.blurPx` | `0` | `0`–`24` px — Optional blur (`0` recommended for lowest GPU load) |
 | `ui.glassShell` | `true` | Crystal header, sidebar, modals, and sticky `Projects` bar |
 | `ui.glassCards` | `true` | Translucent card framing for AI responses |
 | `ui.doubleBubble` | `true` | Spring blossom ornaments & glowing border on user bubbles |
-| `ui.mascots` | `true` | Lightweight drifting Spring blossom FX (+ standalone composer fallback) |
+| `ui.mascots` | `true` | Lightweight drifting 5-petal Spring blossom FX |
+| `ui.tetDecor` | `true` | Corner Hoa Mai/Hoa Đào canopy, swaying lanterns & Lì Xì charm |
 
 ---
 

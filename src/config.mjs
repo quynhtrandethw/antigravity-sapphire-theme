@@ -123,8 +123,13 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
     },
     wallpaper: {
       enabled: wp.enabled !== false,
+      mode: wp.mode === 'video' ? 'video' : (wp.mode === 'image' ? 'image' : (base.wallpaper?.mode === 'video' ? 'video' : 'image')),
       asset: typeof wp.asset === 'string' && wp.asset.trim() ? wp.asset.trim() : base.wallpaper.asset,
       customPath: typeof wp.customPath === 'string' ? wp.customPath.trim() : '',
+      videoAsset: typeof wp.videoAsset === 'string' && wp.videoAsset.trim() ? wp.videoAsset.trim() : (base.wallpaper?.videoAsset || 'iuno-moonlight-lantern.mp4'),
+      videoPath: typeof wp.videoPath === 'string' ? wp.videoPath.trim() : '',
+      pauseOnBlur: wp.pauseOnBlur !== false,
+      playbackRate: clamp(wp.playbackRate, 0.5, 1.5, base.wallpaper?.playbackRate ?? 1, 2),
       opacity: clamp(wp.opacity, 0.05, 0.95, base.wallpaper.opacity, 2),
       blurPx: clamp(wp.blurPx, 0, 24, base.wallpaper.blurPx, 0),
       dimOverlay: clamp(wp.dimOverlay, 0, 0.85, base.wallpaper.dimOverlay, 2),

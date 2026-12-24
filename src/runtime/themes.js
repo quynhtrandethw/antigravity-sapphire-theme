@@ -5,10 +5,50 @@
 })(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : null, function () {
   'use strict';
 
-  const DEFAULT_THEME_ID = 'sapphire-winter';
+  const DEFAULT_THEME_ID = 'moonlight-lantern';
 
-  // 12 Handcrafted Spring / Tet (Lunar New Year) Glastic Themes tuned for crisp legibility over each artwork
+  // 24 Handcrafted Spring / Tet (Lunar New Year) Glastic Themes (including signature Live Video theme)
   const THEME_CATALOG = Object.freeze([
+    Object.freeze({
+      id: 'moonlight-lantern',
+      name: 'Moonlight Lantern',
+      tagline: 'Live Video - Floating Lanterns & Full Moon',
+      asset: 'assets/wallpapers/23-moonlight-lantern.jpg',
+      thumb: 'assets/thumbs/23-moonlight-lantern.jpg',
+      videoAsset: 'iuno-moonlight-lantern.mp4',
+      defaultMode: 'video',
+      defaultOpacity: 0.86,
+      defaultDim: 0.16,
+      ornamentKind: 'moonlight-lantern',
+      springFx: Object.freeze({ style: 'lantern', petalA: '#fde68a', petalB: '#7dd3fc', spark: '#f9a8d4' }),
+      iconColors: Object.freeze({
+        newChat: '#67e8f9',
+        automations: '#fde047',
+        plugins: '#f9a8d4',
+        addProject: '#5eead4',
+        customize: '#fbbf24',
+        settings: '#bae6fd',
+      }),
+      palette: Object.freeze({
+        name: 'moonlight-lantern',
+        bgDeep: '#050e20',
+        bgSidebar: '#040a18',
+        bgSticky: '#091833',
+        bgCard: '#0c2042',
+        bgModal: '#07142b',
+        bgElevated: '#153466',
+        bgActive: '#1f498c',
+        primary: '#38bdf8',
+        glow: '#fde047',
+        secondary: '#f9a8d4',
+        sparkle: '#fffbeb',
+        link: '#7dd3fc',
+        fgMain: '#f4f9ff',
+        fgSub: '#e0efff',
+        fgMuted: '#b7d1f0',
+        fgPlaceholder: '#7e9ec4',
+      }),
+    }),
     Object.freeze({
       id: 'sapphire-winter',
       name: 'Azure Spring',

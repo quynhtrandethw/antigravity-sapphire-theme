@@ -88,8 +88,12 @@
     const themeThumbs = boot.themeThumbs && typeof boot.themeThumbs === 'object' ? boot.themeThumbs : {};
     const rpc = createRpcBridge(win);
 
-    let cfg = boot.config || { enabled: true, targetFps: 60, theme: { preset: 'sapphire-winter', paletteMode: 'theme' }, wallpaper: { enabled: true }, ui: {}, avatars: {} };
+    let cfg = boot.config || { enabled: true, targetFps: 60, theme: { preset: 'moonlight-lantern', paletteMode: 'theme' }, wallpaper: { enabled: true, mode: 'video' }, ui: {}, avatars: {} };
     let wallpaperUri = String(boot.wallpaperDataUri || '');
+    let videoStreamUrl = String(boot.videoStreamUrl || '');
+    let videoElRef = null;
+    let activeVideoSrc = '';
+    let videoFailedForSrc = '';
     let extractedPalette = null;
     let extractedForUri = '';
     let destroyed = false;
@@ -241,10 +245,40 @@
       if (typeof refreshCardUi === 'function') refreshCardUi();
     }
 
+    function releaseVideoElement(v) {
+      if (!v) return;
+      try { v.pause?.(); } catch {}
+      try { v.removeAttribute?.('src'); } catch {}
+      try { v.load?.(); } catch {}
+    }
+
+    function syncVideoPlayback() {
+      const v = videoElRef;
+      if (!v) return;
+      const hidden = Boolean(doc?.hidden);
+      const unfocused = cfg.wallpaper?.pauseOnBlur !== false && typeof doc?.hasFocus === 'function' && !doc.hasFocus();
+      const hole = doc?.documentElement?.getAttribute?.('data-ag-sapphire-hole') === '1'
+        || doc?.body?.getAttribute?.('data-has-drawer-browser-hole') === 'true';
+      const rate = Math.min(1.5, Math.max(0.5, Number(cfg.wallpaper?.playbackRate) || 1));
+      try {
+        if (Math.abs((Number(v.playbackRate) || 1) - rate) > 0.01) v.playbackRate = rate;
+      } catch {}
+      if (destroyed || !cfg.enabled || cfg.wallpaper?.mode !== 'video' || hidden || unfocused || hole) {
+        try { v.pause?.(); } catch {}
+        return;
+      }
+      try {
+        const p = v.play?.();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch {}
+    }
+
     function syncWallpaperDom() {
-      const wantWp = Boolean(cfg.enabled && cfg.wallpaper?.enabled !== false && wallpaperUri);
+      const wantVideo = Boolean(cfg.enabled && cfg.wallpaper?.enabled !== false && cfg.wallpaper?.mode === 'video' && videoStreamUrl && videoFailedForSrc !== videoStreamUrl);
+      const wantWp = Boolean(cfg.enabled && cfg.wallpaper?.enabled !== false && (wallpaperUri || wantVideo));
       let layer = doc.getElementById?.(WP_ID) || null;
       if (!wantWp) {
+        if (videoElRef) { releaseVideoElement(videoElRef); videoElRef = null; activeVideoSrc = ''; }
         if (layer) layer.remove?.();
         doc.documentElement?.removeAttribute?.('data-ag-sapphire-wp');
         return;
@@ -266,13 +300,61 @@
         doc.body.insertBefore(layer, doc.body.firstChild || null);
       }
       const imgEl = layer?.querySelector?.('img');
-      if (imgEl && imgEl.getAttribute('src') !== wallpaperUri) {
+      if (imgEl && wallpaperUri && imgEl.getAttribute('src') !== wallpaperUri) {
         const targetUri = wallpaperUri;
         imgEl.onload = () => extractFromImgIfNeeded(imgEl, targetUri);
         imgEl.setAttribute('src', targetUri);
         if (imgEl.complete && imgEl.naturalWidth > 0) {
           extractFromImgIfNeeded(imgEl, targetUri);
         }
+      }
+      if (wantVideo && layer) {
+        if (!videoElRef || activeVideoSrc !== videoStreamUrl) {
+          if (videoElRef) {
+            releaseVideoElement(videoElRef);
+            try { videoElRef.remove?.(); } catch {}
+          }
+          const v = doc.createElement('video');
+          v.className = 'ag-sapphire-wp-video';
+          v.setAttribute('data-ag-owned', '1');
+          v.setAttribute('aria-hidden', 'true');
+          v.setAttribute('draggable', 'false');
+          v.setAttribute('muted', '');
+          v.setAttribute('loop', '');
+          v.setAttribute('playsinline', '');
+          v.setAttribute('autoplay', '');
+          v.setAttribute('preload', 'auto');
+          v.setAttribute('tabindex', '-1');
+          v.muted = true;
+          v.loop = true;
+          v.playsInline = true;
+          v.autoplay = true;
+          if (wallpaperUri) v.setAttribute('poster', wallpaperUri);
+          const boundSrc = videoStreamUrl;
+          v.addEventListener?.('error', () => {
+            if (destroyed || v !== videoElRef) return;
+            videoFailedForSrc = boundSrc;
+            releaseVideoElement(v);
+            try { v.remove?.(); } catch {}
+            videoElRef = null;
+            activeVideoSrc = '';
+          });
+          v.addEventListener?.('loadeddata', () => {
+            if (!destroyed && v === videoElRef) syncVideoPlayback();
+          });
+          v.setAttribute('src', boundSrc);
+          const dimEl = layer.querySelector?.('.ag-sapphire-wp-dim');
+          if (dimEl && layer.insertBefore) layer.insertBefore(v, dimEl);
+          else layer.appendChild(v);
+          videoElRef = v;
+          activeVideoSrc = boundSrc;
+        }
+        syncVideoPlayback();
+      } else if (videoElRef) {
+        releaseVideoElement(videoElRef);
+        try { videoElRef.remove?.(); } catch {}
+        videoElRef = null;
+        activeVideoSrc = '';
       }
     }
 
@@ -690,6 +772,9 @@
         const thumbUri = themeThumbs[t.id];
         if (thumbUri) tc.style.backgroundImage = `url("${thumbUri}")`;
         else tc.style.background = `linear-gradient(135deg,${t.palette.bgElevated},${t.palette.primary})`;
+        if (t.defaultMode === 'video') {
+          tc.appendChild(mk('span', 'ag-sp-live-badge', 'LIVE'));
+        }
         const meta = mk('div', 'ag-sp-theme-meta');
         meta.appendChild(mk('span', 'ag-sp-theme-name', t.name));
         const dots = mk('div', 'ag-sp-theme-dots');
@@ -702,16 +787,16 @@
         tc.appendChild(meta);
         tc.addEventListener('click', async () => {
           statusText.textContent = `Applying ${t.name}...`;
-          const res = await rpc.call('select-theme', { themeId: t.id }, 10000);
+          const res = await rpc.call('select-theme', { themeId: t.id }, 15000);
           if (res?.ok && res.config) {
             extractedForUri = '';
-            applyState(res.config, res.wallpaperDataUri || wallpaperUri);
-            statusText.textContent = `Spring Theme: ${t.name}`;
+            applyState(res.config, res.wallpaperDataUri || wallpaperUri, typeof res.videoStreamUrl === 'string' ? res.videoStreamUrl : '');
+            statusText.textContent = t.defaultMode === 'video' ? `Live Theme: ${t.name}` : `Spring Theme: ${t.name}`;
           } else {
             pushPatch({
               enabled: true,
               theme: { preset: t.id, paletteMode: 'theme' },
-              wallpaper: { asset: t.asset, customPath: '', opacity: t.defaultOpacity, dimOverlay: t.defaultDim },
+              wallpaper: { mode: t.defaultMode === 'video' ? 'video' : 'image', asset: t.asset, customPath: '', opacity: t.defaultOpacity, dimOverlay: t.defaultDim },
             });
             statusText.textContent = `Spring Theme: ${t.name}`;
           }
@@ -720,6 +805,66 @@
         return [t.id, tc];
       });
       if (themeCards.length) card.appendChild(themeGrid);
+
+      // 1c. Live Video Background Controls (MP4 / WebM hardware-accelerated HTTP Range stream)
+      const vidRow = mk('div', 'ag-sp-row');
+      const vidGrp = mk('div', 'ag-sp-group');
+      const liveModeBtn = mk('button', 'ag-sp-btn', 'Live Video');
+      liveModeBtn.type = 'button';
+      liveModeBtn.addEventListener('click', async () => {
+        statusText.textContent = 'Starting live video...';
+        const res = await rpc.call('save-config', { enabled: true, wallpaper: { enabled: true, mode: 'video' } }, 15000);
+        if (res?.ok && res.config) {
+          applyState(res.config, res.wallpaperDataUri || wallpaperUri, res.videoStreamUrl || '');
+          statusText.textContent = res.videoStreamUrl ? 'Live video active' : 'No local video found (sync or pick)';
+        } else {
+          pushPatch({ wallpaper: { mode: 'video' } });
+        }
+      });
+      const staticModeBtn = mk('button', 'ag-sp-btn', 'Static Image');
+      staticModeBtn.type = 'button';
+      staticModeBtn.addEventListener('click', async () => {
+        const res = await rpc.call('save-config', { wallpaper: { mode: 'image' } }, 10000);
+        if (res?.ok && res.config) applyState(res.config, res.wallpaperDataUri || wallpaperUri, '');
+        else pushPatch({ wallpaper: { mode: 'image' } });
+        statusText.textContent = 'Static wallpaper active';
+      });
+      const pickVidBtn = mk('button', 'ag-sp-btn', 'Pick Video');
+      pickVidBtn.type = 'button';
+      pickVidBtn.addEventListener('click', async () => {
+        statusText.textContent = 'Choose .mp4 or .webm...';
+        const res = await rpc.call('pick-video', {}, 125000);
+        if (res?.ok && res.config) {
+          applyState(res.config, res.wallpaperDataUri || wallpaperUri, res.videoStreamUrl || '');
+          statusText.textContent = `Live: ${res.fileName || 'Custom video'}`;
+        } else if (res?.canceled) {
+          statusText.textContent = '';
+        } else {
+          statusText.textContent = `Video error: ${res?.error || 'unsupported'}`;
+        }
+      });
+      const defaultVidBtn = mk('button', 'ag-sp-btn', 'Moonlight Video');
+      defaultVidBtn.type = 'button';
+      defaultVidBtn.addEventListener('click', async () => {
+        statusText.textContent = 'Loading Moonlight Lantern...';
+        const res = await rpc.call('reset-video', {}, 25000);
+        if (res?.ok && res.config) {
+          applyState(res.config, res.wallpaperDataUri || wallpaperUri, res.videoStreamUrl || '');
+          statusText.textContent = 'Moonlight Lantern live';
+        }
+      });
+      const pauseBlurBtn = mk('button', 'ag-sp-btn', 'Pause on Blur');
+      pauseBlurBtn.type = 'button';
+      pauseBlurBtn.addEventListener('click', () => pushPatch({ wallpaper: { pauseOnBlur: !(cfg.wallpaper?.pauseOnBlur !== false) } }));
+      const speedBtn = mk('button', 'ag-sp-btn', '');
+      speedBtn.type = 'button';
+      speedBtn.addEventListener('click', () => {
+        const cur = Number(cfg.wallpaper?.playbackRate) || 1;
+        pushPatch({ wallpaper: { playbackRate: cur < 0.9 ? 1 : 0.75 } });
+      });
+      vidGrp.append(liveModeBtn, staticModeBtn, pickVidBtn, defaultVidBtn, pauseBlurBtn, speedBtn);
+      vidRow.appendChild(vidGrp);
+      card.appendChild(vidRow);
 
       // 2. Background Upload & Live Sliders
       const wpRow = mk('div', 'ag-sp-row');
@@ -879,6 +1024,11 @@
         for (const [tid, tc] of themeCards) tc.setAttribute('data-active', tid === activeTheme?.id ? '1' : '0');
         masterBtn.textContent = cfg.enabled ? 'Enabled' : 'Off';
         masterBtn.setAttribute('data-active', cfg.enabled ? '1' : '0');
+        const isLiveMode = cfg.wallpaper?.mode === 'video';
+        liveModeBtn.setAttribute('data-active', isLiveMode ? '1' : '0');
+        staticModeBtn.setAttribute('data-active', !isLiveMode ? '1' : '0');
+        pauseBlurBtn.setAttribute('data-active', cfg.wallpaper?.pauseOnBlur !== false ? '1' : '0');
+        speedBtn.textContent = `${Number(cfg.wallpaper?.playbackRate) || 1}x`;
         fitBtn.textContent = cfg.wallpaper?.fit === 'contain' ? 'Fit: Contain' : 'Fit: Cover';
         syncOp();
         syncDim();
@@ -1015,12 +1165,13 @@
       if (typeof AbortController === 'function') {
         ac = new AbortController();
         const sig = { signal: ac.signal };
-        win.addEventListener?.('focus', () => { syncTitleBar(); mascots?.syncVisibility?.(); }, sig);
-        win.addEventListener?.('blur', () => { mascots?.syncVisibility?.(); }, sig);
+        win.addEventListener?.('focus', () => { syncTitleBar(); mascots?.syncVisibility?.(); syncVideoPlayback(); }, sig);
+        win.addEventListener?.('blur', () => { mascots?.syncVisibility?.(); syncVideoPlayback(); }, sig);
         win.addEventListener?.('click', handleWindowClick, { capture: true, signal: ac.signal });
         doc.addEventListener?.('visibilitychange', () => {
           if (!doc.hidden) syncTitleBar();
           mascots?.syncVisibility?.();
+          syncVideoPlayback();
         }, sig);
       } else {
         win.addEventListener?.('click', handleWindowClick, true);
@@ -1041,7 +1192,7 @@
         } catch {}
       }
       if (MO && doc.body) {
-        holeObserver = new MO(() => { if (!destroyed) syncHoleState(); });
+        holeObserver = new MO(() => { if (!destroyed) { syncHoleState(); syncVideoPlayback(); } });
         try {
           holeObserver.observe(doc.body, {
             attributes: true,
@@ -1096,12 +1247,16 @@
       }
     }
 
-    function applyState(nextCfg, nextWpUri) {
+    function applyState(nextCfg, nextWpUri, nextVideoUrl) {
       if (destroyed) return;
       if (nextCfg && typeof nextCfg === 'object') cfg = nextCfg;
       if (typeof nextWpUri === 'string' && nextWpUri !== wallpaperUri) {
         wallpaperUri = nextWpUri;
         extractedForUri = '';
+      }
+      if (typeof nextVideoUrl === 'string') {
+        if (nextVideoUrl !== videoStreamUrl) videoFailedForSrc = '';
+        videoStreamUrl = nextVideoUrl;
       }
       syncAll();
     }
@@ -1122,6 +1277,7 @@
       prismGuardObserver = null;
       disconnectHoleResizeObserver();
       lastClipActive = false;
+      if (videoElRef) { releaseVideoElement(videoElRef); videoElRef = null; activeVideoSrc = ''; }
       mascots?.destroy?.();
       clearBrandMark();
       clearModelIcons();

@@ -4,17 +4,22 @@
   "targetFps": 60,
   "pollIntervalMs": 4000,
   "theme": {
-    "preset": "sapphire-winter",
+    "preset": "moonlight-lantern",
     "paletteMode": "theme",
-    "customAccent": "#2b7fff"
+    "customAccent": "#38bdf8"
   },
   "wallpaper": {
     "enabled": true,
-    "asset": "assets/wallpapers/shorekeeper-butterfly.jpg",
+    "mode": "video",
+    "asset": "assets/wallpapers/23-moonlight-lantern.jpg",
     "customPath": "",
-    "opacity": 0.84,
+    "videoAsset": "iuno-moonlight-lantern.mp4",
+    "videoPath": "",
+    "pauseOnBlur": true,
+    "playbackRate": 1,
+    "opacity": 0.86,
     "blurPx": 0,
-    "dimOverlay": 0.14,
+    "dimOverlay": 0.16,
     "fit": "cover"
   },
   "ui": {
