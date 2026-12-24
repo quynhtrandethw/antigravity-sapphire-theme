@@ -7,9 +7,11 @@
 
   const STYLE_ID = 'ag-sapphire-theme-css';
   const WP_ID = 'ag-sapphire-wallpaper';
+  const TET_ID = 'ag-sapphire-tet-decor';
   const CARD_ID = 'ag-sapphire-settings-card';
   const GLYPH_CLS = 'ag-sapphire-model-glyph';
   const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole', 'data-ag-sapphire-clip', 'data-ag-sapphire-sb-collapsed'];
+  const LEGACY_PRISM_ATTRS = ['data-ag-prism-glass', 'data-ag-prism-compact-toolbar', 'data-ag-prism-glass-cards', 'data-ag-prism-double-bubble', 'data-ag-prism-avatars'];
   const HOLE_PROXY_SEL = '[data-testid="wcv-browser-proxy"],[data-testid="builtin-browser-placeholder"][data-browser-hole="true"]';
   const SB_COLLAPSED_ATTR = 'data-ag-sapphire-sb-collapsed';
   const SB_TOGGLE_SEL = '[data-testid="sidebar-toggle"][aria-label*="Sidebar"]';
@@ -20,7 +22,6 @@
     'M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125' +
     'C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062' +
     'C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z';
-  const GEMINI_SHAPE_CLIP = 'shape(from 50% 4%,curve to 96% 50% with 51.5% 28.3%/71.7% 48.5%,curve to 50% 96% with 71.7% 51.5%/51.5% 71.7%,curve to 4% 50% with 48.5% 71.7%/28.3% 51.5%,curve to 50% 4% with 28.3% 48.5%/48.5% 28.3%,close) view-box';
   const BRAND_PATHS = {
     gemini: 'M12 1C12.35 6.8 17.2 11.65 23 12C17.2 12.35 12.35 17.2 12 23C11.65 17.2 6.8 12.35 1 12C6.8 11.65 11.65 6.8 12 1Z',
     claude: 'm4.714 15.956l4.718-2.648l.079-.23l-.08-.128h-.23l-.79-.048l-2.695-.073l-2.337-.097l-2.265-.122l-.57-.121l-.535-.704l.055-.353l.48-.321l.685.06l1.518.104l2.277.157l1.651.098l2.447.255h.389l.054-.158l-.133-.097l-.103-.098l-2.356-1.596l-2.55-1.688l-1.336-.972l-.722-.491L2 6.223l-.158-1.008l.656-.722l.88.06l.224.061l.893.686l1.906 1.476l2.49 1.833l.364.304l.146-.104l.018-.072l-.164-.274l-1.354-2.446l-1.445-2.49l-.644-1.032l-.17-.619a3 3 0 0 1-.103-.729L6.287.133L6.7 0l.995.134l.42.364l.619 1.415L9.735 4.14l1.555 3.03l.455.898l.243.832l.09.255h.159V9.01l.127-1.706l.237-2.095l.23-2.695l.08-.76l.376-.91l.747-.492l.583.28l.48.685l-.067.444l-.286 1.851l-.558 2.903l-.365 1.942h.213l.243-.242l.983-1.306l1.652-2.064l.728-.82l.85-.904l.547-.431h1.032l.759 1.129l-.34 1.166l-1.063 1.347l-.88 1.142l-1.263 1.7l-.79 1.36l.074.11l.188-.02l2.853-.606l1.542-.28l1.84-.315l.832.388l.09.395l-.327.807l-1.967.486l-2.307.462l-3.436.813l-.043.03l.049.061l1.548.146l.662.036h1.62l3.018.225l.79.522l.473.638l-.08.485l-1.213.62l-1.64-.389l-3.825-.91l-1.31-.329h-.183v.11l1.093 1.068l2.003 1.81l2.508 2.33l.127.578l-.321.455l-.34-.049l-2.204-1.657l-.85-.747l-1.925-1.62h-.127v.17l.443.649l2.343 3.521l.122 1.08l-.17.353l-.607.213l-.668-.122l-1.372-1.924l-1.415-2.168l-1.141-1.943l-.14.08l-.674 7.254l-.316.37l-.728.28l-.607-.461l-.322-.747l.322-1.476l.388-1.924l.316-1.53l.285-1.9l.17-.632l-.012-.042l-.14.018l-1.432 1.967l-2.18 2.945l-1.724 1.845l-.413.164l-.716-.37l.066-.662l.401-.589l2.386-3.036l1.439-1.882l.929-1.086l-.006-.158h-.055L4.138 18.56l-1.13.146l-.485-.456l.06-.746l.231-.243l1.907-1.312Z',
@@ -94,6 +95,7 @@
     let destroyed = false;
     let observer = null;
     let holeObserver = null;
+    let prismGuardObserver = null;
     let holeResizeObserver = null;
     let holeClipEl = null;
     let holeClipRaf = 0;
@@ -319,19 +321,30 @@
     function buildBrandSvg(brand, size = 16) {
       const svg = createSvgEl('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true' });
       if (brand === 'gemini' || brand === 'antigravity') {
-        const clipG = createSvgEl('g', { style: `clip-path:path('${BRAND_PATHS.gemini}');clip-path:${GEMINI_SHAPE_CLIP}` });
-        clipG.appendChild(createSvgEl('rect', { width: '24', height: '24', fill: '#4285F4' }));
-        const blurG = createSvgEl('g', { style: 'filter:blur(2.4px)' });
-        const lobes = [
-          ['11', '4', '7.5', '#EA4335'],
-          ['4', '12', '7.2', '#FBBC04'],
-          ['11', '20', '7.5', '#34A853'],
-          ['19', '12', '8.5', '#4285F4'],
+        const uid = `ag-sp-gem-${size}-${brand}`;
+        const defs = createSvgEl('defs');
+        const cp = createSvgEl('clipPath', { id: uid });
+        cp.appendChild(createSvgEl('path', { d: BRAND_PATHS.gemini }));
+        defs.appendChild(cp);
+        const grads = [
+          [`${uid}-r`, '45%', '12%', '56%', '#EA4335'],
+          [`${uid}-y`, '14%', '52%', '52%', '#FBBC04'],
+          [`${uid}-g`, '45%', '88%', '56%', '#34A853'],
+          [`${uid}-b`, '86%', '50%', '60%', '#4285F4'],
         ];
-        for (const [cx, cy, r, fill] of lobes) {
-          blurG.appendChild(createSvgEl('circle', { cx, cy, r, fill }));
+        for (const [id, cx, cy, r, color] of grads) {
+          const rg = createSvgEl('radialGradient', { id, cx, cy, r });
+          rg.appendChild(createSvgEl('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': '1' }));
+          rg.appendChild(createSvgEl('stop', { offset: '62%', 'stop-color': color, 'stop-opacity': '.78' }));
+          rg.appendChild(createSvgEl('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': '0' }));
+          defs.appendChild(rg);
         }
-        clipG.appendChild(blurG);
+        svg.appendChild(defs);
+        const clipG = createSvgEl('g', { 'clip-path': `url(#${uid})` });
+        clipG.appendChild(createSvgEl('rect', { width: '24', height: '24', fill: '#4285F4' }));
+        for (const [id] of grads) {
+          clipG.appendChild(createSvgEl('rect', { width: '24', height: '24', fill: `url(#${id})` }));
+        }
         svg.appendChild(clipG);
         return svg;
       }
@@ -466,13 +479,16 @@
     function clearGlyphsFrom(rootEl) {
       if (!rootEl) return;
       rootEl.removeAttribute?.('data-ag-has-glyph');
+      rootEl.removeAttribute?.('data-ag-has-orch-glyph');
       for (const n of rootEl.querySelectorAll?.(`.${GLYPH_CLS}`) || []) n.remove?.();
       for (const n of rootEl.querySelectorAll?.('[data-ag-has-glyph]') || []) n.removeAttribute?.('data-ag-has-glyph');
+      for (const n of rootEl.querySelectorAll?.('[data-ag-has-orch-glyph]') || []) n.removeAttribute?.('data-ag-has-orch-glyph');
     }
 
     function clearModelIcons() {
       for (const node of doc.querySelectorAll?.(`.${GLYPH_CLS}`) || []) node.remove?.();
       for (const host of doc.querySelectorAll?.('[data-ag-has-glyph]') || []) host.removeAttribute?.('data-ag-has-glyph');
+      for (const host of doc.querySelectorAll?.('[data-ag-has-orch-glyph]') || []) host.removeAttribute?.('data-ag-has-orch-glyph');
     }
 
     function syncModelIcons() {
@@ -482,15 +498,23 @@
       }
       const trig = doc.querySelector?.('[data-testid="model-selector-trigger"]');
       if (trig) {
-        if (hasNativeIconImg(trig)) clearGlyphsFrom(trig);
-        else applyModelGlyph(trig, detectModelBrand(readCleanLabel(trig)), false);
+        const trigLbl = readCleanLabel(trig);
+        if (/orchestrator/i.test(trigLbl)) {
+          applyModelGlyph(trig, 'antigravity', false);
+          trig.setAttribute?.('data-ag-has-orch-glyph', '1');
+        } else if (hasNativeIconImg(trig)) {
+          clearGlyphsFrom(trig);
+        } else {
+          applyModelGlyph(trig, detectModelBrand(trigLbl), false);
+        }
       }
       const panel = doc.querySelector?.('[data-testid="model-selector-panel"]');
       if (!panel) return;
       for (const row of panel.querySelectorAll?.('[role="menuitem"], [role="option"], button') || []) {
         const lbl = readCleanLabel(row);
         if (!MODEL_ROW_RE.test(lbl)) continue;
-        if (hasNativeIconImg(row)) {
+        const isOrch = /orchestrator/i.test(lbl);
+        if (!isOrch && hasNativeIconImg(row)) {
           clearGlyphsFrom(row);
           continue;
         }
@@ -503,6 +527,30 @@
         }
         applyModelGlyph(lead || row, detectModelBrand(lbl), true);
         if (lead && row.getAttribute?.('data-ag-has-glyph') !== '1') row.setAttribute?.('data-ag-has-glyph', '1');
+        if (isOrch) {
+          (lead || row).setAttribute?.('data-ag-has-orch-glyph', '1');
+          row.setAttribute?.('data-ag-has-orch-glyph', '1');
+        }
+      }
+    }
+
+    function syncTetDecor() {
+      const want = Boolean(!destroyed && cfg.enabled && cfg.ui?.tetDecor !== false);
+      let el = doc.getElementById?.(TET_ID) || null;
+      if (!want) {
+        el?.remove?.();
+        return;
+      }
+      if (!el && doc.body) {
+        el = doc.createElement('div');
+        el.id = TET_ID;
+        el.setAttribute('data-ag-owned', '1');
+        el.setAttribute('aria-hidden', 'true');
+        const lanterns = doc.createElement('div');
+        lanterns.className = 'ag-sp-tet-lanterns';
+        lanterns.setAttribute('data-ag-owned', '1');
+        el.appendChild(lanterns);
+        doc.body.appendChild(el);
       }
     }
 
@@ -516,6 +564,15 @@
     function disablePrismLegacyGlass() {
       try {
         if (!cfg.enabled) return;
+        const de = doc.documentElement;
+        if (de?.removeAttribute) {
+          for (const a of LEGACY_PRISM_ATTRS) {
+            if (de.getAttribute?.(a) !== null && de.getAttribute?.(a) !== undefined) {
+              de.removeAttribute(a);
+            }
+          }
+        }
+        try { doc.getElementById?.('ag-prism-glass-theme-css')?.remove?.(); } catch {}
         const legacy = win.__agPrismGlassTheme || G?.__agPrismGlassTheme;
         if (legacy?.getState?.()?.enabled && typeof legacy.setConfig === 'function') {
           legacy.setConfig({ enabled: false });
@@ -803,6 +860,7 @@
         ['glassCards', 'AI Cards'],
         ['doubleBubble', 'Spring Bubble'],
         ['mascots', 'Spring Petals'],
+        ['tetDecor', 'Tet Decor'],
       ].map(([k, lbl]) => {
         const b = mk('button', 'ag-sp-btn', lbl);
         b.type = 'button';
@@ -854,6 +912,7 @@
       syncTitleBar();
       syncWallpaperDom();
       syncStyleDom();
+      syncTetDecor();
       syncMascots();
       syncBrandMark();
       syncModelIcons();
@@ -968,6 +1027,19 @@
       }
 
       const MO = win.MutationObserver || (typeof MutationObserver === 'function' ? MutationObserver : null);
+      if (MO && doc.documentElement) {
+        prismGuardObserver = new MO(() => {
+          if (!destroyed && cfg.enabled && doc.documentElement?.getAttribute?.('data-ag-prism-glass') === 'on') {
+            disablePrismLegacyGlass();
+          }
+        });
+        try {
+          prismGuardObserver.observe(doc.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-ag-prism-glass'],
+          });
+        } catch {}
+      }
       if (MO && doc.body) {
         holeObserver = new MO(() => { if (!destroyed) syncHoleState(); });
         try {
@@ -1046,6 +1118,8 @@
       observer = null;
       try { holeObserver?.disconnect?.(); } catch {}
       holeObserver = null;
+      try { prismGuardObserver?.disconnect?.(); } catch {}
+      prismGuardObserver = null;
       disconnectHoleResizeObserver();
       lastClipActive = false;
       mascots?.destroy?.();
@@ -1054,6 +1128,7 @@
       clearSidebarCollapseState();
       try { doc.getElementById?.(STYLE_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(WP_ID)?.remove?.(); } catch {}
+      try { doc.getElementById?.(TET_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(CARD_ID)?.remove?.(); } catch {}
       for (const attr of ATTRS) doc.documentElement?.removeAttribute?.(attr);
       syncTitleBar();

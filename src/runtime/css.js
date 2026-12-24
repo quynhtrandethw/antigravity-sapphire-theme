@@ -145,36 +145,140 @@
     );
   }
 
-  // Tet band ornaments for the home composer top toolbar: golden Hoa Mai branch + two hanging red lanterns (static, ASCII, tiny)
-  function buildTetBranchSvg() {
-    const mai = (cx, cy, r) =>
-      `%3Ccircle cx='${cx}' cy='${cy - r}' r='${r}' fill='%23fde047'/%3E` +
-      `%3Ccircle cx='${(cx + r * 0.95).toFixed(1)}' cy='${(cy - r * 0.3).toFixed(1)}' r='${r}' fill='%23fde047'/%3E` +
-      `%3Ccircle cx='${(cx + r * 0.6).toFixed(1)}' cy='${(cy + r * 0.85).toFixed(1)}' r='${r}' fill='%23facc15'/%3E` +
-      `%3Ccircle cx='${(cx - r * 0.6).toFixed(1)}' cy='${(cy + r * 0.85).toFixed(1)}' r='${r}' fill='%23facc15'/%3E` +
-      `%3Ccircle cx='${(cx - r * 0.95).toFixed(1)}' cy='${(cy - r * 0.3).toFixed(1)}' r='${r}' fill='%23fde047'/%3E` +
-      `%3Ccircle cx='${cx}' cy='${cy}' r='${(r * 0.5).toFixed(1)}' fill='%23f97316'/%3E`;
+  // Delicate 5-petal blossom helper (pure ASCII SVG markup for data URIs)
+  function svgBlossom(cx, cy, r, fill, core, dot = '%23fffbeb') {
+    const k = (n) => Number(n).toFixed(1);
+    return (
+      `%3Ccircle cx='${k(cx)}' cy='${k(cy - r)}' r='${k(r)}' fill='${fill}' fill-opacity='.92'/%3E` +
+      `%3Ccircle cx='${k(cx + r * 0.95)}' cy='${k(cy - r * 0.31)}' r='${k(r)}' fill='${fill}' fill-opacity='.88'/%3E` +
+      `%3Ccircle cx='${k(cx + r * 0.59)}' cy='${k(cy + r * 0.81)}' r='${k(r)}' fill='${fill}' fill-opacity='.88'/%3E` +
+      `%3Ccircle cx='${k(cx - r * 0.59)}' cy='${k(cy + r * 0.81)}' r='${k(r)}' fill='${fill}' fill-opacity='.88'/%3E` +
+      `%3Ccircle cx='${k(cx - r * 0.95)}' cy='${k(cy - r * 0.31)}' r='${k(r)}' fill='${fill}' fill-opacity='.88'/%3E` +
+      `%3Ccircle cx='${k(cx)}' cy='${k(cy)}' r='${k(r * 0.58)}' fill='${core}'/%3E` +
+      `%3Ccircle cx='${k(cx)}' cy='${k(cy)}' r='${k(r * 0.25)}' fill='${dot}'/%3E`
+    );
+  }
+
+  function svgLantern(x, y, s, body = '%23dc2626', rim = '%23fbbf24') {
+    const k = (n) => Number(n).toFixed(1);
+    return (
+      `%3Cpath d='M${k(x)} 0V${k(y)}' stroke='${rim}' stroke-width='1.15' opacity='.92'/%3E` +
+      `%3Cellipse cx='${k(x)}' cy='${k(y + 10.5 * s)}' rx='${k(13.5 * s)}' ry='${k(13.5 * s)}' fill='%23f59e0b' fill-opacity='.14'/%3E` +
+      `%3Crect x='${k(x - 3.8 * s)}' y='${k(y)}' width='${k(7.6 * s)}' height='${k(2.4 * s)}' rx='1' fill='${rim}'/%3E` +
+      `%3Cellipse cx='${k(x)}' cy='${k(y + 10.5 * s)}' rx='${k(9.2 * s)}' ry='${k(9.0 * s)}' fill='${body}' stroke='${rim}' stroke-width='1.15'/%3E` +
+      `%3Cellipse cx='${k(x)}' cy='${k(y + 10.5 * s)}' rx='${k(5.6 * s)}' ry='${k(8.6 * s)}' stroke='%23fde68a' stroke-width='.75' opacity='.62'/%3E` +
+      `%3Cpath d='M${k(x)} ${k(y + 2 * s)}V${k(y + 19 * s)}' stroke='%23fde68a' stroke-width='.75' opacity='.62'/%3E` +
+      `%3Cpath d='M${k(x)} ${k(y + 7 * s)}L${k(x + 3.2 * s)} ${k(y + 10.5 * s)}L${k(x)} ${k(y + 14 * s)}L${k(x - 3.2 * s)} ${k(y + 10.5 * s)}Z' fill='%23fde68a' fill-opacity='.82'/%3E` +
+      `%3Crect x='${k(x - 3.6 * s)}' y='${k(y + 18.6 * s)}' width='${k(7.2 * s)}' height='${k(2.3 * s)}' rx='1' fill='${rim}'/%3E` +
+      `%3Cpath d='M${k(x)} ${k(y + 20.9 * s)}V${k(y + 27.5 * s)}M${k(x - 1.8 * s)} ${k(y + 25.2 * s)}L${k(x - 2.6 * s)} ${k(y + 29 * s)}M${k(x + 1.8 * s)} ${k(y + 25.2 * s)}L${k(x + 2.6 * s)} ${k(y + 29 * s)}' stroke='${rim}' stroke-width='1.15' stroke-linecap='round'/%3E` +
+      `%3Ccircle cx='${k(x)}' cy='${k(y + 22.8 * s)}' r='${k(1.5 * s)}' fill='%23ef4444' stroke='${rim}' stroke-width='.7'/%3E`
+    );
+  }
+
+  // Tet band ornaments for the home composer floating toolbar: curved Hoa Mai & Hoa Dao branch + two swaying red-gold lanterns
+  function buildTetBranchSvg(p = FALLBACK_PALETTE) {
+    const dao = encHex(p.secondary || '#f9a8d4');
     return (
       `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 44' fill='none'%3E` +
-      `%3Cpath d='M2 38C42 32 74 40 114 28S184 15 238 21' stroke='%23a16207' stroke-width='2.4' stroke-linecap='round'/%3E` +
-      `%3Cpath d='M60 35L67 21M120 27L131 11M172 19L180 31M210 18L218 8' stroke='%23a16207' stroke-width='1.6' stroke-linecap='round'/%3E` +
-      mai(67, 17, 4.2) + mai(131, 8, 4.6) + mai(180, 33, 3.8) + mai(218, 6, 3.4) + mai(28, 33, 3.2) +
-      `%3Ccircle cx='96' cy='30' r='2.2' fill='%23fbbf24'/%3E%3Ccircle cx='150' cy='19' r='2' fill='%23fbbf24'/%3E%3Ccircle cx='198' cy='23' r='2' fill='%23fde68a'/%3E%3C/svg%3E`
+      `%3Cpath d='M2 37C38 30 74 39 116 26S186 14 238 20' stroke='%2392400e' stroke-width='2.4' stroke-linecap='round'/%3E` +
+      `%3Cpath d='M2 37C38 30 74 39 116 26S186 14 238 20' stroke='%23d97706' stroke-width='1.0' stroke-linecap='round' opacity='.65'/%3E` +
+      `%3Cpath d='M58 34L67 20M118 26L131 10M170 18L180 31M208 18L218 8' stroke='%2392400e' stroke-width='1.5' stroke-linecap='round'/%3E` +
+      svgBlossom(26, 33, 3.0, dao, '%23fde68a') +
+      svgBlossom(67, 17, 4.1, '%23fde047', '%23f97316') +
+      svgBlossom(131, 8, 4.4, dao, '%23fde047') +
+      svgBlossom(180, 32, 3.8, '%23fde047', '%23ef4444') +
+      svgBlossom(218, 6, 3.3, '%23facc15', '%23ea580c') +
+      `%3Cpath d='M94 31C96 26 102 24 106 27C102 31 97 32 94 31Z' fill='%2334d399' fill-opacity='.78'/%3E` +
+      `%3Cpath d='M148 20C151 15 157 14 161 17C157 21 152 21 148 20Z' fill='%234ade80' fill-opacity='.75'/%3E` +
+      `%3Ccircle cx='96' cy='23' r='1.7' fill='%23fbbf24'/%3E%3Ccircle cx='197' cy='23' r='1.6' fill='%23fde68a'/%3E` +
+      `%3Cpath d='M45 20L46 17L49 16L46 15L45 12L44 15L41 16L44 17Z' fill='%23fef3c7' opacity='.9'/%3E%3C/svg%3E`
     );
   }
 
   function buildTetLanternsSvg() {
-    const lantern = (x, y, s) =>
-      `%3Cpath d='M${x} 0V${y}' stroke='%23fbbf24' stroke-width='1.1'/%3E` +
-      `%3Crect x='${x - 3.5 * s}' y='${y}' width='${7 * s}' height='${2 * s}' rx='1' fill='%23fbbf24'/%3E` +
-      `%3Cellipse cx='${x}' cy='${y + 10 * s}' rx='${9 * s}' ry='${9 * s}' fill='%23dc2626' stroke='%23fbbf24' stroke-width='1.1'/%3E` +
-      `%3Cpath d='M${x} ${y + 1.5 * s}V${y + 18.5 * s}M${x - 4.5 * s} ${y + 2.6 * s}Q${x - 8.5 * s} ${y + 10 * s} ${x - 4.5 * s} ${y + 17.4 * s}M${x + 4.5 * s} ${y + 2.6 * s}Q${x + 8.5 * s} ${y + 10 * s} ${x + 4.5 * s} ${y + 17.4 * s}' stroke='%23fca5a5' stroke-width='.8' opacity='.75'/%3E` +
-      `%3Crect x='${x - 3.5 * s}' y='${y + 18 * s}' width='${7 * s}' height='${2 * s}' rx='1' fill='%23fbbf24'/%3E` +
-      `%3Cpath d='M${x} ${y + 20 * s}V${y + 25 * s}M${x - 1.6} ${y + 25 * s}H${x + 1.6}' stroke='%23fbbf24' stroke-width='1.1' stroke-linecap='round'/%3E` +
-      `%3Ccircle cx='${x}' cy='${y + 10 * s}' r='${2.2 * s}' fill='%23fde68a'/%3E`;
     return (
-      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 58' fill='none'%3E` +
-      lantern(18, 6, 1.0) + lantern(52, 14, 0.82) + `%3C/svg%3E`
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 64' fill='none'%3E` +
+      svgLantern(19, 6, 1.0) +
+      svgLantern(53, 14, 0.8) +
+      `%3C/svg%3E`
+    );
+  }
+
+  // Top-right sweeping Hoa Dao & Hoa Mai corner branch (static, sits right below window controls)
+  function buildTetCanopySvg(p = FALLBACK_PALETTE) {
+    const dao = encHex(p.secondary || '#f9a8d4');
+    const gl = encHex(p.glow || '#67e8f9');
+    return (
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 156' fill='none'%3E` +
+      `%3Cpath d='M322 14C276 22 232 42 184 36S100 44 50 62' stroke='%2378350f' stroke-width='4.2' stroke-linecap='round' opacity='.92'/%3E` +
+      `%3Cpath d='M322 14C276 22 232 42 184 36S100 44 50 62' stroke='%23f59e0b' stroke-width='1.1' stroke-linecap='round' opacity='.45'/%3E` +
+      `%3Cpath d='M256 26C240 50 222 68 192 84M178 36C156 54 134 62 108 66M288 20C276 48 272 70 264 96M120 44C102 30 84 24 68 22' stroke='%2378350f' stroke-width='2.1' stroke-linecap='round' opacity='.88'/%3E` +
+      `%3Cpath d='M232 44C239 39 246 42 248 48C241 51 235 49 232 44Z' fill='%2334d399' fill-opacity='.66'/%3E` +
+      `%3Cpath d='M160 46C165 54 159 61 152 62C152 54 155 49 160 46Z' fill='%234ade80' fill-opacity='.62'/%3E` +
+      `%3Cpath d='M92 48C98 43 105 45 107 51C100 54 94 52 92 48Z' fill='%2334d399' fill-opacity='.6'/%3E` +
+      svgBlossom(294, 18, 6.2, dao, '%23fde047') +
+      svgBlossom(252, 24, 5.4, '%23fde047', '%23dc2626') +
+      svgBlossom(222, 46, 5.8, dao, '%23fef08a') +
+      svgBlossom(192, 82, 4.9, '%23fde047', '%23ea580c') +
+      svgBlossom(180, 35, 5.2, '%23fda4af', '%23fde047') +
+      svgBlossom(138, 56, 4.8, '%23fde047', '%23dc2626') +
+      svgBlossom(106, 66, 4.4, dao, '%23fde68a') +
+      svgBlossom(64, 58, 4.6, '%23fde047', '%23f97316') +
+      svgBlossom(74, 24, 3.8, dao, '%23fde68a') +
+      svgBlossom(268, 68, 4.6, '%23fda4af', '%23fde047') +
+      `%3Ccircle cx='118' cy='88' r='2.1' fill='%23fde047' opacity='.78'/%3E` +
+      `%3Ccircle cx='164' cy='96' r='1.7' fill='${dao}' opacity='.82'/%3E` +
+      `%3Ccircle cx='242' cy='94' r='1.9' fill='%23fde68a' opacity='.76'/%3E` +
+      `%3Cpath d='M148 16L149.8 11.2L154.6 9.4L149.8 7.6L148 2.8L146.2 7.6L141.4 9.4L146.2 11.2Z' fill='%23fef3c7' opacity='.88'/%3E` +
+      `%3Cpath d='M42 42L43.4 38.6L46.8 37.2L43.4 35.8L42 32.4L40.6 35.8L37.2 37.2L40.6 38.6Z' fill='${gl}' opacity='.82'/%3E` +
+      `%3C/svg%3E`
+    );
+  }
+
+  // Ornate swaying lantern pair anchored beneath the top-right branch
+  function buildTetCanopyLanternsSvg() {
+    return (
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 118 96' fill='none'%3E` +
+      svgLantern(32, 18, 1.15) +
+      svgLantern(88, 6, 0.96, '%23e11d48', '%23fde047') +
+      `%3C/svg%3E`
+    );
+  }
+
+  // Bottom-left lucky Li Xi red envelope + golden coin + spring blossom sprig
+  function buildTetCharmSvg(p = FALLBACK_PALETTE) {
+    const dao = encHex(p.secondary || '#f9a8d4');
+    return (
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 112' fill='none'%3E` +
+      `%3Cpath d='M8 106C28 92 48 64 78 46M26 94C46 92 64 88 86 78' stroke='%2392400e' stroke-width='2.1' stroke-linecap='round' opacity='.85'/%3E` +
+      `%3Cg transform='translate(28 30) rotate(-10)'%3E` +
+      `%3Crect x='0' y='0' width='46' height='64' rx='6' fill='%23b91c1c' stroke='%23fbbf24' stroke-width='1.8'/%3E` +
+      `%3Cpath d='M0 10C10 24 36 24 46 10' fill='%23dc2626' stroke='%23fde047' stroke-width='1.3'/%3E` +
+      `%3Crect x='4' y='4' width='38' height='56' rx='3.5' stroke='%23fde68a' stroke-width='.7' opacity='.55'/%3E` +
+      `%3Ccircle cx='23' cy='31' r='10.5' fill='%23f59e0b' stroke='%23fef3c7' stroke-width='1.3'/%3E` +
+      `%3Crect x='19' y='27' width='8' height='8' rx='1' fill='%23b91c1c' stroke='%23fef3c7' stroke-width='.9'/%3E` +
+      `%3Cpath d='M13 51Q23 47 33 51' stroke='%23fde68a' stroke-width='1.1' stroke-linecap='round' opacity='.85'/%3E` +
+      `%3C/g%3E` +
+      svgBlossom(74, 42, 4.9, '%23fde047', '%23dc2626') +
+      svgBlossom(90, 68, 4.4, dao, '%23fde047') +
+      svgBlossom(24, 92, 4.2, '%23fde047', '%23ea580c') +
+      `%3Cpath d='M58 58C64 53 70 55 72 61C65 64 60 62 58 58Z' fill='%2334d399' fill-opacity='.72'/%3E` +
+      `%3Cpath d='M92 28L93.5 24L97.5 22.5L93.5 21L92 17L90.5 21L86.5 22.5L90.5 24Z' fill='%23fef3c7' opacity='.9'/%3E` +
+      `%3Ccircle cx='104' cy='50' r='1.9' fill='%23fde047' opacity='.85'/%3E` +
+      `%3C/svg%3E`
+    );
+  }
+
+  // Compact festive crest next to Home greeting text
+  function buildGreetingTetSvg(p = FALLBACK_PALETTE) {
+    const dao = encHex(p.secondary || '#f9a8d4');
+    return (
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 30' fill='none'%3E` +
+      svgLantern(15, 3, 0.72) +
+      svgBlossom(38, 16, 4.2, '%23fde047', '%23dc2626') +
+      svgBlossom(50, 11, 2.7, dao, '%23fde68a') +
+      `%3Cpath d='M28 8L28.8 5.8L31 5L28.8 4.2L28 2L27.2 4.2L25 5L27.2 5.8Z' fill='%23fef3c7'/%3E` +
+      `%3C/svg%3E`
     );
   }
 
@@ -213,8 +317,13 @@
     const CUST = '.agy-shell .flex-1.overflow-hidden.bg-background';
     const DLG = `${W} div[role="dialog"]`;
     const FRAME_GRAD = `linear-gradient(135deg,#fde68ac8,${p.secondary}a0 34%,#fb718560 60%,${p.primary}c0)`;
-    const tetBranchSvg = buildTetBranchSvg();
+    const tetEnabled = ui.tetDecor !== false;
+    const tetBranchSvg = buildTetBranchSvg(p);
     const tetLanternSvg = buildTetLanternsSvg();
+    const tetCanopySvg = buildTetCanopySvg(p);
+    const tetCanopyLanternsSvg = buildTetCanopyLanternsSvg();
+    const tetCharmSvg = buildTetCharmSvg(p);
+    const greetingTetSvg = buildGreetingTetSvg(p);
     const TB = `${R} .surface-composer>[data-ag-cs-top-toolbar="1"]`;
     const BUBBLE_BG = `linear-gradient(145deg,${p.bgCard}cc,${p.bgDeep}d9)`;
     const COMP_BG = `linear-gradient(145deg,${p.bgCard}94,${p.bgDeep}ad)`;
@@ -231,9 +340,16 @@
       `${R},${R}>body{--background:${p.bgDeep}!important;--content:${p.bgDeep}!important;--shell:${p.bgDeep}!important;--sidebar:${p.bgSidebar}!important;--card:${p.bgCard}c4!important;--card-border:${p.glow}3d!important;--border:${p.glow}2e!important;--secondary:${p.bgElevated}cf!important;--muted:${p.bgCard}b3!important;--foreground:${p.fgMain}!important;--secondary-foreground:${p.fgSub}!important;--muted-foreground:${p.fgMuted}!important;--placeholder:${p.fgPlaceholder}!important;--primary:${p.primary}!important;--primary-foreground:#f8fcff!important;--link:${p.link}!important;--focus-ring-color:${p.glow}7a!important;--bg-selection:${p.primary}45!important;--glass:${p.bgCard}b3!important;--glass-border:${p.glow}57!important;--glass-highlight:${p.sparkle}38!important;--shell-canvas:transparent!important;--ag-cs-accent:${p.glow}!important;--ag-cs-tonal-0:${p.bgDeep}!important;--ag-cs-tonal-1:${p.bgCard}!important;--ag-cs-tonal-2:${p.bgModal}!important;--ag-cs-tonal-3:${p.bgElevated}!important;--ag-cs-tonal-4:${p.bgActive}!important;--ag-cs-pill-bg:${p.bgElevated}bd!important;--ag-cs-panel-bg:${p.bgCard}c4!important;--ag-cs-popover-bg:${p.bgModal}d9!important;--ag-cs-menu-bg:${p.bgSidebar}db!important;--_di:${p.glow}!important;--_h1:${p.sparkle}!important;--_h2:${p.fgMain}!important;--_cb:${p.link}!important;--_na:${p.glow}!important;--_sb:linear-gradient(${p.glow},${p.primary})!important;--_rb:linear-gradient(${p.sparkle},${p.glow} 28%,${p.primary} 64%,${p.secondary})!important;--_rr:conic-gradient(${p.primary} 0deg,${p.glow} 140deg,${p.sparkle} 225deg,${p.secondary} 300deg,${p.primary} 360deg)!important;--_k1:${p.bgSidebar}99!important;--_k2:${p.bgElevated}c4!important;--_kb:${p.glow}45!important;--_tb:${p.bgCard}80!important;--_he:${p.bgElevated}85!important;--font-sans:"Google Sans Flex","Inter","Segoe UI Variable Text",system-ui,sans-serif!important;--font-mono:"Google Sans Code","Cascadia Code","JetBrains Mono",Consolas,ui-monospace,monospace!important;}`,
       `${R}>body{-webkit-font-smoothing:antialiased;font-optical-sizing:auto;}`,
 
-      // Hide disabled legacy prism-glass-theme card & disable heavy WebGL background aura/ripple when Spring wallpaper is active
+      // Hide disabled legacy prism-glass-theme card, neutralize duplicate style clash, & disable heavy WebGL background aura/ripple
       `${R} [data-testid="prism-glass-theme-card"]{display:none!important;}`,
       `${W} :is(.ag-cs-conv-aura-host,.ag-cs-ripple-host){display:none!important;}`,
+      // Antigravity 2.43.1 fix: prevent CSS text-box:trim-both + overflow-x:clip from clipping descenders (e.g. "Extra High")
+      `${R} :is([data-testid="model-selector-trigger-label"],[data-testid="model-selector-effort-group"]){text-box:normal!important;line-height:1.38!important;margin-top:0!important;margin-bottom:0!important;padding-top:1px!important;padding-bottom:2px!important;overflow-y:visible!important;}`,
+      `${R} [data-testid="model-selector-trigger"]{height:auto!important;min-height:28px!important;line-height:1.38!important;padding-top:2px!important;padding-bottom:2px!important;}`,
+      // Upgrade Orchestrator dim silhouette glyph inside Antigravity 2.43.1 model menu
+      `${R} [data-testid="model-selector-panel"] .ag-cs-model-glyph[data-brand="antigravity"]{opacity:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;}`,
+      `${R} [data-testid="model-selector-panel"] .ag-cs-model-glyph[data-brand="antigravity"] svg.ag-spark-orbit-svg{opacity:1!important;}`,
+      `${R} [data-ag-has-orch-glyph="1"] .ag-cs-model-glyph{display:none!important;}`,
 
       // Transparent backdrop chain when wallpaper is active (CRITICAL: beats obsidian-prism [data-ag-cs-conv-seat="1"] opaque rule!)
       `${W}>body${NH},${W} :is(.agy-shell,.agy-inset-shell,.agy-sheet,[data-main-content-body],[data-tiling-pane]>div.flex-1)${NH}{background:transparent!important;background-color:transparent!important;}`,
@@ -332,14 +448,35 @@
         `${R} .agy-shell .surface-composer::before{top:3px!important;}${R} .agy-shell .surface-composer::after{bottom:3px!important;transform:scaleY(-1)!important;}`,
 
       // Compact Tet home composer: obsidian-prism reserves 46px (inline !important margin) above the card for pets.
-      // Lift the pill row out of the frame so the frame is only the card; pills float on the wallpaper like a clean glass toolbar.
-      `${TB}{position:absolute!important;left:0!important;right:0!important;bottom:calc(100% + 6px)!important;padding:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important;}`,
-      `html[data-ag-cs-has-crab="1"]:root .surface-composer>[data-ag-cs-top-toolbar="1"]{bottom:calc(100% - 40px)!important;}`,
+      // Lift the pill row out of the frame so the frame is only the card; pills float cleanly on the wallpaper (beats .agy-home).
+      `${TB},${R} .agy-home .surface-composer>[data-ag-cs-top-toolbar="1"]{position:absolute!important;left:0!important;right:0!important;bottom:calc(100% + 6px)!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important;z-index:18!important;}`,
+      `html[data-ag-sapphire="on"][data-ag-cs-has-crab="1"]:root .surface-composer>[data-ag-cs-top-toolbar="1"],html[data-ag-sapphire="on"][data-ag-cs-has-crab="1"]:root .agy-home .surface-composer>[data-ag-cs-top-toolbar="1"]{bottom:calc(100% - 38px)!important;}`,
       `${TB} :is(button,[role="button"],a){pointer-events:auto!important;}`,
-      `${TB}::before{content:""!important;position:absolute!important;left:276px!important;top:-1px!important;width:190px!important;height:35px!important;background:url("${tetBranchSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.96!important;}`,
-      `${TB}::after{content:""!important;position:absolute!important;left:488px!important;top:-2px!important;width:52px!important;height:42px!important;background:url("${tetLanternSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;transform-origin:50% 0!important;animation:ag-sp-sway 5.2s ease-in-out infinite alternate!important;}`,
-      '@keyframes ag-sp-sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}',
-      '@media (prefers-reduced-motion:reduce){[data-ag-cs-top-toolbar="1"]::after{animation:none!important;}}',
+      ...(tetEnabled
+        ? [
+            `${TB}::before{content:""!important;position:absolute!important;left:272px!important;top:-4px!important;width:205px!important;height:38px!important;background:url("${tetBranchSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.96!important;}`,
+            `${TB}::after{content:""!important;position:absolute!important;left:486px!important;top:-4px!important;width:58px!important;height:50px!important;background:url("${tetLanternSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;transform-origin:50% 0!important;animation:ag-sp-sway 5.2s ease-in-out infinite alternate!important;}`,
+            // Subtle global Tet corner canopy (top-right Hoa Mai/Dao branch + swaying lanterns) & bottom-left Li Xi charm
+            `#ag-sapphire-tet-decor{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:14!important;contain:layout style!important;overflow:hidden!important;}`,
+            `html:not([data-ag-sapphire-clip="1"]) body[data-has-browser-hole="true"] #ag-sapphire-tet-decor,body[data-has-drawer-browser-hole="true"] #ag-sapphire-tet-decor,html[data-ag-sapphire-hole="1"] #ag-sapphire-tet-decor{display:none!important;}`,
+            `#ag-sapphire-tet-decor::before{content:""!important;position:fixed!important;top:36px!important;right:4px!important;width:276px!important;height:134px!important;background:url("${tetCanopySvg}") 100% 0/contain no-repeat!important;pointer-events:none!important;opacity:.92!important;}`,
+            `#ag-sapphire-tet-decor .ag-sp-tet-lanterns{position:fixed!important;top:64px!important;right:56px!important;width:104px!important;height:84px!important;background:url("${tetCanopyLanternsSvg}") 50% 0/contain no-repeat!important;pointer-events:none!important;transform-origin:54% 0!important;opacity:.94!important;animation:ag-sp-sway 6.2s ease-in-out infinite alternate!important;}`,
+            `#ag-sapphire-tet-decor::after{content:""!important;position:fixed!important;left:258px!important;bottom:10px!important;width:88px!important;height:82px!important;background:url("${tetCharmSvg}") 0 100%/contain no-repeat!important;pointer-events:none!important;opacity:.9!important;transition:left .22s cubic-bezier(.22,1,.36,1),opacity .18s ease!important;}`,
+            `html[data-ag-sapphire-sb-collapsed="1"] #ag-sapphire-tet-decor::after{left:14px!important;}`,
+            // Hide extra corner Tet graphics gracefully when a split browser pane covers the right edge or viewport is narrow
+            `html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor::before,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-lanterns{display:none!important;}`,
+            `@media (max-width:1160px){#ag-sapphire-tet-decor::after{opacity:0!important;}}`,
+            `@media (max-width:980px){#ag-sapphire-tet-decor::before{width:200px!important;height:98px!important;}#ag-sapphire-tet-decor .ag-sp-tet-lanterns{right:38px!important;top:56px!important;width:78px!important;height:64px!important;}}`,
+            // Home greeting festive miniature lantern & blossom crest
+            `${W} [data-testid="home-greeting"]{display:inline-flex!important;align-items:center!important;gap:8px!important;}`,
+            `${W} [data-testid="home-greeting"]::after{content:""!important;display:inline-block!important;width:48px!important;height:26px!important;background:url("${greetingTetSvg}") center/contain no-repeat!important;pointer-events:none!important;flex-shrink:0!important;}`,
+            // Subtle warm gold blossom sparkle on sticky Projects bar left corner (clear of label & filter button)
+            `${W} [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}{position:sticky!important;}`,
+            `${W} [data-testid="conversation-list-sidebar"] :is([style*="sticky"],.sticky).bg-sidebar${NH}::after{content:""!important;position:absolute!important;top:-6px!important;right:34px!important;width:14px!important;height:14px!important;background:url("${cornerSvg}") 0 0/contain no-repeat!important;pointer-events:none!important;opacity:.85!important;transform:rotate(90deg)!important;}`,
+          ]
+        : [`#ag-sapphire-tet-decor{display:none!important;}`]),
+      '@keyframes ag-sp-sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}',
+      '@media (prefers-reduced-motion:reduce){[data-ag-cs-top-toolbar="1"]::after,#ag-sapphire-tet-decor .ag-sp-tet-lanterns{animation:none!important;}}',
         `${R} .agy-shell .surface-composer>.surface-composer-card,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer>.surface-composer-card{background:${COMP_BG}!important;border:1px solid ${p.glow}4f!important;border-radius:14.5px!important;box-shadow:inset 0 1px 0 ${p.sparkle}2e!important;backdrop-filter:none!important;}`
       );
     }
@@ -354,6 +491,8 @@
     if (ui.glassCards !== false) {
       rules.push(
         `${R} .agy-shell [data-testid="agent-response"]{background:${p.bgDeep}b8!important;border:1px solid ${p.glow}4a!important;border-radius:14px!important;padding:12px 16px!important;line-height:1.62!important;box-shadow:inset 0 1px 0 ${p.sparkle}26,0 4px 14px #00000052!important;box-sizing:border-box!important;overflow:hidden!important;contain:style!important;}`,
+        `${R} .agy-shell [data-testid="step-plan"]{background:linear-gradient(155deg,${p.bgCard}9e,${p.bgDeep}b8)!important;border:1px solid ${p.glow}52!important;box-shadow:inset 0 1px 0 ${p.sparkle}2e,0 6px 18px #00000059!important;backdrop-filter:none!important;}`,
+        `${R} .agy-shell [data-testid="changed-files-card"]{background:${p.bgCard}9e!important;border:1px solid ${p.glow}47!important;box-shadow:inset 0 1px 0 ${p.sparkle}24!important;}`,
         `${R} .agy-shell [data-testid="agent-response"] :is(h1,h2,h3){font-weight:650!important;letter-spacing:-.015em!important;color:${p.sparkle}!important;}`,
         `${R} .agy-shell [data-testid="agent-response"] :not(pre)>code{font-family:var(--font-mono)!important;background:${p.primary}24!important;border:1px solid ${p.glow}3d!important;border-radius:5px!important;padding:1px 5px!important;color:${p.sparkle}!important;font-size:.9em!important;}`,
         `${R} .agy-shell [data-testid="agent-response"] :is(.md-table-bleed,.md-table-host){width:100%!important;min-width:0!important;max-width:100%!important;margin-inline:0!important;left:auto!important;right:auto!important;transform:none!important;}`,
@@ -429,5 +568,13 @@
     return rules.join('\n');
   }
 
-  return { buildSapphireCss, buildCornerSvg, buildOrnamentSvg, FALLBACK_PALETTE };
+  return {
+    buildSapphireCss,
+    buildCornerSvg,
+    buildOrnamentSvg,
+    buildTetCanopySvg,
+    buildTetCharmSvg,
+    buildGreetingTetSvg,
+    FALLBACK_PALETTE,
+  };
 });

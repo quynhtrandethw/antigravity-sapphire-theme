@@ -9,7 +9,7 @@
   const SNOW_ID = 'ag-sapphire-noel-snow';
   const W = 96;
   const H = 68;
-  const PARTICLE_COUNT = 16;
+  const PARTICLE_COUNT = 20;
 
   // Compact 1x pixel sprites for standalone fallback (yields cleanly when obsidian-prism's original dual-mascot-rig is mounted)
   const CRAB_COLORS = { '1': '#d97757', '2': '#f0a37e', '3': '#18181b', '4': '#a3482c', '6': '#fda4af' };
@@ -136,7 +136,7 @@
       f.rot = Math.random() * 6.283;
       f.rotV = -1.4 + Math.random() * 2.8;
       f.alpha = 0.42 + Math.random() * 0.42;
-      f.kind = Math.random() < 0.25 ? 2 : Math.random() < 0.62 ? 1 : 0;
+      f.kind = Math.random() < 0.22 ? 3 : Math.random() < 0.44 ? 2 : Math.random() < 0.72 ? 1 : 0;
       return f;
     }
 
@@ -195,10 +195,30 @@
         if (f.x < -16) f.x = fxW + 12;
         else if (f.x > fxW + 16) f.x = -12;
 
-        if (f.kind === 2) {
+        if (f.kind === 3) {
+          // Delicate drifting 5-petal miniature Hoa Mai / Hoa Dao blossom
+          fxCtx.save();
+          fxCtx.translate(f.x, f.y);
+          fxCtx.rotate(f.rot * 0.6);
+          fxCtx.globalAlpha = f.alpha * 0.86;
+          const pr = f.r * 0.78;
+          const dist = pr * 1.18;
+          fxCtx.fillStyle = (i & 1) === 0 ? (st.petalB || '#fde047') : (st.petalA || '#f9a8d4');
+          for (let k = 0; k < 5; k++) {
+            const ang = k * 1.2566;
+            fxCtx.beginPath();
+            fxCtx.arc(Math.cos(ang) * dist, Math.sin(ang) * dist, pr, 0, 6.283);
+            fxCtx.fill();
+          }
+          fxCtx.fillStyle = (i & 1) === 0 ? '#ef4444' : '#fde047';
+          fxCtx.beginPath();
+          fxCtx.arc(0, 0, pr * 0.62, 0, 6.283);
+          fxCtx.fill();
+          fxCtx.restore();
+        } else if (f.kind === 2) {
           // Twinkling golden Tet spring sparkle
-          const q = f.r * 1.15;
-          fxCtx.globalAlpha = f.alpha * (0.6 + 0.4 * Math.sin(f.swayP * 2.2));
+          const q = f.r * 1.22;
+          fxCtx.globalAlpha = f.alpha * (0.62 + 0.38 * Math.sin(f.swayP * 2.2));
           fxCtx.fillStyle = st.spark || '#fde68a';
           fxCtx.fillRect(f.x - q, f.y - 0.6, q * 2, 1.2);
           fxCtx.fillRect(f.x - 0.6, f.y - q, 1.2, q * 2);

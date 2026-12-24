@@ -1,7 +1,7 @@
 {
   "name": "antigravity-sapphire-theme",
-  "version": "2.1.0",
-  "description": "Zero-dependency ultra-smooth Spring / Tet Glastic Glass Studio with 12 handcrafted themes, drifting peach & apricot blossom FX, custom wallpapers & avatars, and crisp multi-color model icons for Antigravity.",
+  "version": "2.2.0",
+  "description": "Zero-dependency Antigravity 2.43+ Spring / Tet Glastic Glass Studio with 12 handcrafted themes, hanging red-gold lanterns, Hoa Mai/Hoa Dao blossom decor, custom wallpapers & avatars, and crisp multi-color model icons.",
   "type": "module",
   "license": "MIT",
   "engines": {

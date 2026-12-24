@@ -123,6 +123,10 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-ag-cs-conv-seat="1"]'), 'Conversation seat transparency override must exist so wallpaper shows in chat');
   assert.ok(css.includes('svg[viewBox="0 0 180 180"]:not([data-ag-brand-custom="1"]):not([data-ag-sapphire-brand="1"]){display:none!important;}'), 'Permanent anti-duplicate Antigravity logo CSS rule must exist');
   assert.ok(css.includes('[data-testid="prism-glass-theme-card"]{display:none!important;}'), 'Legacy disabled prism-glass-theme card must stay hidden');
+  assert.ok(css.includes('text-box:normal!important') && css.includes('overflow-y:visible!important'), 'Antigravity 2.43.1 model label descender clipping fix must exist');
+  assert.ok(css.includes('.agy-home .surface-composer>[data-ag-cs-top-toolbar="1"]'), 'Home floating toolbar must override .agy-home specificity');
+  assert.ok(css.includes('#ag-sapphire-tet-decor::before') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-lanterns') && css.includes('#ag-sapphire-tet-decor::after'), 'Tet canopy branch, swaying lanterns, and Li Xi charm rules must exist');
+  assert.ok(css.includes('[data-testid="step-plan"]'), 'Antigravity 2.43.1 frosted step-plan card rule must exist');
   assert.ok(buildOrnamentSvg(paletteMod.PRESETS.sapphire).includes('%23f9a8d4'), 'Ornament SVG should include spring pink-blossom glint');
 
   let depth = 0;
@@ -512,11 +516,13 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(trig.children[0].getAttribute('data-brand'), 'gemini');
   const gemSvg = trig.children[0].children[0];
   assert.equal(gemSvg.tagName, 'SVG');
-  const gemClipStyle = gemSvg.children[0].getAttribute('style');
-  assert.equal(gemClipStyle.includes('clip-path:path('), true, 'Fallback Gemini glyph must keep path() clip fallback');
-  assert.equal(gemClipStyle.includes('clip-path:shape(') && gemClipStyle.includes('view-box'), true, 'Gemini glyph must use responsive shape(...) view-box clip to avoid small-icon cropping');
-  assert.equal(gemSvg.children[0].children[1].getAttribute('style'), 'filter:blur(2.4px)', 'Gemini gradient lobes must blend smoothly with 2.4px blur');
-  assert.equal(gemSvg.children[0].children.length, 2, 'Gemini glyph must omit washed-out white center circle');
+  const gemDefs = gemSvg.children[0];
+  const gemClipG = gemSvg.children[1];
+  assert.equal(gemDefs.tagName, 'DEFS', 'Gemini/Orchestrator glyph must define crisp pure-SVG clipPath and radialGradients');
+  assert.equal(gemDefs.children.filter((c) => c.tagName === 'RADIALGRADIENT').length, 4, 'Gemini/Orchestrator glyph must use 4 smooth radial gradients');
+  assert.ok(String(gemClipG.getAttribute('clip-path') || '').startsWith('url(#ag-sp-gem-'), 'Gemini/Orchestrator group must clip via SVG url(#clipPath)');
+  assert.equal(gemClipG.children.length, 5, 'Gemini/Orchestrator clip group must layer base + 4 color radial gradients');
+  assert.ok(doc.getElementById('ag-sapphire-tet-decor'), 'Global Tet decor overlay must mount on document.body');
   assert.equal(nativeGemRow.getAttribute('data-ag-has-glyph'), null, 'Rows with native 192px img must keep crisp official Gemini icon and never get replaced');
   assert.equal(claudeLead.getAttribute('data-ag-has-glyph'), '1');
   assert.equal(claudeRow.getAttribute('data-ag-has-glyph'), '1');
@@ -602,6 +608,7 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(appOrigSvg.getAttribute('data-ag-sapphire-brand-orig'), null, 'Original Antigravity A SVG must restore on teardown');
   assert.equal(appBtn.children.filter((c) => c.getAttribute('data-ag-sapphire-brand') === '1').length, 0);
   assert.equal(doc.getElementById('ag-sapphire-noel-snow'), null, 'Global Noel snowfall canvas must be removed on teardown');
+  assert.equal(doc.getElementById('ag-sapphire-tet-decor'), null, 'Global Tet decor overlay must be removed on teardown');
   assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-sb-collapsed'), null, 'Collapsed sidebar attr must clear on teardown');
   assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-clip'), null, 'Browser clip attr must clear on teardown');
   assert.equal(appBtn.getAttribute('aria-label'), 'Application Menu', 'Original Antigravity 2.39+ Application Menu label must restore on teardown');

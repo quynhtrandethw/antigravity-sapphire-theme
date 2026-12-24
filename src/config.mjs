@@ -136,6 +136,7 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
       glassCards: ui.glassCards !== false,
       doubleBubble: ui.doubleBubble !== false,
       mascots: ui.mascots !== false,
+      tetDecor: ui.tetDecor !== false,
     },
     avatars: {
       enabled: av.enabled !== false,

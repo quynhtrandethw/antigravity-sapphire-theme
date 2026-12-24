@@ -6,8 +6,8 @@
 
 **Zero-Dependency Ultra-Smooth Spring / Tết Glastic Glass Studio & 12 Curated Themes for Google Antigravity**
 
-[![Version](https://img.shields.io/badge/Version-2.1.0-2b7fff?style=flat-square)](./package.json)
-[![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.41%2B-38bdf8?style=flat-square)](./README.md)
+[![Version](https://img.shields.io/badge/Version-2.2.0-2b7fff?style=flat-square)](./package.json)
+[![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.43%2B-38bdf8?style=flat-square)](./README.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square)](./package.json)
 [![Target FPS](https://img.shields.io/badge/Target%20FPS-60%20%7C%20120%20%7C%20144-818cf8?style=flat-square)](#configuration-reference)
@@ -28,7 +28,7 @@
 
 ## Overview
 
-**Antigravity Sapphire Theme (`v2.1.0`)** transforms Google Antigravity (`2.33 – 2.41+`) with **12 bespoke Spring / Tết translucent Glastic themes**, gentle low-overhead **peach & apricot blossom petal FX**, bespoke Spring SVG accents, high-contrast frosted glass across Home, Chat, Automations, Plugins, Settings, and Built-in Browser tabs, and clean zero-duplicate coexistence with native Antigravity and `obsidian-prism` companions.
+**Antigravity Sapphire Theme (`v2.2.0`)** transforms Google Antigravity (`2.33 – 2.43+`) with **12 bespoke Spring / Tết translucent Glastic themes**, top-right sweeping **Hoa Đào & Hoa Mai blossom canopy with swaying red-gold Đèn Lồng lanterns**, bottom-left **Lì Xì lucky red envelope charm**, gentle low-overhead **5-petal blossom & petal FX**, Antigravity 2.43+ fixes (floating home composer pills, `Extra High` descender fix, pure-SVG 4-color `Orchestrator` sparkle, frosted `step-plan` card), and clean zero-duplicate coexistence with `obsidian-prism` (legacy `prism-glass-theme` auto-yields).
 
 ---
 

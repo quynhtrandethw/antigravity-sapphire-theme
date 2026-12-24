@@ -5,6 +5,6 @@
   ],
   "restart_policy": "always",
   "display_name": "Sapphire Spring Studio Daemon",
-  "description": "Zero-dependency 60 FPS Spring/Tet Glastic live theme injector and settings bridge for Antigravity.",
+  "description": "Zero-dependency Antigravity 2.43+ Spring/Tet Glastic live theme injector and settings bridge.",
   "has_web_ui": false
 }

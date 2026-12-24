@@ -22,7 +22,8 @@
     "compactPills": true,
     "glassCards": true,
     "doubleBubble": true,
-    "mascots": true
+    "mascots": true,
+    "tetDecor": true
   },
   "avatars": {
     "enabled": true,
