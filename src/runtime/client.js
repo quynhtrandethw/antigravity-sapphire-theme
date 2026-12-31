@@ -628,11 +628,22 @@
         el.id = TET_ID;
         el.setAttribute('data-ag-owned', '1');
         el.setAttribute('aria-hidden', 'true');
-        const lanterns = doc.createElement('div');
-        lanterns.className = 'ag-sp-tet-lanterns';
-        lanterns.setAttribute('data-ag-owned', '1');
-        el.appendChild(lanterns);
+        for (const cls of ['ag-sp-tet-ribbon', 'ag-sp-tet-lanterns', 'ag-sp-tet-couplet']) {
+          const part = doc.createElement('div');
+          part.className = cls;
+          part.setAttribute('data-ag-owned', '1');
+          el.appendChild(part);
+        }
         doc.body.appendChild(el);
+      } else if (el && doc.createElement) {
+        for (const cls of ['ag-sp-tet-ribbon', 'ag-sp-tet-lanterns', 'ag-sp-tet-couplet']) {
+          if (!el.querySelector?.(`.${cls}`)) {
+            const part = doc.createElement('div');
+            part.className = cls;
+            part.setAttribute('data-ag-owned', '1');
+            el.appendChild(part);
+          }
+        }
       }
     }
 
@@ -758,9 +769,10 @@
 
       // 1b. Curated Spring / Tet Glastic Theme Gallery
       const catalog = Array.isArray(themesMod?.THEME_CATALOG) ? themesMod.THEME_CATALOG : [];
+      const liveThemes = catalog.filter((t) => t.defaultMode === 'video');
       const themeHdr = mk('div', 'ag-sp-row');
-      themeHdr.appendChild(mk('span', 'ag-sp-section-lbl', `${catalog.length} Spring & Tet Glastic Themes`));
-      const activeThemeBadge = mk('span', 'ag-sp-badge', getActiveTheme()?.name || 'Azure Spring');
+      themeHdr.appendChild(mk('span', 'ag-sp-section-lbl', `${catalog.length} Spring & Tet Themes (${liveThemes.length} LIVE)`));
+      const activeThemeBadge = mk('span', 'ag-sp-badge', getActiveTheme()?.name || 'Moonlight Lantern');
       themeHdr.appendChild(activeThemeBadge);
       card.appendChild(themeHdr);
 
@@ -865,6 +877,28 @@
       vidGrp.append(liveModeBtn, staticModeBtn, pickVidBtn, defaultVidBtn, pauseBlurBtn, speedBtn);
       vidRow.appendChild(vidGrp);
       card.appendChild(vidRow);
+
+      // Quick 1-click Live Video switcher row
+      const quickVidRow = mk('div', 'ag-sp-row');
+      const quickVidGrp = mk('div', 'ag-sp-group');
+      quickVidGrp.appendChild(mk('span', 'ag-sp-sub', 'Live Pack:'));
+      const quickVidButtons = liveThemes.map((lt) => {
+        const qb = mk('button', 'ag-sp-btn', lt.name);
+        qb.type = 'button';
+        qb.addEventListener('click', async () => {
+          statusText.textContent = `Loading ${lt.name}...`;
+          const res = await rpc.call('select-theme', { themeId: lt.id }, 25000);
+          if (res?.ok && res.config) {
+            extractedForUri = '';
+            applyState(res.config, res.wallpaperDataUri || wallpaperUri, res.videoStreamUrl || '');
+            statusText.textContent = `LIVE: ${lt.name}`;
+          }
+        });
+        quickVidGrp.appendChild(qb);
+        return [lt.id, qb];
+      });
+      quickVidRow.appendChild(quickVidGrp);
+      if (quickVidButtons.length > 1) card.appendChild(quickVidRow);
 
       // 2. Background Upload & Live Sliders
       const wpRow = mk('div', 'ag-sp-row');
@@ -1021,10 +1055,11 @@
         const activePal = getActivePalette();
         if (activePal) swatch.style.background = `linear-gradient(135deg,${activePal.glow},${activePal.primary})`;
         activeThemeBadge.textContent = activeTheme?.name || 'Azure Spring';
+        const isLiveMode = cfg.wallpaper?.mode === 'video';
         for (const [tid, tc] of themeCards) tc.setAttribute('data-active', tid === activeTheme?.id ? '1' : '0');
+        for (const [ltid, qb] of quickVidButtons) qb.setAttribute('data-active', isLiveMode && ltid === activeTheme?.id ? '1' : '0');
         masterBtn.textContent = cfg.enabled ? 'Enabled' : 'Off';
         masterBtn.setAttribute('data-active', cfg.enabled ? '1' : '0');
-        const isLiveMode = cfg.wallpaper?.mode === 'video';
         liveModeBtn.setAttribute('data-active', isLiveMode ? '1' : '0');
         staticModeBtn.setAttribute('data-active', !isLiveMode ? '1' : '0');
         pauseBlurBtn.setAttribute('data-active', cfg.wallpaper?.pauseOnBlur !== false ? '1' : '0');

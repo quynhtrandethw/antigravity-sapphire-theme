@@ -9,7 +9,7 @@
   const SNOW_ID = 'ag-sapphire-noel-snow';
   const W = 96;
   const H = 68;
-  const PARTICLE_COUNT = 20;
+  const PARTICLE_COUNT = 24;
 
   // Compact 1x pixel sprites for standalone fallback (yields cleanly when obsidian-prism's original dual-mascot-rig is mounted)
   const CRAB_COLORS = { '1': '#d97757', '2': '#f0a37e', '3': '#18181b', '4': '#a3482c', '6': '#fda4af' };
@@ -136,7 +136,7 @@
       f.rot = Math.random() * 6.283;
       f.rotV = -1.4 + Math.random() * 2.8;
       f.alpha = 0.42 + Math.random() * 0.42;
-      f.kind = Math.random() < 0.22 ? 3 : Math.random() < 0.44 ? 2 : Math.random() < 0.72 ? 1 : 0;
+      f.kind = Math.random() < 0.28 ? 3 : Math.random() < 0.50 ? 2 : Math.random() < 0.76 ? 1 : 0;
       return f;
     }
 

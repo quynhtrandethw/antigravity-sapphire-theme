@@ -21,7 +21,7 @@ Usage:
   npm run customize -- [options]
 
 Options:
-  --theme <id>           Select one of the 24 curated Spring / Tet Glastic themes
+  --theme <id>           Select one of the 27 curated Spring / Tet themes (4 LIVE)
   --mode <video|image>   Switch between Live Video and Static Image wallpaper
   --video <path>         Set custom live wallpaper video (.mp4 / .webm)
   --pause-on-blur <bool> Pause live video when Antigravity loses focus (default: true)

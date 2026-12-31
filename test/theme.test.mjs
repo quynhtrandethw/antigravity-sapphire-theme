@@ -127,7 +127,7 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-testid="prism-glass-theme-card"]{display:none!important;}'), 'Legacy disabled prism-glass-theme card must stay hidden');
   assert.ok(css.includes('text-box:normal!important') && css.includes('overflow-y:visible!important'), 'Antigravity 2.43.1 model label descender clipping fix must exist');
   assert.ok(css.includes('.agy-home .surface-composer>[data-ag-cs-top-toolbar="1"]'), 'Home floating toolbar must override .agy-home specificity');
-  assert.ok(css.includes('#ag-sapphire-tet-decor::before') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-lanterns') && css.includes('#ag-sapphire-tet-decor::after'), 'Tet canopy branch, swaying lanterns, and Li Xi charm rules must exist');
+  assert.ok(css.includes('#ag-sapphire-tet-decor::before') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-lanterns') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-couplet') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-ribbon') && css.includes('#ag-sapphire-tet-decor::after'), 'Tet canopy branch, ribbon, swaying lanterns, Cau Doi couplet, and double Li Xi charm rules must exist');
   assert.ok(css.includes('[data-testid="step-plan"]'), 'Antigravity 2.43.1 frosted step-plan card rule must exist');
   assert.ok(buildOrnamentSvg(paletteMod.PRESETS.sapphire).includes('%23f9a8d4'), 'Ornament SVG should include spring pink-blossom glint');
 
@@ -754,8 +754,8 @@ test('lightweight Spring petal FX & standalone fallback yield cleanly to origina
   assert.equal(clickCb, null, 'Click listener must clean up on destroy');
 });
 
-test('all 24 curated Spring / Tet themes have valid thumbnails, distinct palettes, and blossom ornaments', () => {
-  assert.equal(THEME_CATALOG.length, 24, 'Must ship exact 24 Spring / Tet themes (1 Live Video + 23 static)');
+test('all 27 curated Spring / Tet themes (4 LIVE) have valid thumbnails, distinct palettes, and blossom ornaments', () => {
+  assert.equal(THEME_CATALOG.length, 27, 'Must ship exact 27 Spring / Tet themes (4 Live Video + 23 static)');
   const thumbs = loadThemeThumbnails(REPO_ROOT);
   const manifest = readMediaManifest(REPO_ROOT);
   const seenPalettes = new Set();
@@ -777,10 +777,13 @@ test('all 24 curated Spring / Tet themes have valid thumbnails, distinct palette
     assert.ok(css.includes(`--primary:${t.palette.primary}!important`), `${t.id} CSS must apply primary accent`);
   }
 
-  const liveTheme = THEME_CATALOG.find((t) => t.id === 'moonlight-lantern');
-  assert.ok(liveTheme && liveTheme.defaultMode === 'video' && liveTheme.videoAsset === 'iuno-moonlight-lantern.mp4');
-  assert.equal(seenPalettes.size, 24, 'All 24 themes must have unique color palettes');
-  assert.equal(seenOrnaments.size, 24, 'All 24 themes must have distinct Spring SVG ornaments');
+  const liveThemes = THEME_CATALOG.filter((t) => t.defaultMode === 'video');
+  assert.equal(liveThemes.length, 4, 'Must ship 4 Live Video themes');
+  for (const lt of liveThemes) {
+    assert.ok(manifest?.videos?.[lt.videoAsset]?.id, `Live video missing from Drive manifest: ${lt.videoAsset}`);
+  }
+  assert.equal(seenPalettes.size, 27, 'All 27 themes must have unique color palettes');
+  assert.equal(seenOrnaments.size, 27, 'All 27 themes must have distinct Spring SVG ornaments');
 });
 
 test('loopback HTTP 206 video streaming server validates magic bytes, enforces token, and streams ranges cleanly', async () => {

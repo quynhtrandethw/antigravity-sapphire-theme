@@ -39,9 +39,15 @@ export function findLocalVideoFile(cfg, { homeDir = os.homedir(), rootDir = REPO
     path.join(homeDir, 'Videos', assetName),
   ];
 
-  // Fallback for original default filename inside user's Videos directory
-  if (assetName === 'iuno-moonlight-lantern.mp4') {
-    candidates.push(path.join(homeDir, 'Videos', 'iuno-moonlight-lantern-wuthering-waves-moewalls-com.mp4'));
+  // Fallback for original MoeWalls filenames inside user's Videos directory
+  const origFallbacks = {
+    'iuno-moonlight-lantern.mp4': 'iuno-moonlight-lantern-wuthering-waves-moewalls-com.mp4',
+    'iuno-moonlit-tide.mp4': 'iuno-arrow-of-the-moonlit-tide-wuthering-waves-moewalls-com.mp4',
+    'hiyuki-wishes.mp4': 'hiyuki-entrust-your-wishes-to-me-wuthering-waves-moewalls-com.mp4',
+    'hydrangeas-garden.mp4': 'hydrangeas-garden-wandering-witch-the-journey-of-elaina-moewalls-com.mp4',
+  };
+  if (origFallbacks[assetName]) {
+    candidates.push(path.join(homeDir, 'Videos', origFallbacks[assetName]));
   }
 
   for (const cand of candidates) {

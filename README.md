@@ -4,9 +4,9 @@
 
 # Antigravity Sapphire Theme
 
-**Zero-Dependency Ultra-Smooth Live Video & Spring / Tết Glastic Glass Studio (24 Themes) for Google Antigravity**
+**Zero-Dependency Ultra-Smooth Live Video & Tết Glastic Glass Studio (27 Themes · 4 LIVE) for Google Antigravity**
 
-[![Version](https://img.shields.io/badge/Version-2.4.0-2b7fff?style=flat-square)](./package.json)
+[![Version](https://img.shields.io/badge/Version-2.5.0-2b7fff?style=flat-square)](./package.json)
 [![Antigravity](https://img.shields.io/badge/Antigravity-2.33%20%E2%80%93%202.43%2B-38bdf8?style=flat-square)](./README.md)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.0-38bdf8?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=flat-square)](./package.json)
@@ -28,7 +28,7 @@
 
 ## Overview
 
-**Antigravity Sapphire Theme (`v2.4.0`)** transforms Google Antigravity (`2.33 – 2.43+`) with **hardware-accelerated Live Video Backgrounds (`MP4` / `WebM` over loopback HTTP `206` Range streaming, auto-pausing on blur for 0% idle GPU)** — defaulting to **Moonlight Lantern**, **24 bespoke Spring / Tết translucent Glastic themes**, **Google Drive media hosting (`npm run sync:media`)** to keep the GitHub repository ultra-light, top-right sweeping **Hoa Đào & Hoa Mai blossom canopy with swaying red-gold Đèn Lồng lanterns**, bottom-left **Lì Xì lucky red envelope charm**, and zero-duplicate coexistence with `obsidian-prism`.
+**Antigravity Sapphire Theme (`v2.5.0`)** transforms Google Antigravity (`2.33 – 2.43+`) with **4 built-in Live Video Backgrounds (`MP4` / `WebM` over loopback HTTP `206` Range streaming, auto-pausing on blur for 0% idle GPU)**, **27 bespoke Spring / Tết translucent Glastic themes**, **Google Drive media hosting (`npm run sync:media`)**, sweeping **Hoa Đào & Hoa Mai canopy with swaying red-gold Đèn Lồng lanterns & Câu Đối diamond medallion**, **double Lì Xì red envelopes charm**, **gold-crimson top ribbon**, and zero-duplicate coexistence with `obsidian-prism`.
 
 ---
 
@@ -39,12 +39,15 @@
 - **0% Idle GPU Power Saver**: Automatically pauses playback (`pauseOnBlur: true`) whenever Antigravity is minimized, unfocused, or covered by a full browser hole, and frees decoder VRAM cleanly on mode switch or teardown.
 - **Google Drive Asset Hosting (`config/media-manifest.json`)**: Heavy live videos (`1080p60` smooth + `4K60` archive) and the full 24-wallpaper HD pack live in Google Drive ([Tài Nguyên Ảnh Video UI/UX Antigravity](https://drive.google.com/drive/folders/1tKs-UIXx7dcN7f31s0cVcNa7m_C0FIs4)) so Git pushes stay fast and lightweight. Run `npm run sync:media` anytime to sync missing assets into `~/Pictures/Antigravity/sapphire-theme/`.
 
-### 24 Handcrafted Live Video & Spring / Tết Themes
+### 27 Handcrafted Live Video & Spring / Tết Themes (4 LIVE)
 Switch themes in one click inside **Settings -> Appearance -> Sapphire Spring Studio (Tet Edition)** or via CLI. Every theme bundles calibrated dark-glass opacity & contrast tokens so white typography remains crisp even over bright artwork.
 
 | Preset ID | Display Name | Spring / Tết Mood & Palette | Ambient FX |
 | :--- | :--- | :--- | :--- |
 | `moonlight-lantern` | **Moonlight Lantern** *(Default · LIVE)* | Live MP4 video, moonlight sapphire `#050e20`, lantern gold `#fde047`, sky `#38bdf8` | Floating lanterns & glints |
+| `moonlit-tide` | **Moonlit Tide** *(LIVE)* | Live MP4 video, moonlit cerulean `#07132c`, water cyan `#67e8f9`, antique gold `#f5c97a` | Aqua petals & sparkles |
+| `hiyuki-wishes` | **Crimson Wishes** *(LIVE)* | Live MP4 video, red silk ribbon `#e11d48`, glacier `#bae6fd`, tassel gold `#fbbf24` | Crimson & gold lanterns |
+| `hydrangeas-garden` | **Hydrangea Spring** *(LIVE)* | Live MP4 video, periwinkle `#6366f1`, sakura `#f472b6`, bow gold `#facc15` | Hydrangea & blush petals |
 | `sapphire-winter` | **Azure Spring** | Deep sapphire `#040a18`, ice cyan `#67e8f9`, peach blossom `#f9a8d4` | Peach petals & gold glints |
 | `thunder-flash` | **Golden Apricot** | Royal indigo `#060d24`, Tết Hoa Mai `#f5b731`, electric cyan `#38e8ff` | Apricot gold petals |
 | `astral-halo` | **Imperial Blossom** | Silk slate `#0c131c`, imperial gold `#e8c47c`, lotus cyan `#a5e3f2` | Gold & rose petals |
