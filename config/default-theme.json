@@ -29,7 +29,8 @@
     "doubleBubble": true,
     "mascots": true,
     "tetDecor": true,
-    "dreamyAura": true
+    "dreamyAura": true,
+    "tetFxLevel": "lush"
   },
   "avatars": {
     "enabled": true,

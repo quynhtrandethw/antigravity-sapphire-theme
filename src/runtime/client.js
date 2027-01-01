@@ -125,6 +125,7 @@
       ? mascotMod.createMascotController(doc, win, () => ({
           targetFps: cfg.targetFps || 60,
           springFx: getActiveTheme()?.springFx,
+          tetFxLevel: cfg.ui?.tetFxLevel || 'lush',
         }))
       : null;
 
@@ -665,7 +666,7 @@
         el?.remove?.();
         return;
       }
-      const parts = ['ag-sp-tet-ribbon', 'ag-sp-tet-lanterns', 'ag-sp-tet-couplet', 'ag-sp-tet-cloud'];
+      const parts = ['ag-sp-tet-ribbon', 'ag-sp-tet-lanterns', 'ag-sp-tet-hanging-lixi', 'ag-sp-tet-couplet', 'ag-sp-tet-cloud'];
       if (!el && doc.body) {
         el = doc.createElement('div');
         el.id = TET_ID;
@@ -693,6 +694,7 @@
     function syncMascots() {
       if (!mascots) return;
       mascots.setSpringFx?.(getActiveTheme()?.springFx);
+      mascots.setTetFxLevel?.(cfg.ui?.tetFxLevel || 'lush');
       if (cfg.enabled && cfg.ui?.mascots !== false) mascots.mount();
       else mascots.unmount();
     }
@@ -1091,6 +1093,15 @@
         modGrp.appendChild(b);
         return [k, b];
       });
+      const tetFxBtn = mk('button', 'ag-sp-btn', '');
+      tetFxBtn.type = 'button';
+      tetFxBtn.title = 'Cycle falling Hoa Mai, Hoa Dao, Bao Li Xi & sky lantern density';
+      tetFxBtn.addEventListener('click', () => {
+        const cur = cfg.ui?.tetFxLevel || 'lush';
+        const next = cur === 'lush' ? 'gentle' : cur === 'gentle' ? 'off' : 'lush';
+        pushPatch({ ui: { tetFxLevel: next } });
+      });
+      fpsGrp.appendChild(tetFxBtn);
       perfRow.append(fpsGrp, modGrp);
       card.appendChild(perfRow);
 
@@ -1123,6 +1134,9 @@
         shapeBtn.textContent = rad >= 45 ? 'Circle' : 'Soft';
         for (const [val, b] of fpsButtons) b.setAttribute('data-active', Number(cfg.targetFps) === val ? '1' : '0');
         for (const [k, b] of modButtons) b.setAttribute('data-active', cfg.ui?.[k] !== false ? '1' : '0');
+        const fxLvl = cfg.ui?.tetFxLevel || 'lush';
+        tetFxBtn.textContent = fxLvl === 'lush' ? 'Tet FX: Lush' : fxLvl === 'gentle' ? 'Tet FX: Gentle' : 'Tet FX: Off';
+        tetFxBtn.setAttribute('data-active', fxLvl !== 'off' ? '1' : '0');
       };
 
       refreshCardUi();

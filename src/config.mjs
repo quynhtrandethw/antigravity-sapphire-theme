@@ -143,6 +143,7 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
       mascots: ui.mascots !== false,
       tetDecor: ui.tetDecor !== false,
       dreamyAura: ui.dreamyAura !== false,
+      tetFxLevel: ui.tetFxLevel === 'gentle' || ui.tetFxLevel === 'off' ? ui.tetFxLevel : 'lush',
     },
     avatars: {
       enabled: av.enabled !== false,

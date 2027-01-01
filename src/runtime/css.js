@@ -403,6 +403,10 @@
       svgBlossom(24, 102, 4.6, '%23fde047', '%23ea580c') +
       svgBlossom(68, 22, 3.8, dao, '%23fde68a') +
       `%3Cpath d='M66 62C72 57 78 59 80 65C73 68 68 66 66 62Z' fill='%2334d399' fill-opacity='.78'/%3E` +
+      `%3Ccircle cx='122' cy='96' r='7.2' fill='%23f59e0b' stroke='%23fef3c7' stroke-width='1.1'/%3E` +
+      `%3Crect x='119.5' y='93.5' width='5' height='5' rx='.6' fill='%23991b1b' stroke='%23fef3c7' stroke-width='.7'/%3E` +
+      `%3Ccircle cx='106' cy='112' r='5.6' fill='%23fde047' stroke='%23fffbeb' stroke-width='.95'/%3E` +
+      `%3Crect x='104.2' y='110.2' width='3.6' height='3.6' rx='.4' fill='%23991b1b'/%3E` +
       `%3Cpath d='M110 26L111.8 21.4L116.4 19.6L111.8 17.8L110 13.2L108.2 17.8L103.6 19.6L108.2 21.4Z' fill='%23fef3c7' opacity='.96'/%3E` +
       `%3Ccircle cx='124' cy='52' r='2.1' fill='%23fde047' opacity='.92'/%3E` +
       `%3C/svg%3E`
@@ -434,19 +438,58 @@
     );
   }
 
-  // Bottom-right ethereal auspicious cloud wave (May Tuong Van) + miniature rising Hoa Dang sky lantern
+  // Swaying miniature Bao Li Xi & golden lucky coins dangling right off the top-right Hoa Mai/Dao branch
+  function buildTetHangingLixiSvg() {
+    const miniLixi = (cx, yTop, s = 1) => {
+      const k = (n) => Number(n).toFixed(1);
+      const w = 16 * s;
+      const h = 23 * s;
+      const lx = cx - w / 2;
+      const ly = yTop + 14;
+      return (
+        `%3Cline x1='${k(cx)}' y1='0' x2='${k(cx)}' y2='${k(ly)}' stroke='%23fbbf24' stroke-width='1.15'/%3E` +
+        `%3Ccircle cx='${k(cx)}' cy='${k(ly + h * 0.5)}' r='${k(18 * s)}' fill='url(%23aglh)' opacity='.46'/%3E` +
+        `%3Crect x='${k(lx)}' y='${k(ly)}' width='${k(w)}' height='${k(h)}' rx='2.5' fill='%23b91c1c' stroke='%23fde047' stroke-width='1.2'/%3E` +
+        `%3Cpath d='M${k(lx)} ${k(ly + 4 * s)}Q${k(cx)} ${k(ly + 9.5 * s)} ${k(lx + w)} ${k(ly + 4 * s)}' fill='%23dc2626' stroke='%23fde047' stroke-width='.9'/%3E` +
+        `%3Ccircle cx='${k(cx)}' cy='${k(ly + h * 0.54)}' r='${k(3.6 * s)}' fill='%23f59e0b' stroke='%23fef3c7' stroke-width='.75'/%3E` +
+        `%3Crect x='${k(cx - 1.3 * s)}' y='${k(ly + h * 0.54 - 1.3 * s)}' width='${k(2.6 * s)}' height='${k(2.6 * s)}' fill='%23b91c1c'/%3E` +
+        `%3Cline x1='${k(cx)}' y1='${k(ly + h)}' x2='${k(cx)}' y2='${k(ly + h + 11 * s)}' stroke='%23ef4444' stroke-width='1.2'/%3E` +
+        `%3Ccircle cx='${k(cx)}' cy='${k(ly + h + 11 * s)}' r='${k(1.8 * s)}' fill='%23fde047'/%3E`
+      );
+    };
+    return (
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 78' fill='none'%3E` +
+      svgGlowDefs() +
+      miniLixi(24, 2, 1.0) +
+      `%3Cline x1='52' y1='0' x2='52' y2='22' stroke='%23fde047' stroke-width='1.1'/%3E` +
+      `%3Ccircle cx='52' cy='28' r='11' fill='url(%23aglh)' opacity='.46'/%3E` +
+      `%3Ccircle cx='52' cy='28' r='6.2' fill='%23f59e0b' stroke='%23fef3c7' stroke-width='1.05'/%3E` +
+      `%3Crect x='49.8' y='25.8' width='4.4' height='4.4' fill='%23991b1b' stroke='%23fef3c7' stroke-width='.6'/%3E` +
+      `%3Cline x1='52' y1='34.2' x2='52' y2='45' stroke='%23fde047' stroke-width='1.1'/%3E` +
+      miniLixi(74, 8, 0.84) +
+      `%3C/svg%3E`
+    );
+  }
+
+  // Bottom-right ethereal auspicious cloud wave (May Tuong Van) + rising Hoa Dang + golden firework spark (Phao Hoa Xuan)
   function buildTetCloudSvg(p = FALLBACK_PALETTE) {
     const sc = encHex(p.secondary || '#f9a8d4');
     return (
-      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 68' fill='none'%3E` +
+      `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 116 84' fill='none'%3E` +
       svgGlowDefs() +
-      `%3Ccircle cx='56' cy='22' r='22' fill='url(%23aglh)' opacity='.56'/%3E` +
-      `%3Crect x='49' y='13' width='14' height='18' rx='4.5' fill='%23fbbf24' fill-opacity='.88' stroke='%23fef9c3' stroke-width='1'/%3E` +
-      `%3Cellipse cx='56' cy='23' rx='4.2' ry='5.2' fill='%23fffbeb' fill-opacity='.72'/%3E` +
-      `%3Cpath d='M12 54Q24 38 42 44Q54 32 70 40Q84 40 90 52Q88 62 72 62H22Q10 62 12 54Z' fill='${sc}' fill-opacity='.22' stroke='%23fde68a' stroke-width='1' stroke-opacity='.58'/%3E` +
-      `%3Cpath d='M26 56Q36 48 48 52Q60 44 74 52' stroke='%23fef3c7' stroke-width='.9' stroke-linecap='round' opacity='.52'/%3E` +
-      svgBlossom(26, 46, 2.8, '%23fde047', '%23dc2626') +
-      `%3Cpath d='M78 16L79 13.5L81.5 12.5L79 11.5L78 9L77 11.5L74.5 12.5L77 13.5Z' fill='%23fef3c7' opacity='.92'/%3E` +
+      `%3Ccircle cx='78' cy='26' r='22' fill='url(%23aglh)' opacity='.48'/%3E` +
+      `%3Cg stroke='%23fde047' stroke-width='1.2' stroke-linecap='round' opacity='.88'%3E` +
+      `%3Cpath d='M78 14V20M78 32V38M66 26H72M84 26H90M70 18L74 22M82 30L86 34M86 18L82 22M74 30L70 34'/%3E` +
+      `%3C/g%3E` +
+      `%3Ccircle cx='78' cy='26' r='2.4' fill='%23fffbeb'/%3E` +
+      `%3Ccircle cx='44' cy='32' r='21' fill='url(%23aglh)' opacity='.56'/%3E` +
+      `%3Crect x='37' y='23' width='14' height='18' rx='4.5' fill='%23fbbf24' fill-opacity='.92' stroke='%23fef9c3' stroke-width='1.1'/%3E` +
+      `%3Cellipse cx='44' cy='33' rx='4.4' ry='5.4' fill='%23fffbeb' fill-opacity='.82'/%3E` +
+      `%3Cpath d='M10 68Q24 48 48 56Q62 42 82 52Q98 52 106 66Q104 78 86 78H24Q8 78 10 68Z' fill='${sc}' fill-opacity='.24' stroke='%23fde68a' stroke-width='1.1' stroke-opacity='.66'/%3E` +
+      `%3Cpath d='M26 70Q40 60 54 65Q68 56 84 65' stroke='%23fef3c7' stroke-width='1.0' stroke-linecap='round' opacity='.58'/%3E` +
+      svgBlossom(28, 56, 3.6, '%23fde047', '%23dc2626') +
+      svgBlossom(92, 62, 3.0, sc, '%23fde047') +
+      `%3Cpath d='M22 28L23.2 24.8L26.4 23.6L23.2 22.4L22 19.2L20.8 22.4L17.6 23.6L20.8 24.8Z' fill='%23fef3c7' opacity='.95'/%3E` +
       `%3C/svg%3E`
     );
   }
@@ -522,6 +565,7 @@
     const tetCanopyLanternsSvg = buildTetCanopyLanternsSvg();
     const tetCharmSvg = buildTetCharmSvg(p);
     const tetCoupletSvg = buildTetCoupletSvg();
+    const tetHangingLixiSvg = buildTetHangingLixiSvg();
     const tetCloudSvg = buildTetCloudSvg(p);
     const tetMiniSprigSvg = buildTetMiniSprigSvg(p);
     const greetingTetSvg = buildGreetingTetSvg(p);
@@ -548,7 +592,7 @@
           ]
         : [`#ag-sapphire-aurora{display:none!important;}`]),
       `@keyframes ag-sp-aurora{from{opacity:.68;transform:translate3d(-1.5%,-1%,0) scale(1)}to{opacity:1;transform:translate3d(1.5%,1.2%,0) scale(1.045)}}`,
-      `html[data-ag-sapphire-paused="1"] :is(#ag-sapphire-aurora .ag-sp-aurora-a,#ag-sapphire-aurora .ag-sp-aurora-b,[data-ag-cs-top-toolbar="1"]::after,#ag-sapphire-tet-decor .ag-sp-tet-lanterns,#ag-sapphire-tet-decor .ag-sp-tet-couplet,#ag-sapphire-tet-decor .ag-sp-tet-cloud){animation-play-state:paused!important;}`,
+      `html[data-ag-sapphire-paused="1"] :is(#ag-sapphire-aurora .ag-sp-aurora-a,#ag-sapphire-aurora .ag-sp-aurora-b,[data-ag-cs-top-toolbar="1"]::after,#ag-sapphire-tet-decor .ag-sp-tet-ribbon,#ag-sapphire-tet-decor .ag-sp-tet-lanterns,#ag-sapphire-tet-decor .ag-sp-tet-hanging-lixi,#ag-sapphire-tet-decor .ag-sp-tet-couplet,#ag-sapphire-tet-decor .ag-sp-tet-cloud,#ag-sapphire-tet-decor::after){animation-play-state:paused!important;}`,
 
       // Global Spring Glastic palette tokens (+ Antigravity 2.41+ glass & Obsidian Prism harmony)
       `${R},${R}>body{--background:${p.bgDeep}!important;--content:${p.bgDeep}!important;--shell:${p.bgDeep}!important;--sidebar:${p.bgSidebar}!important;--card:${p.bgCard}c4!important;--card-border:${p.glow}3d!important;--border:${p.glow}2e!important;--secondary:${p.bgElevated}cf!important;--muted:${p.bgCard}b3!important;--foreground:${p.fgMain}!important;--secondary-foreground:${p.fgSub}!important;--muted-foreground:${p.fgMuted}!important;--placeholder:${p.fgPlaceholder}!important;--primary:${p.primary}!important;--primary-foreground:#f8fcff!important;--link:${p.link}!important;--focus-ring-color:${p.glow}7a!important;--bg-selection:${p.primary}45!important;--glass:${p.bgCard}b3!important;--glass-border:${p.glow}57!important;--glass-highlight:${p.sparkle}38!important;--shell-canvas:transparent!important;--ag-cs-accent:${p.glow}!important;--ag-cs-tonal-0:${p.bgDeep}!important;--ag-cs-tonal-1:${p.bgCard}!important;--ag-cs-tonal-2:${p.bgModal}!important;--ag-cs-tonal-3:${p.bgElevated}!important;--ag-cs-tonal-4:${p.bgActive}!important;--ag-cs-pill-bg:${p.bgElevated}bd!important;--ag-cs-panel-bg:${p.bgCard}c4!important;--ag-cs-popover-bg:${p.bgModal}d9!important;--ag-cs-menu-bg:${p.bgSidebar}db!important;--_di:${p.glow}!important;--_h1:${p.sparkle}!important;--_h2:${p.fgMain}!important;--_cb:${p.link}!important;--_na:${p.glow}!important;--_sb:linear-gradient(${p.glow},${p.primary})!important;--_rb:linear-gradient(${p.sparkle},${p.glow} 28%,${p.primary} 64%,${p.secondary})!important;--_rr:conic-gradient(${p.primary} 0deg,${p.glow} 140deg,${p.sparkle} 225deg,${p.secondary} 300deg,${p.primary} 360deg)!important;--_k1:${p.bgSidebar}99!important;--_k2:${p.bgElevated}c4!important;--_kb:${p.glow}45!important;--_tb:${p.bgCard}80!important;--_he:${p.bgElevated}85!important;--font-sans:"Google Sans Flex","Inter","Segoe UI Variable Text",system-ui,sans-serif!important;--font-mono:"Google Sans Code","Cascadia Code","JetBrains Mono",Consolas,ui-monospace,monospace!important;}`,
@@ -673,16 +717,17 @@
             // Subtle global Tet 2027 canopy: fairy-light garland, top-right Hoa Mai/Dao branch, luminous swaying lanterns, diamond couplet, Li Xi charm & rising sky lantern cloud
             `#ag-sapphire-tet-decor{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:14!important;contain:layout style!important;overflow:hidden!important;}`,
             `html:not([data-ag-sapphire-clip="1"]) body[data-has-browser-hole="true"] #ag-sapphire-tet-decor,body[data-has-drawer-browser-hole="true"] #ag-sapphire-tet-decor,html[data-ag-sapphire-hole="1"] #ag-sapphire-tet-decor{display:none!important;}`,
-            `#ag-sapphire-tet-decor .ag-sp-tet-ribbon{position:fixed!important;top:34px!important;left:0!important;right:0!important;height:22px!important;background:url("${tetRibbonSvg}") 50% 0/100% 22px no-repeat,linear-gradient(90deg,transparent 0%,#fbbf2455 16%,#ef444499 44%,#fde047cc 54%,#ef444499 68%,#fbbf2466 88%,transparent 100%) 0 0/100% 1.5px no-repeat!important;pointer-events:none!important;opacity:.92!important;}`,
-            `#ag-sapphire-tet-decor::before{content:""!important;position:fixed!important;top:35px!important;right:2px!important;width:296px!important;height:142px!important;background:url("${tetCanopySvg}") 100% 0/contain no-repeat!important;pointer-events:none!important;opacity:.96!important;}`,
-            `#ag-sapphire-tet-decor .ag-sp-tet-lanterns{position:fixed!important;top:66px!important;right:72px!important;width:112px!important;height:98px!important;background:url("${tetCanopyLanternsSvg}") 50% 0/contain no-repeat!important;pointer-events:none!important;transform-origin:52% 0!important;opacity:.98!important;animation:ag-sp-sway 6.0s ease-in-out infinite alternate!important;}`,
+            `#ag-sapphire-tet-decor .ag-sp-tet-ribbon{position:fixed!important;top:34px!important;left:0!important;right:0!important;height:22px!important;background:url("${tetRibbonSvg}") 50% 0/100% 22px no-repeat,linear-gradient(90deg,transparent 0%,#fbbf2455 16%,#ef444499 44%,#fde047cc 54%,#ef444499 68%,#fbbf2466 88%,transparent 100%) 0 0/100% 1.5px no-repeat!important;pointer-events:none!important;opacity:.92!important;animation:ag-sp-twinkle 4.2s ease-in-out infinite alternate!important;}`,
+            `#ag-sapphire-tet-decor::before{content:""!important;position:fixed!important;top:35px!important;right:2px!important;width:310px!important;height:148px!important;background:url("${tetCanopySvg}") 100% 0/contain no-repeat!important;pointer-events:none!important;opacity:.97!important;}`,
+            `#ag-sapphire-tet-decor .ag-sp-tet-lanterns{position:fixed!important;top:68px!important;right:74px!important;width:112px!important;height:98px!important;background:url("${tetCanopyLanternsSvg}") 50% 0/contain no-repeat!important;pointer-events:none!important;transform-origin:52% 0!important;opacity:.98!important;animation:ag-sp-sway 6.0s ease-in-out infinite alternate!important;}`,
+            `#ag-sapphire-tet-decor .ag-sp-tet-hanging-lixi{position:fixed!important;top:68px!important;right:180px!important;width:82px!important;height:70px!important;background:url("${tetHangingLixiSvg}") 50% 0/contain no-repeat!important;pointer-events:none!important;transform-origin:50% 0!important;opacity:.96!important;animation:ag-sp-sway 4.8s ease-in-out -1.1s infinite alternate!important;}`,
             `#ag-sapphire-tet-decor .ag-sp-tet-couplet{position:fixed!important;top:120px!important;right:14px!important;width:54px!important;height:112px!important;background:url("${tetCoupletSvg}") 50% 0/contain no-repeat!important;pointer-events:none!important;transform-origin:50% 0!important;opacity:.95!important;animation:ag-sp-sway 7.4s ease-in-out -1.8s infinite alternate!important;}`,
-            `#ag-sapphire-tet-decor .ag-sp-tet-cloud{position:fixed!important;right:6px!important;bottom:8px!important;width:88px!important;height:62px!important;background:url("${tetCloudSvg}") 100% 100%/contain no-repeat!important;pointer-events:none!important;opacity:.88!important;animation:ag-sp-float 8.5s ease-in-out infinite alternate!important;}`,
-            `#ag-sapphire-tet-decor::after{content:""!important;position:fixed!important;left:254px!important;bottom:6px!important;width:112px!important;height:98px!important;background:url("${tetCharmSvg}") 0 100%/contain no-repeat!important;pointer-events:none!important;opacity:.96!important;transition:left .22s cubic-bezier(.22,1,.36,1),opacity .18s ease!important;}`,
+            `#ag-sapphire-tet-decor .ag-sp-tet-cloud{position:fixed!important;right:6px!important;bottom:8px!important;width:108px!important;height:78px!important;background:url("${tetCloudSvg}") 100% 100%/contain no-repeat!important;pointer-events:none!important;opacity:.92!important;animation:ag-sp-float 7.2s ease-in-out infinite alternate!important;}`,
+            `#ag-sapphire-tet-decor::after{content:""!important;position:fixed!important;left:254px!important;bottom:6px!important;width:124px!important;height:108px!important;background:url("${tetCharmSvg}") 0 100%/contain no-repeat!important;pointer-events:none!important;opacity:.98!important;transform-origin:36% 100%!important;animation:ag-sp-lixi-bob 5.4s ease-in-out infinite alternate!important;transition:left .22s cubic-bezier(.22,1,.36,1),opacity .18s ease!important;}`,
             `html[data-ag-sapphire-sb-collapsed="1"] #ag-sapphire-tet-decor::after{left:12px!important;}`,
             // Hide extra corner Tet graphics gracefully when a split browser pane covers the right edge or viewport is narrow
-            `html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor::before,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-lanterns,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-couplet,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-cloud{display:none!important;}`,
-            `@media (max-width:1200px){#ag-sapphire-tet-decor .ag-sp-tet-couplet,#ag-sapphire-tet-decor .ag-sp-tet-cloud{opacity:0!important;}}`,
+            `html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor::before,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-lanterns,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-hanging-lixi,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-couplet,html[data-ag-sapphire-clip="1"] #ag-sapphire-tet-decor .ag-sp-tet-cloud{display:none!important;}`,
+            `@media (max-width:1200px){#ag-sapphire-tet-decor .ag-sp-tet-couplet,#ag-sapphire-tet-decor .ag-sp-tet-cloud,#ag-sapphire-tet-decor .ag-sp-tet-hanging-lixi{opacity:0!important;}}`,
             `@media (max-width:1160px){#ag-sapphire-tet-decor::after{opacity:0!important;}}`,
             `@media (max-width:980px){#ag-sapphire-tet-decor::before{width:210px!important;height:102px!important;}#ag-sapphire-tet-decor .ag-sp-tet-lanterns{right:48px!important;top:58px!important;width:82px!important;height:72px!important;}}`,
             // Festive gold-crimson highlights on New Conversation shortcut, active row, Home Studio panel & greeting
@@ -698,8 +743,10 @@
           ]
         : [`#ag-sapphire-tet-decor{display:none!important;}`]),
       '@keyframes ag-sp-sway{from{transform:rotate(-2.8deg)}to{transform:rotate(2.8deg)}}',
-      '@keyframes ag-sp-float{from{transform:translate3d(0,0,0)}to{transform:translate3d(-3px,-5px,0)}}',
-      '@media (prefers-reduced-motion:reduce){#ag-sapphire-aurora .ag-sp-aurora-a,#ag-sapphire-aurora .ag-sp-aurora-b,[data-ag-cs-top-toolbar="1"]::after,#ag-sapphire-tet-decor .ag-sp-tet-lanterns,#ag-sapphire-tet-decor .ag-sp-tet-couplet,#ag-sapphire-tet-decor .ag-sp-tet-cloud{animation:none!important;}}',
+      '@keyframes ag-sp-float{from{transform:translate3d(0,0,0)}to{transform:translate3d(-3px,-6px,0)}}',
+      '@keyframes ag-sp-twinkle{from{opacity:.76}to{opacity:1}}',
+      '@keyframes ag-sp-lixi-bob{from{transform:translate3d(0,0,0) rotate(-1.4deg)}to{transform:translate3d(0,-3px,0) rotate(1.6deg)}}',
+      '@media (prefers-reduced-motion:reduce){#ag-sapphire-aurora .ag-sp-aurora-a,#ag-sapphire-aurora .ag-sp-aurora-b,[data-ag-cs-top-toolbar="1"]::after,#ag-sapphire-tet-decor .ag-sp-tet-ribbon,#ag-sapphire-tet-decor .ag-sp-tet-lanterns,#ag-sapphire-tet-decor .ag-sp-tet-hanging-lixi,#ag-sapphire-tet-decor .ag-sp-tet-couplet,#ag-sapphire-tet-decor .ag-sp-tet-cloud,#ag-sapphire-tet-decor::after{animation:none!important;}}',
         `${R} .agy-shell .surface-composer>.surface-composer-card,${R} .agy-shell #antigravity\\.agentSidePanelInputBox.surface-composer>.surface-composer-card{background:${COMP_BG}!important;border:1px solid ${p.glow}4f!important;border-radius:14.5px!important;box-shadow:inset 0 1px 0 ${p.sparkle}2e!important;backdrop-filter:none!important;}`
       );
     }
@@ -800,6 +847,7 @@
     buildTetCharmSvg,
     buildTetCoupletSvg,
     buildTetRibbonSvg,
+    buildTetHangingLixiSvg,
     buildTetCloudSvg,
     buildGreetingTetSvg,
     FALLBACK_PALETTE,
