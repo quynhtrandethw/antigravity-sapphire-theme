@@ -142,6 +142,7 @@ export function normalizeConfig(raw = {}, base = readDefaultConfig()) {
       doubleBubble: ui.doubleBubble !== false,
       mascots: ui.mascots !== false,
       tetDecor: ui.tetDecor !== false,
+      dreamyAura: ui.dreamyAura !== false,
     },
     avatars: {
       enabled: av.enabled !== false,

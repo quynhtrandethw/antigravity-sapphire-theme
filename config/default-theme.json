@@ -28,7 +28,8 @@
     "glassCards": true,
     "doubleBubble": true,
     "mascots": true,
-    "tetDecor": true
+    "tetDecor": true,
+    "dreamyAura": true
   },
   "avatars": {
     "enabled": true,

@@ -7,10 +7,11 @@
 
   const STYLE_ID = 'ag-sapphire-theme-css';
   const WP_ID = 'ag-sapphire-wallpaper';
+  const AURORA_ID = 'ag-sapphire-aurora';
   const TET_ID = 'ag-sapphire-tet-decor';
   const CARD_ID = 'ag-sapphire-settings-card';
   const GLYPH_CLS = 'ag-sapphire-model-glyph';
-  const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole', 'data-ag-sapphire-clip', 'data-ag-sapphire-sb-collapsed'];
+  const ATTRS = ['data-ag-sapphire', 'data-ag-sapphire-wp', 'data-ag-sapphire-hole', 'data-ag-sapphire-clip', 'data-ag-sapphire-sb-collapsed', 'data-ag-sapphire-paused'];
   const LEGACY_PRISM_ATTRS = ['data-ag-prism-glass', 'data-ag-prism-compact-toolbar', 'data-ag-prism-glass-cards', 'data-ag-prism-double-bubble', 'data-ag-prism-avatars'];
   const HOLE_PROXY_SEL = '[data-testid="wcv-browser-proxy"],[data-testid="builtin-browser-placeholder"][data-browser-hole="true"]';
   const SB_COLLAPSED_ATTR = 'data-ag-sapphire-sb-collapsed';
@@ -165,12 +166,14 @@
 
     function applyHoleClip(clipStr) {
       const wp = doc.getElementById?.(WP_ID) || null;
+      const aurora = doc.getElementById?.(AURORA_ID) || null;
       const snow = doc.getElementById?.('ag-sapphire-noel-snow') || null;
-      if (clipStr === lastHoleClip && (!wp || wp.style?.clipPath === clipStr) && (!snow || snow.style?.clipPath === clipStr)) {
+      if (clipStr === lastHoleClip && (!wp || wp.style?.clipPath === clipStr) && (!aurora || aurora.style?.clipPath === clipStr) && (!snow || snow.style?.clipPath === clipStr)) {
         return;
       }
       lastHoleClip = clipStr;
       if (wp?.style) wp.style.clipPath = clipStr;
+      if (aurora?.style) aurora.style.clipPath = clipStr;
       if (snow?.style) snow.style.clipPath = clipStr;
     }
 
@@ -616,6 +619,45 @@
       }
     }
 
+    function syncAuroraDom() {
+      const want = Boolean(!destroyed && cfg.enabled && cfg.ui?.dreamyAura !== false && cfg.wallpaper?.enabled !== false);
+      let el = doc.getElementById?.(AURORA_ID) || null;
+      if (!want) {
+        el?.remove?.();
+        return;
+      }
+      if (!el && doc.body) {
+        el = doc.createElement('div');
+        el.id = AURORA_ID;
+        el.setAttribute('data-ag-owned', '1');
+        el.setAttribute('aria-hidden', 'true');
+        for (const cls of ['ag-sp-aurora-a', 'ag-sp-aurora-b']) {
+          const orb = doc.createElement('div');
+          orb.className = cls;
+          orb.setAttribute('data-ag-owned', '1');
+          el.appendChild(orb);
+        }
+        const wp = doc.getElementById?.(WP_ID);
+        if (wp && wp.nextSibling && doc.body.insertBefore) doc.body.insertBefore(el, wp.nextSibling);
+        else doc.body.appendChild(el);
+      }
+      if (el?.style && lastHoleClip) el.style.clipPath = lastHoleClip;
+    }
+
+    function syncPauseState() {
+      const de = doc.documentElement;
+      if (!de) return;
+      const hidden = Boolean(doc?.hidden);
+      const unfocused = cfg.wallpaper?.pauseOnBlur !== false && typeof doc?.hasFocus === 'function' && !doc.hasFocus();
+      const hole = de.getAttribute?.('data-ag-sapphire-hole') === '1'
+        || doc?.body?.getAttribute?.('data-has-drawer-browser-hole') === 'true';
+      if (destroyed || !cfg.enabled || hidden || unfocused || hole) {
+        de.setAttribute?.('data-ag-sapphire-paused', '1');
+      } else {
+        de.removeAttribute?.('data-ag-sapphire-paused');
+      }
+    }
+
     function syncTetDecor() {
       const want = Boolean(!destroyed && cfg.enabled && cfg.ui?.tetDecor !== false);
       let el = doc.getElementById?.(TET_ID) || null;
@@ -623,12 +665,13 @@
         el?.remove?.();
         return;
       }
+      const parts = ['ag-sp-tet-ribbon', 'ag-sp-tet-lanterns', 'ag-sp-tet-couplet', 'ag-sp-tet-cloud'];
       if (!el && doc.body) {
         el = doc.createElement('div');
         el.id = TET_ID;
         el.setAttribute('data-ag-owned', '1');
         el.setAttribute('aria-hidden', 'true');
-        for (const cls of ['ag-sp-tet-ribbon', 'ag-sp-tet-lanterns', 'ag-sp-tet-couplet']) {
+        for (const cls of parts) {
           const part = doc.createElement('div');
           part.className = cls;
           part.setAttribute('data-ag-owned', '1');
@@ -636,7 +679,7 @@
         }
         doc.body.appendChild(el);
       } else if (el && doc.createElement) {
-        for (const cls of ['ag-sp-tet-ribbon', 'ag-sp-tet-lanterns', 'ag-sp-tet-couplet']) {
+        for (const cls of parts) {
           if (!el.querySelector?.(`.${cls}`)) {
             const part = doc.createElement('div');
             part.className = cls;
@@ -1040,6 +1083,7 @@
         ['doubleBubble', 'Spring Bubble'],
         ['mascots', 'Spring Petals'],
         ['tetDecor', 'Tet Decor'],
+        ['dreamyAura', 'Dreamy Aura'],
       ].map(([k, lbl]) => {
         const b = mk('button', 'ag-sp-btn', lbl);
         b.type = 'button';
@@ -1096,12 +1140,14 @@
       syncHoleState();
       syncTitleBar();
       syncWallpaperDom();
+      syncAuroraDom();
       syncStyleDom();
       syncTetDecor();
       syncMascots();
       syncBrandMark();
       syncModelIcons();
       syncSidebarCollapseState();
+      syncPauseState();
       if (typeof refreshCardUi === 'function') refreshCardUi();
     }
 
@@ -1200,13 +1246,14 @@
       if (typeof AbortController === 'function') {
         ac = new AbortController();
         const sig = { signal: ac.signal };
-        win.addEventListener?.('focus', () => { syncTitleBar(); mascots?.syncVisibility?.(); syncVideoPlayback(); }, sig);
-        win.addEventListener?.('blur', () => { mascots?.syncVisibility?.(); syncVideoPlayback(); }, sig);
+        win.addEventListener?.('focus', () => { syncTitleBar(); mascots?.syncVisibility?.(); syncVideoPlayback(); syncPauseState(); }, sig);
+        win.addEventListener?.('blur', () => { mascots?.syncVisibility?.(); syncVideoPlayback(); syncPauseState(); }, sig);
         win.addEventListener?.('click', handleWindowClick, { capture: true, signal: ac.signal });
         doc.addEventListener?.('visibilitychange', () => {
           if (!doc.hidden) syncTitleBar();
           mascots?.syncVisibility?.();
           syncVideoPlayback();
+          syncPauseState();
         }, sig);
       } else {
         win.addEventListener?.('click', handleWindowClick, true);
@@ -1227,7 +1274,7 @@
         } catch {}
       }
       if (MO && doc.body) {
-        holeObserver = new MO(() => { if (!destroyed) { syncHoleState(); syncVideoPlayback(); } });
+        holeObserver = new MO(() => { if (!destroyed) { syncHoleState(); syncVideoPlayback(); syncPauseState(); } });
         try {
           holeObserver.observe(doc.body, {
             attributes: true,
@@ -1319,6 +1366,7 @@
       clearSidebarCollapseState();
       try { doc.getElementById?.(STYLE_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(WP_ID)?.remove?.(); } catch {}
+      try { doc.getElementById?.(AURORA_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(TET_ID)?.remove?.(); } catch {}
       try { doc.getElementById?.(CARD_ID)?.remove?.(); } catch {}
       for (const attr of ATTRS) doc.documentElement?.removeAttribute?.(attr);

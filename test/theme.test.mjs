@@ -79,7 +79,7 @@ test('adaptive palette engine extracts distinct hues from wallpapers and recolor
   const customPal = paletteMod.resolvePalette({ theme: { paletteMode: 'custom', customAccent: '#ff5599' } });
   const css = buildSapphireCss(readDefaultConfig(), '', customPal);
   assert.ok(css.includes(`--primary:${customPal.primary}!important`));
-  assert.ok(css.includes(`background:linear-gradient(125deg,${customPal.bgElevated}ff,${customPal.primary}ff)!important`));
+  assert.ok(css.includes(`background:linear-gradient(125deg,${customPal.bgElevated}c4,${customPal.primary}9e 58%,#fbbf2440)!important`));
   assert.ok(buildCornerSvg(customPal).includes(encodeURIComponent(customPal.glow)));
   assert.ok(buildOrnamentSvg(customPal).includes(encodeURIComponent(customPal.primary)));
 });
@@ -127,7 +127,8 @@ test('CSS generator emits balanced pure-ASCII CSS with 0 :has(), 0 backdrop-filt
   assert.ok(css.includes('[data-testid="prism-glass-theme-card"]{display:none!important;}'), 'Legacy disabled prism-glass-theme card must stay hidden');
   assert.ok(css.includes('text-box:normal!important') && css.includes('overflow-y:visible!important'), 'Antigravity 2.43.1 model label descender clipping fix must exist');
   assert.ok(css.includes('.agy-home .surface-composer>[data-ag-cs-top-toolbar="1"]'), 'Home floating toolbar must override .agy-home specificity');
-  assert.ok(css.includes('#ag-sapphire-tet-decor::before') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-lanterns') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-couplet') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-ribbon') && css.includes('#ag-sapphire-tet-decor::after'), 'Tet canopy branch, ribbon, swaying lanterns, Cau Doi couplet, and double Li Xi charm rules must exist');
+  assert.ok(css.includes('#ag-sapphire-tet-decor::before') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-lanterns') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-couplet') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-ribbon') && css.includes('#ag-sapphire-tet-decor .ag-sp-tet-cloud') && css.includes('#ag-sapphire-tet-decor::after'), 'Tet canopy branch, fairy-light ribbon, swaying lanterns, Cau Doi couplet, auspicious cloud, and double Li Xi charm rules must exist');
+  assert.ok(css.includes('#ag-sapphire-aurora .ag-sp-aurora-a') && css.includes('data-ag-sapphire-paused="1"'), 'Dreamy aurora layer and CSS animation pause-on-blur rule must exist');
   assert.ok(css.includes('[data-testid="step-plan"]'), 'Antigravity 2.43.1 frosted step-plan card rule must exist');
   assert.ok(buildOrnamentSvg(paletteMod.PRESETS.sapphire).includes('%23f9a8d4'), 'Ornament SVG should include spring pink-blossom glint');
 
@@ -610,6 +611,7 @@ test('Antigravity 2.38+ model icon deduplication injects single multi-color glyp
   assert.equal(appOrigSvg.getAttribute('data-ag-sapphire-brand-orig'), null, 'Original Antigravity A SVG must restore on teardown');
   assert.equal(appBtn.children.filter((c) => c.getAttribute('data-ag-sapphire-brand') === '1').length, 0);
   assert.equal(doc.getElementById('ag-sapphire-noel-snow'), null, 'Global Noel snowfall canvas must be removed on teardown');
+  assert.equal(doc.getElementById('ag-sapphire-aurora'), null, 'Dreamy aurora layer must be removed on teardown');
   assert.equal(doc.getElementById('ag-sapphire-tet-decor'), null, 'Global Tet decor overlay must be removed on teardown');
   assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-sb-collapsed'), null, 'Collapsed sidebar attr must clear on teardown');
   assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-clip'), null, 'Browser clip attr must clear on teardown');
@@ -928,10 +930,14 @@ test('client controller mounts hardware-accelerated <video> wallpaper, pauses on
   assert.equal(videoNode.playbackRate, 0.75);
   assert.ok(playCalls >= 1, 'Live video must start playback when focused');
 
-  // Losing focus must pause video immediately for 0% idle GPU usage
+  // Losing focus must pause video and CSS animations immediately for 0% idle GPU usage
   focused = false;
   winEvents.get('blur')?.();
   assert.ok(pauseCalls >= 1, 'Live video must pause when window loses focus');
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-paused'), '1', 'CSS animations must pause when window loses focus');
+  focused = true;
+  winEvents.get('focus')?.();
+  assert.equal(doc.documentElement.getAttribute('data-ag-sapphire-paused'), null, 'CSS animations must resume on window focus');
 
   // Teardown must pause, strip src, and call load() to release decoder buffers
   vm.runInNewContext(buildTeardownScript(), sandbox);
